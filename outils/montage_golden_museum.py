@@ -1,4 +1,4 @@
-import json, math, subprocess, sys, wave, random
+import os, json, math, subprocess, sys, wave, random
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
@@ -389,6 +389,22 @@ def reader(src, t, dur, blur=False):
     cmd = ["ffmpeg", "-v", "error", "-ss", str(t), "-i", SRC[src], "-t", str(dur + 0.2), "-vf", vf, "-an", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
     return subprocess.Popen(cmd, stdout=subprocess.PIPE)
 
+_LOGO = None
+def logo_img():
+    """Logo Collectina (PNG transparent) avec contour blanc + halo rose pour ressortir sur la vidéo."""
+    global _LOGO
+    if _LOGO is None:
+        from PIL import ImageFilter
+        lg = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "logo_collectina.png")).convert("RGBA")
+        lg = lg.crop(lg.getbbox())
+        w = 860; lg = lg.resize((w, int(lg.height * w / lg.width)), Image.LANCZOS)
+        pad = 40; c = Image.new("RGBA", (lg.width + 2 * pad, lg.height + 2 * pad), (0, 0, 0, 0)); c.paste(lg, (pad, pad), lg)
+        a = c.getchannel("A")
+        glow = Image.new("RGBA", c.size, (255, 60, 200, 0)); glow.putalpha(a.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(16)).point(lambda v: int(v * 0.8)))
+        white = Image.new("RGBA", c.size, (255, 255, 255, 0)); white.putalpha(a.filter(ImageFilter.MaxFilter(13)))
+        out = Image.alpha_composite(glow, white); _LOGO = Image.alpha_composite(out, c)
+    return _LOGO
+
 def overlay(t):
     ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     # intro title
@@ -396,7 +412,7 @@ def overlay(t):
         p = ease_out_back(clamp((t - 0.15) / 0.5), 1.8)
         hp = ease_out_back(clamp((t - 0.05) / 0.45), 2.4)
         paste_c(ov, _hrt(), W / 2, 700 + math.sin(t * 5) * 6, scale=hp)
-        paste_c(ov, neon_img("Collectina", 170), W / 2, 900, scale=p)
+        paste_c(ov, logo_img(), W / 2, 900, scale=p)
         paste_c(ov, text_img("le Golden Museum", fred(54, 600), (255, 236, 250), stroke=3, stroke_fill=(255, 110, 210), glow=((255, 60, 200, 255), 12, 4)), W / 2, 1050, alpha=clamp((t - 0.6) / 0.3))
         for (x, y, d0) in [(250, 820, 0.4), (840, 980, 0.6), (300, 1120, 0.8), (800, 760, 0.5)]:
             a = clamp((t - d0) / 0.2) * (0.6 + 0.4 * math.sin(t * 9 + x))
