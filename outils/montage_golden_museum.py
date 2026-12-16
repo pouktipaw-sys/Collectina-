@@ -14,7 +14,9 @@ def luck(sz): return ImageFont.truetype(LUCK, sz)
 
 PINK = (255, 92, 190); HOT = (242, 57, 154); LIGHT = (255, 214, 240); CREAM = (255, 246, 232)
 PURPLE = (75, 22, 112); YEL = (255, 196, 70)
-SRC = {"1674": f"{U}/7b157a40-IMG_1674.mp4", "1670": f"{U}/66683c25-IMG_1670.mp4", "1671": f"{U}/70f1e5cf-IMG_1671.mov"}
+# rushs stabilisés (vidstab 2 passes, voir stabiliser.sh)
+STAB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "stab")
+SRC = {k: f"{STAB}/{k}.mp4" for k in ("1674", "1670", "1671")}
 VO_OFF = 0.3
 
 # ---------------------------------------------------------------- timeline
@@ -536,9 +538,7 @@ def main():
             z = 1.0
             sm = 0.5 - 0.5 * math.cos(math.pi * min(lt / (b - a), 1.0))   # mouvement doux, sans à-coup
             cam_dir = 1 if int(a * 10) % 2 else -1
-            if mode == "punch": z = 1.04 + 0.02 * sm
-            if mode in ("intro", "blur"): z = 1.0 + 0.03 * lt / (b - a)
-            if mode == "shake": z = 1.04 + 0.02 * sm
+            # plan fixe : aucun mouvement de caméra ajouté (stabilité)
             if z != 1.0:
                 cw, ch = int(W / z), int(H / z)
                 ox = oy = 0
