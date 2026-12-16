@@ -6,6 +6,10 @@ def load(path, ss=None, t=None):
     return np.frombuffer(subprocess.run(cmd, capture_output=True).stdout, np.float32).copy()
 x = load(f"{S}/build/vo_parts_v1.wav")
 W = json.load(open(f"{S}/build/vo_words_v1.json"))
+# passages retirés à la demande (temps de vo_parts_v1) : phrase « Petit à petit … ensemble. » et le rire après « l'élu »
+CUTS = [(13.40, 16.40), (17.95, 18.43)]
+W = [w for w in W if not any(a <= w[0] < b for a, b in CUTS)]
+W = [[18.46, w[1], w[2]] if w[2] == "entre" else w for w in W]
 # chunks: split where gap > 0.12, and at the take junction before "entre"
 chunks = [[W[0]]]
 for a, b in zip(W, W[1:]):

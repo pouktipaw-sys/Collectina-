@@ -15,7 +15,7 @@ def luck(sz): return ImageFont.truetype(LUCK, sz)
 PINK = (255, 92, 190); HOT = (242, 57, 154); LIGHT = (255, 214, 240); CREAM = (255, 246, 232)
 PURPLE = (75, 22, 112); YEL = (255, 196, 70)
 # rushs stabilisés (vidstab 2 passes, voir stabiliser.sh)
-STAB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "stab")
+STAB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "stab2")  # stabilisation forte
 SRC = {k: f"{STAB}/{k}.mp4" for k in ("1674", "1670", "1671")}
 VO_OFF = 0.3
 
@@ -27,8 +27,7 @@ SHOTS = [
     (3.6, 6.0, "1674", 1.2, "punch"),
     (6.0, 9.2, "1674", 6.6, "punch"),
     (9.2, 11.4, "1670", 6.0, "punch"),
-    (11.4, 13.6, "1674", 16.0, "punch"),
-    (13.6, 16.9, "1674", 23.5, "punch"),
+    (11.4, 16.9, "1674", 16.0, "punch"),   # plan « Petit à petit » retiré
     (16.9, 18.4, "1674", 36.0, "plain"),
     (18.4, 21.1, "1674", 59.6, "punch"),
     (21.1, 22.8, "1674", 72.0, "punch"),
@@ -38,13 +37,12 @@ SHOTS = [
 ]
 
 SWIRLS = [(16.75, 18.55, ["QUI SERA", "L'ÉLUE ?"]), (24.75, 26.45, ["À VOUS", "DE VOTER !"])]
-FLASHES = [3.6, 9.2, 13.6]
+FLASHES = [3.6, 9.2]
 STICKERS = [  # (t0, t1, text, x, y, angle)
     (2.25, 3.55, "c'est vous qui choisissez", 540, 470, -5),
     (4.2, 5.95, "3 cartes gradées / semaine", 560, 430, 4),
     (9.4, 11.3, "le + de votes gagne", 520, 450, -4),
     (12.3, 13.55, "exposée pour toujours", 560, 430, 5),
-    (14.5, 16.8, "collection exceptionnelle", 540, 450, -4),
     (18.5, 21.05, "candidate n°1", 330, 300, -6),
     (21.15, 22.75, "candidate n°2", 330, 300, 5),
     (22.85, 24.85, "candidate n°3", 330, 300, -5),
@@ -78,7 +76,6 @@ VOF = f"{U}/70b67652-2.m4a"
 BLOOPS = [
     ("1670", 0.0, f"{U}/66683c25-IMG_1670.mp4", [(0.0, 4.75)],
      [(0.0, "Coucou tout le monde"), (1.6, "Déjà ça me *gêne"), (3.04, "je sais pas si on va *gêner")]),
-    ("1674", 59.6, VOF, [(41.35, 44.65)], [(41.44, "C'est quoi son *nom déjà ?"), (42.98, "C'est quoi *ton nom ?")]),
     ("1674", 63.0, VOF, [(75.3, 79.25)], [(75.4, "Wow, entre la Nymphali des festivals…"), (77.54, "*wow !"), (77.92, "Ah mais son nom il est *sous le…")]),
     ("1674", 46.0, VOF, [(59.25, 62.3)], [(59.3, "Mais je suis *qui moi ?"), (61.56, "Je *bégaye comment ?")]),
     ("1674", 72.0, VOF, [(93.3, 97.6)], [(93.36, "C'est un problème de *français"), (94.98, "*it's not my first language"), (96.54, "*sorry, I'm not native")]),
