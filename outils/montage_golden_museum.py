@@ -518,13 +518,15 @@ def main():
             fr = Image.frombytes("RGB", (W, H), last).convert("RGBA")
             lt = k / FPS
             z = 1.0
-            if mode == "punch": z = 1.0 + 0.10 * (1 - ease_out(lt / 0.28)) + 0.035 * lt / (b - a)
+            sm = 0.5 - 0.5 * math.cos(math.pi * min(lt / (b - a), 1.0))   # mouvement doux, sans à-coup
+            cam_dir = 1 if int(a * 10) % 2 else -1
+            if mode == "punch": z = 1.04 + 0.02 * sm
             if mode in ("intro", "blur"): z = 1.0 + 0.03 * lt / (b - a)
-            if mode == "shake": z = 1.06 + 0.06 * (1 - ease_out(lt / 0.25)) + 0.04 * lt / (b - a)
+            if mode == "shake": z = 1.04 + 0.02 * sm
             if z != 1.0:
                 cw, ch = int(W / z), int(H / z)
                 ox = oy = 0
-                if mode == "shake": ox = int(14 * math.sin(t * 23) + 9 * math.sin(t * 37)); oy = int(12 * math.sin(t * 29 + 1))
+                if mode in ("punch", "shake"): ox = int(cam_dir * 22 * (2 * sm - 1))
                 x0 = min(max((W - cw) // 2 + ox, 0), W - cw); y0 = min(max((H - ch) // 2 + oy, 0), H - ch)
                 fr = fr.crop((x0, y0, x0 + cw, y0 + ch)).resize((W, H), Image.BILINEAR)
             if intro_blur:

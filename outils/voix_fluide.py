@@ -1,6 +1,6 @@
 import json, subprocess, numpy as np, wave
 S = "/tmp/claude-0/s/692842284258/scratchpad"
-SR = 48000; TEMPO = 1.07; VO_OFF = 0.3
+SR = 48000; TEMPO = 1.0; VO_OFF = 0.3
 def load(path, ss=None, t=None):
     cmd = ["ffmpeg", "-v", "error"] + (["-ss", str(ss)] if ss is not None else []) + ["-i", path] + (["-t", str(t)] if t else []) + ["-f", "f32le", "-ac", "1", "-ar", str(SR), "-"]
     return np.frombuffer(subprocess.run(cmd, capture_output=True).stdout, np.float32).copy()
@@ -34,7 +34,7 @@ tmp = f"{S}/build/vo_tmp.wav"
 with wave.open(tmp, "wb") as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(y, -1, 1) * 32767).astype(np.int16).tobytes())
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-af",
-    f"highpass=f=80,atempo={TEMPO},acompressor=threshold=-20dB:ratio=3:attack=5:release=80:makeup=2,equalizer=f=3000:t=q:w=1.2:g=2,loudnorm=I=-14:TP=-1.5:LRA=9",
+    f"highpass=f=80,acompressor=threshold=-20dB:ratio=3:attack=5:release=80:makeup=2,equalizer=f=3000:t=q:w=1.2:g=2,loudnorm=I=-14:TP=-1.5:LRA=9",
     "-ar", str(SR), "-ac", "1", f"{S}/build/vo_parts.wav"], check=True)
 warp = [(a + VO_OFF, b / TEMPO + VO_OFF) for a, b in warp]
 def wf(t):
