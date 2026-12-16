@@ -29,9 +29,9 @@ SHOTS = [
     (9.2, 11.4, "1670", 6.0, "punch"),
     (11.4, 16.9, "1674", 16.0, "punch"),   # plan « Petit à petit » retiré
     (16.9, 18.4, "1674", 36.0, "plain"),
-    (18.4, 21.1, "1674", 59.6, "punch"),
+    (18.4, 21.1, "1674", 62.1, "punch"),   # passage net
     (21.1, 22.8, "1674", 72.0, "punch"),
-    (22.8, 24.9, "1674", 84.0, "punch"),
+    (22.8, 24.9, "1674", 87.0, "punch"),   # passage net
     (24.9, 26.3, "1674", 40.0, "plain"),
     (26.3, 31.5, "1674", 40.0, "blur"),
 ]
@@ -78,8 +78,7 @@ BLOOPS = [
      [(0.0, "Coucou tout le monde"), (1.6, "Déjà ça me *gêne"), (3.04, "je sais pas si on va *gêner")]),
     ("1674", 63.0, VOF, [(75.3, 79.25)], [(75.4, "Wow, entre la Nymphali des festivals…"), (77.54, "*wow !"), (77.92, "Ah mais son nom il est *sous le…")]),
     ("1674", 46.0, VOF, [(59.25, 62.3)], [(59.3, "Mais je suis *qui moi ?"), (61.56, "Je *bégaye comment ?")]),
-    ("1674", 72.0, VOF, [(93.3, 97.6)], [(93.36, "C'est un problème de *français"), (94.98, "*it's not my first language"), (96.54, "*sorry, I'm not native")]),
-    ("1674", 84.0, VOF, [(117.35, 119.4), (121.8, 124.5)], [(117.44, "ou la Nymphali *V…"), (118.92, "ou la…"), (122.48, "j'ai fait… oh c'est *quoi ?")]),
+    ("1674", 87.0, VOF, [(117.35, 119.4), (121.8, 124.5)], [(117.44, "ou la Nymphali *V…"), (118.92, "ou la…"), (122.48, "j'ai fait… oh c'est *quoi ?")]),
 ]
 BCAPS = []
 _t = END_MAIN + 1.5
