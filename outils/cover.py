@@ -15,8 +15,14 @@ for y in range(H):
     if a: d.line((0, y, W, y), fill=(255, 150, 215, a))
 im = Image.alpha_composite(bg, veil)
 # logo en haut
-E.paste_c(im, E.logo_img(), W / 2, 370, scale=0.95)
-E.paste_c(im, E.text_img("le Golden Museum", E.fred(58, 700), (255, 255, 255), stroke=4, stroke_fill=(255, 90, 200), glow=((255, 60, 200, 255), 12, 4)), W / 2, 500)
+# titre néon « GOLDEN MUSEUM » (le même que dans la vidéo) + « de collectina »
+E.paste_c(im, E.neon_img("GOLDEN", 165), W / 2, 215)
+E.paste_c(im, E.neon_img("MUSEUM", 165), W / 2, 395)
+de = E.text_img("de", E.fred(56, 700), (255, 255, 255), stroke=4, stroke_fill=(255, 90, 200))
+lg = E.logo_img(); sc = 0.62
+tot = de.width + 14 + lg.width * sc
+E.paste_c(im, de, W / 2 - tot / 2 + de.width / 2, 548)
+E.paste_c(im, lg, W / 2 - tot / 2 + de.width + 14 + lg.width * sc / 2, 545, scale=sc)
 # numéros des candidates sur chaque carte
 for n, (x, y) in enumerate([(205, 1390), (540, 1390), (870, 1390)], 1):
     E.paste_c(im, E.badge_img(str(n), "CANDIDATE"), x, y, scale=0.62)
