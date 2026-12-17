@@ -1,0 +1,42 @@
+import { DRIVERS } from './_platforms.js'
+import { HttpError, PLATFORMS, isPlatform, json, loadStore, redirectUri, requireAuth, safe, saveStore } from './_lib.js'
+
+// État des connexions + ce qui manque dans les réglages Vercel.
+export function GET(request: Request) {
+  return safe(async () => {
+    requireAuth(request)
+    const store = await loadStore()
+    const out: Record<string, unknown> = {}
+    for (const p of PLATFORMS) {
+      const t = store[p]
+      out[p] = {
+        missing: DRIVERS[p].envKeys.filter((k) => !process.env[k]),
+        connected: Boolean(t),
+        name: t?.name ?? null,
+        expiresAt: t?.refresh_token ? (t.refresh_expires_at ?? null) : (t?.expires_at ?? null),
+        redirectUri: redirectUri(request, p),
+      }
+    }
+    return json({
+      platforms: out,
+      server: {
+        blob: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+        tokenSecret: Boolean(process.env.TOKEN_SECRET),
+        tiktokAudited: process.env.TIKTOK_AUDITED === 'true',
+      },
+    })
+  })
+}
+
+// Déconnecter un réseau.
+export function DELETE(request: Request) {
+  return safe(async () => {
+    requireAuth(request)
+    const p = new URL(request.url).searchParams.get('platform')
+    if (!isPlatform(p)) throw new HttpError('Réseau inconnu.')
+    const store = await loadStore()
+    delete store[p]
+    await saveStore(store)
+    return json({ ok: true })
+  })
+}

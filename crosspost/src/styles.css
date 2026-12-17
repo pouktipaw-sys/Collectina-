@@ -151,3 +151,5 @@ details summary { cursor: pointer; color: var(--muted); font-size: 14px; margin-
 .hist-body { flex: 1; min-width: 0; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
 .hist .title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hist p { margin: 0; }
+.card.ok { background: #eafbf2; border-color: #bdeed4; color: var(--ok); font-weight: 600; }
+nav { flex-wrap: wrap; }

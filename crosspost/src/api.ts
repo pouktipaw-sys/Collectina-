@@ -16,13 +16,21 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   return data as T
 }
 
-export interface Check {
-  ok: boolean
-  uploadPostKey: boolean
-  uploadPostUser: boolean
-  blob: boolean
+export interface Connection {
+  missing: string[]
+  connected: boolean
+  name: string | null
+  expiresAt: number | null
+  redirectUri: string
 }
-export const check = () => call<Check>('/api/check')
+export interface Connections {
+  platforms: Record<Platform, Connection>
+  server: { blob: boolean; tokenSecret: boolean; tiktokAudited: boolean }
+}
+export const connections = () => call<Connections>('/api/connections')
+export const disconnect = (p: Platform) => call<{ ok: boolean }>(`/api/connections?platform=${p}`, { method: 'DELETE' })
+export const connectUrl = (p: Platform) =>
+  call<{ url: string }>('/api/connect', { method: 'POST', body: JSON.stringify({ platform: p }) })
 
 export async function uploadVideo(file: File, onProgress: (pct: number) => void): Promise<string> {
   const ext = file.name.split('.').pop()?.toLowerCase() || 'mp4'
@@ -36,60 +44,15 @@ export async function uploadVideo(file: File, onProgress: (pct: number) => void)
   return blob.url
 }
 
-export interface PublishInput {
-  requestId: string
-  videoUrl: string
-  platforms: Platform[]
-  tiktokCaption?: string
-  instagramCaption?: string
-  youtubeTitle?: string
-  youtubeDescription?: string
-  scheduledDate?: string
-  timezone?: string
-}
-export interface PublishOutput {
-  requestId: string
-  jobId: string | null
-  scheduledDate: string | null
-  results: unknown
-}
-export const publish = (b: PublishInput) => call<PublishOutput>('/api/publish', { method: 'POST', body: JSON.stringify(b) })
-
-export interface PlatformResult {
-  platform: Platform
-  success: boolean
-  message?: string
+export interface PublishResult {
+  done: boolean
+  success?: boolean
   url?: string
+  message?: string
+  pendingId?: string
 }
-export interface StatusOutput {
-  status: string
-  results: unknown
-}
-export function getStatus(ids: { requestId?: string; jobId?: string }, videoUrl?: string) {
-  const q = new URLSearchParams()
-  if (ids.jobId) q.set('job_id', ids.jobId)
-  else if (ids.requestId) q.set('request_id', ids.requestId)
-  if (videoUrl) q.set('video', videoUrl)
-  return call<StatusOutput>(`/api/status?${q}`)
-}
-
-/** Upload-Post renvoie soit un tableau, soit un objet { tiktok: {...} } : on uniformise. */
-export function normalizeResults(raw: unknown): PlatformResult[] {
-  if (Array.isArray(raw)) {
-    return raw.map((r: any) => ({
-      platform: r.platform,
-      success: Boolean(r.success),
-      message: r.message || r.error,
-      url: r.url || r.post_url,
-    }))
-  }
-  if (raw && typeof raw === 'object') {
-    return Object.entries(raw as Record<string, any>).map(([platform, r]) => ({
-      platform: platform as Platform,
-      success: Boolean(r?.success),
-      message: r?.error || r?.message || r?.skip_reason,
-      url: r?.url || r?.post_url,
-    }))
-  }
-  return []
-}
+export const publish = (b: { platform: Platform; videoUrl: string; caption?: string; title?: string; description?: string }) =>
+  call<PublishResult>('/api/publish', { method: 'POST', body: JSON.stringify(b) })
+export const status = (p: Platform, id: string) =>
+  call<PublishResult>(`/api/status?platform=${p}&id=${encodeURIComponent(id)}`)
+export const cleanup = (videoUrl: string) => call<{ ok: boolean }>('/api/cleanup', { method: 'POST', body: JSON.stringify({ videoUrl }) })

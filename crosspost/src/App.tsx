@@ -19,35 +19,36 @@ import {
   type Post,
 } from './model'
 
-type View = 'edit' | 'history'
+type View = 'edit' | 'history' | 'connexions'
 type Step = 1 | 2 | 3 | 4
 
 const STATUS_LABEL: Record<NetStatus, string> = {
   brouillon: 'Brouillon',
   validé: 'Validé',
   envoi: 'En cours…',
-  programmé: 'Programmé',
   publié: 'Publié ✅',
   erreur: 'Erreur ❌',
 }
 
 export default function App() {
   const [authed, setAuthed] = useState(false)
-  const [config, setConfig] = useState<api.Check | null>(null)
-  const [view, setView] = useState<View>('edit')
+  const [conns, setConns] = useState<api.Connections | null>(null)
+  const params = new URLSearchParams(location.search)
+  const [view, setView] = useState<View>(params.get('tab') === 'connexions' ? 'connexions' : 'edit')
   const [post, setPost] = useState<Post>(newPost)
   const [step, setStep] = useState<Step>(1)
   const [history, setHistory] = useState<Post[]>(loadHistory)
+  const [flash] = useState(() => ({ ok: params.get('ok'), erreur: params.get('erreur') }))
+
+  const reload = () => api.connections().then(setConns)
 
   useEffect(() => {
+    if (params.has('tab')) history_replace()
     if (!api.getPassword()) return
-    api
-      .check()
-      .then((c) => {
-        setConfig(c)
-        setAuthed(true)
-      })
+    reload()
+      .then(() => setAuthed(true))
       .catch(() => api.clearPassword())
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const persist = (p: Post) => {
@@ -61,7 +62,9 @@ export default function App() {
     setView('edit')
   }
 
-  if (!authed) return <Login onOk={(c) => (setConfig(c), setAuthed(true))} />
+  if (!authed) return <Login onOk={(c) => (setConns(c), setAuthed(true))} />
+
+  const notConnected = conns ? PLATFORMS.filter((p) => !conns.platforms[p].connected) : []
 
   return (
     <div className="app">
@@ -76,12 +79,15 @@ export default function App() {
           <button className={view === 'history' ? 'tab on' : 'tab'} onClick={() => setView('history')}>
             Historique
           </button>
+          <button className={view === 'connexions' ? 'tab on' : 'tab'} onClick={() => setView('connexions')}>
+            Comptes{notConnected.length ? ' ⚠️' : ''}
+          </button>
         </nav>
       </header>
 
-      {config && (!config.uploadPostKey || !config.uploadPostUser || !config.blob) && <ConfigWarning c={config} />}
-
-      {view === 'history' ? (
+      {view === 'connexions' ? (
+        <Connexions conns={conns} reload={reload} flash={flash} />
+      ) : view === 'history' ? (
         <History
           list={history}
           onOpen={open}
@@ -93,24 +99,39 @@ export default function App() {
           }}
         />
       ) : (
-        <Editor
-          post={post}
-          step={step}
-          setStep={setStep}
-          update={persist}
-          onNew={() => {
-            setPost(newPost())
-            setStep(1)
-          }}
-        />
+        <>
+          {notConnected.length > 0 && (
+            <div className="card warn">
+              Pas encore connecté : {notConnected.map((p) => INFO[p].name).join(', ')}.{' '}
+              <button className="link" onClick={() => setView('connexions')}>
+                Connecter mes comptes →
+              </button>
+            </div>
+          )}
+          <Editor
+            post={post}
+            step={step}
+            setStep={setStep}
+            update={persist}
+            conns={conns}
+            onNew={() => {
+              setPost(newPost())
+              setStep(1)
+            }}
+          />
+        </>
       )}
     </div>
   )
 }
 
-/* ---------------- Connexion ---------------- */
+function history_replace() {
+  window.history.replaceState(null, '', location.pathname)
+}
 
-function Login({ onOk }: { onOk: (c: api.Check) => void }) {
+/* ---------------- Mot de passe ---------------- */
+
+function Login({ onOk }: { onOk: (c: api.Connections) => void }) {
   const [pw, setPw] = useState('')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
@@ -120,7 +141,7 @@ function Login({ onOk }: { onOk: (c: api.Check) => void }) {
     setErr('')
     api.setPassword(pw)
     try {
-      onOk(await api.check())
+      onOk(await api.connections())
     } catch (x) {
       api.clearPassword()
       setErr((x as Error).message)
@@ -146,16 +167,117 @@ function Login({ onOk }: { onOk: (c: api.Check) => void }) {
   )
 }
 
-function ConfigWarning({ c }: { c: api.Check }) {
+/* ---------------- Comptes ---------------- */
+
+const SETUP: Record<Platform, { site: string; vars: string; note?: string }> = {
+  instagram: {
+    site: 'developers.facebook.com',
+    vars: 'INSTAGRAM_APP_ID et INSTAGRAM_APP_SECRET',
+    note: 'Ton compte Instagram doit être Professionnel (Créateur ou Entreprise).',
+  },
+  youtube: {
+    site: 'console.cloud.google.com',
+    vars: 'GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET',
+    note: 'Tant que Google n’a pas vérifié l’app, les vidéos arrivent en privé.',
+  },
+  tiktok: {
+    site: 'developers.tiktok.com',
+    vars: 'TIKTOK_CLIENT_KEY et TIKTOK_CLIENT_SECRET',
+    note: 'Tant que TikTok n’a pas vérifié l’app : vidéos en privé, et ton compte TikTok doit être en mode privé.',
+  },
+}
+
+function Connexions({
+  conns,
+  reload,
+  flash,
+}: {
+  conns: api.Connections | null
+  reload: () => Promise<void>
+  flash: { ok: string | null; erreur: string | null }
+}) {
+  const [busy, setBusy] = useState<Platform | null>(null)
+  const [err, setErr] = useState('')
+  if (!conns) return <p className="muted">Chargement…</p>
+
+  const go = async (p: Platform) => {
+    setBusy(p)
+    setErr('')
+    try {
+      location.href = (await api.connectUrl(p)).url
+    } catch (x) {
+      setErr((x as Error).message)
+      setBusy(null)
+    }
+  }
+  const off = async (p: Platform) => {
+    if (!window.confirm(`Déconnecter ${INFO[p].name} ?`)) return
+    await api.disconnect(p)
+    await reload()
+  }
+
   return (
-    <div className="card warn">
-      <b>Réglages à terminer sur Vercel</b> (Settings → Environment Variables) :
-      <ul>
-        {!c.uploadPostKey && <li>UPLOAD_POST_API_KEY : ta clé API Upload-Post</li>}
-        {!c.uploadPostUser && <li>UPLOAD_POST_USER : ton nom de profil Upload-Post</li>}
-        {!c.blob && <li>Stockage Blob non relié au projet</li>}
-      </ul>
-      Le mode manuel (copier / ouvrir) fonctionne quand même.
+    <section className="stack">
+      {flash.ok && <div className="card ok">Compte {INFO[flash.ok as Platform]?.name ?? flash.ok} connecté 🎉</div>}
+      {flash.erreur && <div className="card warn">{flash.erreur}</div>}
+      {err && <div className="card warn">{err}</div>}
+      {(!conns.server.blob || !conns.server.tokenSecret) && (
+        <div className="card warn">Réglage serveur manquant : {!conns.server.blob && 'stockage Blob '}{!conns.server.tokenSecret && 'TOKEN_SECRET'}</div>
+      )}
+      {PLATFORMS.map((p) => {
+        const c = conns.platforms[p]
+        return (
+          <div className="card" key={p}>
+            <div className="recap-head">
+              <NetBadge p={p} /> <b>{INFO[p].name}</b>
+              <span className={`pill ${c.connected ? 'publié' : ''}`}>{c.connected ? 'Connecté' : 'Non connecté'}</span>
+            </div>
+            {c.connected && c.name && <p className="small">Compte : {c.name}</p>}
+            {c.missing.length > 0 ? (
+              <div className="small">
+                <p>
+                  1. Crée l’app sur <b>{SETUP[p].site}</b> (voir le guide).
+                  <br />
+                  2. Adresse de retour à coller là-bas :
+                </p>
+                <CopyField value={c.redirectUri} />
+                <p>3. Ajoute sur Vercel : {SETUP[p].vars}, puis redéploie.</p>
+              </div>
+            ) : (
+              <div className="row wrap">
+                <button className="btn small primary" disabled={busy === p} onClick={() => go(p)}>
+                  {c.connected ? 'Reconnecter' : 'Connecter'}
+                </button>
+                {c.connected && (
+                  <button className="btn small" onClick={() => off(p)}>
+                    Déconnecter
+                  </button>
+                )}
+              </div>
+            )}
+            {SETUP[p].note && !(p === 'tiktok' && conns.server.tiktokAudited) && <p className="hint">{SETUP[p].note}</p>}
+          </div>
+        )
+      })}
+    </section>
+  )
+}
+
+function CopyField({ value }: { value: string }) {
+  const [ok, setOk] = useState(false)
+  return (
+    <div className="row">
+      <input readOnly value={value} onFocus={(e) => e.target.select()} />
+      <button
+        className="btn small"
+        onClick={async () => {
+          await navigator.clipboard.writeText(value)
+          setOk(true)
+          setTimeout(() => setOk(false), 1500)
+        }}
+      >
+        {ok ? 'Copié' : 'Copier'}
+      </button>
     </div>
   )
 }
@@ -187,10 +309,11 @@ interface EditorProps {
   step: Step
   setStep: (s: Step) => void
   update: (p: Post) => void
+  conns: api.Connections | null
   onNew: () => void
 }
 
-function Editor({ post, step, setStep, update, onNew }: EditorProps) {
+function Editor({ post, step, setStep, update, conns, onNew }: EditorProps) {
   // La vidéo choisie reste liée à SA publication (jamais envoyée avec une autre).
   const fileRef = useRef<{ postId: string; file: File } | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
@@ -288,7 +411,7 @@ function Editor({ post, step, setStep, update, onNew }: EditorProps) {
       {step === 4 && (
         <>
           {!post.videoUrl && !preview && <VideoPicker preview={preview} post={post} onPick={pick} />}
-          <Publication post={post} update={update} file={fileRef.current?.postId === post.id ? fileRef.current.file : null} onNew={onNew} />
+          <Publication post={post} update={update} conns={conns} file={fileRef.current?.postId === post.id ? fileRef.current.file : null} onNew={onNew} />
         </>
       )}
     </main>
@@ -400,7 +523,6 @@ function Validation({
   onValidate: () => void
 }) {
   const issues = problems(post)
-  const [schedule, setSchedule] = useState(Boolean(post.scheduledDate))
   return (
     <section className="stack">
       <h2>Récap avant validation</h2>
@@ -413,26 +535,6 @@ function Validation({
           <p className="pre">{post.nets[p].text || <i className="muted">(vide)</i>}</p>
         </div>
       ))}
-      <div className="card">
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={schedule}
-            onChange={(e) => {
-              setSchedule(e.target.checked)
-              if (!e.target.checked) update({ ...post, scheduledDate: undefined })
-            }}
-          />
-          Programmer pour plus tard
-        </label>
-        {schedule && (
-          <input
-            type="datetime-local"
-            value={post.scheduledDate || ''}
-            onChange={(e) => update({ ...post, scheduledDate: e.target.value || undefined })}
-          />
-        )}
-      </div>
       {issues.length > 0 && (
         <div className="card warn">
           <ul>
@@ -456,114 +558,126 @@ function Validation({
 
 /* ---------------- Publication ---------------- */
 
-function Publication({ post, update, file, onNew }: { post: Post; update: (p: Post) => void; file: File | null; onNew: () => void }) {
+function Publication({
+  post,
+  update,
+  conns,
+  file,
+  onNew,
+}: {
+  post: Post
+  update: (p: Post) => void
+  conns: api.Connections | null
+  file: File | null
+  onNew: () => void
+}) {
   const [progress, setProgress] = useState<number | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const postRef = useRef(post)
   postRef.current = post
 
-  const on = PLATFORMS.filter((p) => post.nets[p].on)
-  const pending = on.filter((p) => ['envoi', 'programmé'].includes(post.nets[p].status) && (post.nets[p].requestId || post.nets[p].jobId))
-
-  // Suivi en direct : on interroge Upload-Post toutes les 8 s tant qu'un envoi est en cours.
-  useEffect(() => {
-    if (!pending.some((p) => post.nets[p].status === 'envoi')) return
-    const t = setInterval(() => void refresh(), 8000)
-    return () => clearInterval(t)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pending.join(), post.nets.tiktok.status, post.nets.instagram.status, post.nets.youtube.status])
-
-  const applyResults = (base: Post, targets: Platform[], raw: unknown, final: boolean): Post => {
-    const results = api.normalizeResults(raw)
-    const nets = { ...base.nets }
-    for (const p of targets) {
-      const r = results.find((x) => x.platform === p)
-      if (r) nets[p] = { ...nets[p], status: r.success ? 'publié' : 'erreur', message: r.success ? undefined : r.message, url: r.url }
-      else if (final) nets[p] = { ...nets[p], status: 'erreur', message: 'Pas de résultat pour ce réseau.' }
-    }
-    return { ...base, nets }
-  }
-
-  const refresh = async () => {
+  // Mise à jour d'un réseau à partir de la version la plus récente de la publication.
+  const patch = (p: Platform, n: Partial<NetState>) => {
     const cur = postRef.current
-    const groups = new Map<string, Platform[]>()
-    for (const p of PLATFORMS) {
-      const n = cur.nets[p]
-      if (!n.on || !['envoi', 'programmé'].includes(n.status)) continue
-      const k = n.jobId ? `job:${n.jobId}` : n.requestId ? `req:${n.requestId}` : ''
-      if (k) groups.set(k, [...(groups.get(k) || []), p])
-    }
-    let next = cur
-    for (const [k, targets] of groups) {
-      const [kind, id] = [k.slice(0, 3), k.slice(4)]
-      try {
-        const s = await api.getStatus(kind === 'job' ? { jobId: id } : { requestId: id }, cur.videoUrl)
-        const final = ['completed', 'failed'].includes(s.status)
-        const hasResults = api.normalizeResults(s.results).length > 0
-        if (final || hasResults) next = applyResults(next, targets, s.results, final)
-      } catch (x) {
-        if ((x as { status?: number }).status === 404 && kind === 'job') continue // pas encore parti
-        setError((x as Error).message)
-      }
-    }
-    if (next !== cur) update(next)
+    const next = { ...cur, nets: { ...cur.nets, [p]: { ...cur.nets[p], ...n } } }
+    postRef.current = next
+    update(next)
+    return next
   }
+
+  const on = PLATFORMS.filter((p) => post.nets[p].on)
+  const connected = (p: Platform) => Boolean(conns?.platforms[p].connected)
+
+  const apply = (p: Platform, r: api.PublishResult) => {
+    if (!r.done) return patch(p, { status: 'envoi', pendingId: r.pendingId, message: r.message, url: r.url })
+    return patch(p, {
+      status: r.success ? 'publié' : 'erreur',
+      pendingId: undefined,
+      message: r.message,
+      url: r.url ?? postRef.current.nets[p].url,
+    })
+  }
+
+  const maybeCleanup = () => {
+    const cur = postRef.current
+    if (cur.videoUrl && PLATFORMS.filter((p) => cur.nets[p].on).every((p) => cur.nets[p].status === 'publié')) {
+      api.cleanup(cur.videoUrl).catch(() => undefined)
+    }
+  }
+
+  // Suivi en direct : Instagram prépare la vidéo, TikTok la traite.
+  const pendingKey = on.map((p) => post.nets[p].pendingId || '').join('|')
+  useEffect(() => {
+    const ids = on.filter((p) => post.nets[p].status === 'envoi' && post.nets[p].pendingId)
+    if (!ids.length) return
+    let stop = false
+    const tick = async () => {
+      for (const p of ids) {
+        const n = postRef.current.nets[p]
+        if (stop || n.status !== 'envoi' || !n.pendingId) continue
+        try {
+          const r = await api.status(p, n.pendingId)
+          if (!stop) apply(p, { ...r, message: r.message ?? n.message })
+        } catch (x) {
+          if (!stop) patch(p, { status: 'erreur', message: (x as Error).message })
+        }
+      }
+      maybeCleanup()
+    }
+    const t = setInterval(() => void tick(), 15000)
+    return () => {
+      stop = true
+      clearInterval(t)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingKey])
 
   const send = async (targets: Platform[]) => {
     const names = targets.map((p) => INFO[p].name).join(', ')
-    const when = post.scheduledDate ? ` le ${new Date(post.scheduledDate).toLocaleString('fr-FR')}` : ' maintenant'
-    if (!window.confirm(`Publier${when} sur ${names} ?`)) return
+    if (!window.confirm(`Publier maintenant sur ${names} ?`)) return
     setBusy(true)
     setError('')
-    let cur = postRef.current
     try {
-      let videoUrl = cur.videoUrl
+      let videoUrl = postRef.current.videoUrl
       if (!videoUrl) {
         if (!file) throw new Error('Choisis à nouveau la vidéo ci-dessus pour l’envoyer.')
         setProgress(0)
         videoUrl = await api.uploadVideo(file, (pct) => setProgress(Math.round(pct)))
-        cur = { ...cur, videoUrl }
-        update(cur)
+        const next = { ...postRef.current, videoUrl }
+        postRef.current = next
+        update(next)
+        setProgress(null)
       }
-      const requestId = crypto.randomUUID()
-      const nets = { ...cur.nets }
-      for (const p of targets) nets[p] = { ...nets[p], status: 'envoi', message: undefined }
-      cur = { ...cur, nets }
-      update(cur)
-
-      const out = await api.publish({
-        requestId,
-        videoUrl,
-        platforms: targets,
-        tiktokCaption: cur.nets.tiktok.text,
-        instagramCaption: cur.nets.instagram.text,
-        youtubeTitle: cur.nets.youtube.title,
-        youtubeDescription: cur.nets.youtube.text,
-        scheduledDate: cur.scheduledDate ? `${cur.scheduledDate}:00` : undefined,
-        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      })
-      const status: NetStatus = out.jobId ? 'programmé' : 'envoi'
-      const nets2 = { ...cur.nets }
-      for (const p of targets)
-        nets2[p] = { ...nets2[p], status, requestId: out.requestId, jobId: out.jobId || undefined }
-      cur = { ...cur, nets: nets2 }
-      if (out.results) cur = applyResults(cur, targets, out.results, false)
-      update(cur)
+      for (const p of targets) patch(p, { status: 'envoi', message: undefined, pendingId: undefined, url: undefined })
+      const n = postRef.current.nets
+      await Promise.all(
+        targets.map(async (p) => {
+          try {
+            const r = await api.publish({
+              platform: p,
+              videoUrl: videoUrl!,
+              caption: n[p].text,
+              title: p === 'youtube' ? n.youtube.title : undefined,
+              description: p === 'youtube' ? n.youtube.text : undefined,
+            })
+            apply(p, r)
+          } catch (x) {
+            patch(p, { status: 'erreur', message: (x as Error).message })
+          }
+        }),
+      )
+      maybeCleanup()
     } catch (x) {
       setError((x as Error).message)
-      const nets = { ...cur.nets }
-      for (const p of targets)
-        if (nets[p].status === 'envoi') nets[p] = { ...nets[p], status: 'erreur', message: (x as Error).message }
-      update({ ...cur, nets })
     } finally {
       setBusy(false)
       setProgress(null)
     }
   }
 
-  const ready = on.filter((p) => ['validé', 'erreur'].includes(post.nets[p].status))
-  const allDone = on.every((p) => post.nets[p].status === 'publié')
+  const ready = on.filter((p) => ['validé', 'erreur'].includes(post.nets[p].status) && connected(p))
+  const allDone = on.length > 0 && on.every((p) => post.nets[p].status === 'publié')
 
   return (
     <section className="stack">
@@ -571,7 +685,7 @@ function Publication({ post, update, file, onNew }: { post: Post; update: (p: Po
         {post.thumb && <img className="thumb" src={post.thumb} alt="" />}
         {ready.length > 0 && !busy && (
           <button className="btn primary huge" onClick={() => send(ready)}>
-            🚀 {post.scheduledDate ? 'Programmer partout' : 'Publier partout'}
+            🚀 Publier partout
           </button>
         )}
         {progress !== null && (
@@ -580,8 +694,7 @@ function Publication({ post, update, file, onNew }: { post: Post; update: (p: Po
             <span>Envoi de la vidéo… {progress}%</span>
           </div>
         )}
-        {busy && progress === null && <p className="muted">Envoi à Upload-Post…</p>}
-        {post.scheduledDate && <p className="muted">Prévu le {new Date(post.scheduledDate).toLocaleString('fr-FR')}</p>}
+        {busy && progress === null && <p className="muted">Publication en cours, ne ferme pas la page…</p>}
         {allDone && <p className="yay">Tout est en ligne ! 🎉</p>}
         {error && <p className="error">{error}</p>}
       </div>
@@ -592,23 +705,18 @@ function Publication({ post, update, file, onNew }: { post: Post; update: (p: Po
           <div className="card net-status" key={p}>
             <div className="recap-head">
               <NetBadge p={p} /> <b>{INFO[p].name}</b>
-              <span className={`pill ${n.status}`}>{STATUS_LABEL[n.status]}</span>
+              <span className={`pill ${n.status}`}>{connected(p) || n.status === 'publié' ? STATUS_LABEL[n.status] : 'Non connecté'}</span>
             </div>
-            {n.message && <p className="error small">{n.message}</p>}
+            {n.message && <p className={n.status === 'erreur' ? 'error small' : 'hint'}>{n.message}</p>}
             <div className="row wrap">
               {n.url && (
                 <a className="btn small" href={n.url} target="_blank" rel="noreferrer">
                   Voir la publication
                 </a>
               )}
-              {n.status === 'erreur' && !busy && (
+              {n.status === 'erreur' && !busy && connected(p) && (
                 <button className="btn small primary" onClick={() => send([p])}>
                   Réessayer
-                </button>
-              )}
-              {['envoi', 'programmé'].includes(n.status) && (
-                <button className="btn small" onClick={() => void refresh()}>
-                  Actualiser
                 </button>
               )}
             </div>
@@ -620,10 +728,7 @@ function Publication({ post, update, file, onNew }: { post: Post; update: (p: Po
                   Ouvrir {INFO[p].name}
                 </a>
                 {n.status !== 'publié' && (
-                  <button
-                    className="btn small"
-                    onClick={() => update({ ...post, nets: { ...post.nets, [p]: { ...n, status: 'publié', message: undefined } } })}
-                  >
+                  <button className="btn small" onClick={() => patch(p, { status: 'publié', message: undefined })}>
                     Marquer publié ✔
                   </button>
                 )}

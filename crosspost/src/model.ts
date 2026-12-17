@@ -1,7 +1,8 @@
 export type Platform = 'tiktok' | 'instagram' | 'youtube'
 export const PLATFORMS: Platform[] = ['tiktok', 'instagram', 'youtube']
 
-export type NetStatus = 'brouillon' | 'validé' | 'envoi' | 'programmé' | 'publié' | 'erreur'
+
+export type NetStatus = 'brouillon' | 'validé' | 'envoi' | 'publié' | 'erreur'
 
 export interface NetState {
   on: boolean
@@ -11,8 +12,7 @@ export interface NetState {
   status: NetStatus
   message?: string
   url?: string
-  requestId?: string
-  jobId?: string
+  pendingId?: string
 }
 
 export interface Post {
@@ -23,7 +23,6 @@ export interface Post {
   videoUrl?: string
   caption: string
   hashtags: string
-  scheduledDate?: string
   validated: boolean
   nets: Record<Platform, NetState>
 }
@@ -105,8 +104,6 @@ export function problems(post: Post): string[] {
     if (!t) out.push('YouTube : le titre est obligatoire.')
     if (t.length > YT_TITLE_MAX) out.push(`YouTube : titre limité à ${YT_TITLE_MAX} caractères.`)
   }
-  if (post.scheduledDate && new Date(post.scheduledDate).getTime() < Date.now() + 60_000)
-    out.push('La date programmée doit être dans le futur.')
   return out
 }
 
