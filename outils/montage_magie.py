@@ -5,6 +5,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); SCR = os.path.dirname(HERE)
 sys.path.insert(0, HERE); sys.path.insert(0, SCR)
 import magic as M
 import edit as E
+sys.path.insert(0, '/home/user/Collectina-/outils')
+from collectina import style as ST
 from PIL import Image
 W, H, FPS = 1080, 1920, 30
 VO = f"{SCR}/tts/musee_mv2.mp3"
@@ -18,7 +20,7 @@ SEGS = [(8.00, 14.017, None),      # les 3 candidates, la main arrive et couvre 
 starts = []; t = 0.0
 for a, b, _ in SEGS: starts.append(t); t += b - a
 C1 = starts[1]; C2 = starts[2]
-SWIRLS = [(C1 - 0.15, C2 + 0.15, ["ET L'ÉLUE", "EST..."])]
+SWIRLS = [(C1 - 0.15, C2 + 0.15, ["ET L'ÉLUE", "EST…"])]
 DUR = 12.4
 
 # ---------------------------------------------------------------- voix (prise ElevenLabs, voix POUK)
@@ -103,7 +105,7 @@ def overlay(t):
                 x = W / 2 + math.cos(ang) * r; y = 960 + math.sin(ang) * r * 1.2
                 E.paste_c(ov, E._spark(), x, y, scale=1.3 * (1 - lt / 0.7), alpha=1 - lt / 0.7)
     for (a, b, lines) in SWIRLS:
-        if a <= t < b: ov.alpha_composite(E.swirl(t, a, b, lines))
+        if a <= t < b: ov.alpha_composite(ST.bubble_transition(t, a, b, lines))
     ov.alpha_composite(E.FRAME)
     return ov
 

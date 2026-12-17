@@ -335,3 +335,75 @@ def endcard(t, t0, title="Golden Museum", subtitle="qui entre au musée ?", rows
             x = 300 + rnd.random() * 480; s = rnd.randint(26, 50); col = rnd.choice([(255, 120, 200), (230, 170, 255), (255, 255, 255)])
             if q < 1: paste_c(im, heart(s, col, (255, 255, 255), 3), x + math.sin(q * 6 + k) * 30, 1660 - q * 420, alpha=1 - q)
     return im
+
+
+# ---------------------------------------------------------------- transition « bulle » (référence : collectina-apercu-hf, « DERNIÈRE CARTE »)
+# 1) une bulle blanche monte du bas et couvre l'écran ; 2) des anneaux ondulés poussent du centre, rose pâle → violet ;
+# 3) les lettres arrivent une par une depuis des positions éparpillées en tournant ; 4) tout tombe vers le bas en dôme,
+# les lettres dégringolent, et le plan suivant apparaît par le haut. Durée conseillée : 1,4 à 1,8 s.
+_RINGS = [(240, 120, 225), (226, 98, 222), (208, 82, 222), (182, 68, 226), (152, 56, 228), (124, 44, 224)]
+_bl = {}
+def _bubble_letter(ch):
+    if ch not in _bl:
+        _bl[ch] = text_img(ch, luck(150), CREAM, stroke=9, stroke_fill=(244, 96, 180), extrude=((255, 176, 92), 12), shadow=(0, 14, (90, 10, 90, 130), 7))
+    return _bl[ch]
+
+def _ease_in(x): x = clamp(x); return x * x * x
+
+def bubble_transition(t, t0, t1, lines, seed=3):
+    """Image RGBA plein écran à coller au-dessus de la vidéo (sous le cadre) pour t0 <= t < t1."""
+    lt = t - t0; D = t1 - t0
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    cx, cy = W / 2, H * 0.46
+    # 1) bulle blanche qui monte
+    pin = ease_out(clamp(lt / 0.2))
+    top = H + 40 - pin * (H + 900)
+    pts = []
+    for k in range(0, 61):
+        x = -60 + (W + 120) * k / 60; u = (2 * x / W - 1)
+        pts.append((x, top + 520 * u * u + 18 * math.sin(k * 0.5 + t * 6)))
+    pts += [(W + 60, H + 60), (-60, H + 60)]
+    d.polygon(pts, fill=(253, 246, 252, 255))
+    # 2) anneaux ondulés, du pâle au violet
+    sat = ease_out(clamp((lt - 0.12) / 0.5))
+    for k, c in enumerate(_RINGS):
+        grow = ease_out(clamp((lt - 0.1 - k * 0.05) / 0.4))
+        R = 1500 * (1 - k * 0.16) * grow
+        if R < 3: continue
+        col = tuple(int(255 + (cc - 255) * (0.35 + 0.65 * sat)) for cc in c)
+        P = []
+        for a in range(0, 360, 4):
+            th = math.radians(a)
+            wob = 1 + 0.07 * math.sin(3 * th + t * 2.4 + k) + 0.04 * math.sin(5 * th - t * 3.3 + k * 2)
+            P.append((cx + R * wob * 0.74 * math.cos(th), cy + R * wob * math.sin(th)))
+        d.polygon(P, fill=col + (255,), outline=(255, 190, 245, 255), width=3)
+    # 3) lettres
+    rnd = random.Random(seed)
+    q_out = clamp((lt - (D - 0.32)) / 0.32)
+    font = luck(150); li = 0
+    ys = [cy - 70, cy + 80] if len(lines) == 2 else [cy]
+    letters = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    for ln, y in zip(lines, ys):
+        widths = [font.getlength(ch) * 0.98 for ch in ln]
+        x = W / 2 - sum(widths) / 2
+        for ch, wdt in zip(ln, widths):
+            dx, dy, rot = rnd.uniform(-320, 320), rnd.uniform(-420, 420), rnd.uniform(-60, 60)
+            fall_dx, fall_rot = rnd.uniform(-90, 90), rnd.uniform(-70, 70)
+            if ch != " ":
+                p = clamp((lt - 0.32 - li * 0.045) / 0.32)
+                e = ease_out_back(p, 1.6)
+                px = x + wdt / 2 + dx * (1 - e) + fall_dx * q_out
+                py = y + dy * (1 - e) + math.sin(t * 5 + li) * 3 + (_ease_in(q_out) * 900 + q_out * 120 * (li % 3))
+                paste_c(letters, _bubble_letter(ch), px, py, scale=0.55 + 0.45 * e, angle=rot * (1 - e) + fall_rot * q_out, alpha=clamp(p / 0.25))
+            li += 1; x += wdt
+    im.alpha_composite(letters)
+    # 4) sortie : tout tombe en dôme
+    if q_out > 0:
+        off = _ease_in(q_out) * (H + 600)
+        moved = Image.new("RGBA", (W, H), (0, 0, 0, 0)); moved.alpha_composite(im, (0, int(off)) if off < H else (0, H - 1))
+        m = Image.new("L", (W, H), 0); md = ImageDraw.Draw(m)
+        P = [(x, off + 420 * ((2 * x / W - 1) ** 2) - 60) for x in range(0, W + 1, 20)] + [(W, H), (0, H)]
+        md.polygon(P, fill=255)
+        a = Image.composite(moved.getchannel("A"), Image.new("L", (W, H), 0), m)
+        moved.putalpha(a); im = moved
+    return im
