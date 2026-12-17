@@ -382,6 +382,8 @@ def bubble_transition(t, t0, t1, lines, seed=3):
     q_out = clamp((lt - (D - 0.32)) / 0.32)
     font = luck(150); li = 0
     ys = [cy - 70, cy + 80] if len(lines) == 2 else [cy]
+    # décalage entre lettres : toutes posées au moins 0,25 s avant la chute, même pour un texte long
+    n = sum(len(ln) for ln in lines); stag = min(0.045, max(0.015, (D - 0.32 - 0.25 - 0.28 - 0.28) / max(1, n - 1)))
     letters = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     for ln, y in zip(lines, ys):
         widths = [font.getlength(ch) * 0.98 for ch in ln]
@@ -390,7 +392,7 @@ def bubble_transition(t, t0, t1, lines, seed=3):
             dx, dy, rot = rnd.uniform(-320, 320), rnd.uniform(-420, 420), rnd.uniform(-60, 60)
             fall_dx, fall_rot = rnd.uniform(-90, 90), rnd.uniform(-70, 70)
             if ch != " ":
-                p = clamp((lt - 0.32 - li * 0.045) / 0.32)
+                p = clamp((lt - 0.28 - li * stag) / 0.28)
                 e = ease_out_back(p, 1.6)
                 px = x + wdt / 2 + dx * (1 - e) + fall_dx * q_out
                 py = y + dy * (1 - e) + math.sin(t * 5 + li) * 3 + (_ease_in(q_out) * 900 + q_out * 120 * (li % 3))

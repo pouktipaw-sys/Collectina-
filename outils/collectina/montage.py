@@ -19,7 +19,10 @@ Variables d'un plan (seule SHOTS est obligatoire) :
     TRANSITIONS  [(t0, t1, [ligne1, ligne2])]  transition bulle (DA maison)
     FLASHES      [t, ...]  flash rose + étincelles
     LOGO         (t0, t1)  logo Collectina en intro
-    ENDCARD      dict(t0=..., title=..., subtitle=..., rows=[...], cta=...)
+    ENDCARD      dict(t0=..., title=..., subtitle=..., rows=[...], cta=...)  (+ t1=... optionnel : fin de la carte)
+    NEON         [(t0, t1, [ligne, ...])] ou (t0, t1, lignes, y, taille)  titre néon rose (défaut y=330, taille 150)
+    EXTRA_CAPS   [(t0, t1, [(t, mot), ...])]  sous-titres déjà horodatés (ex. bêtisier, son du rush)
+    AUDIO_CLIPS  [(fichier, début_src, fin_src, position)]  sons en plus de la voix (ex. bêtisier)
     SUBSCRIBE    t  sticker « abonne-toi » à partir de t
     MUSIC        musique de fond douce (baisse sous la voix) ; MUSIC_VOL (0.30)
     HOOK(fr, shot_index, t_src) -> fr   traitement d'image optionnel (ex. cacher une carte)
@@ -49,6 +52,7 @@ def build(P):
     dur = P.get("DUR", total + P.get("TAIL", 0))
     S.KEY = set(P.get("KEY", ()))
     caps = S.build_caps(_timed_words(P), P.get("GROUPS", []), dur) if P.get("WORDS") else []
+    caps = sorted(caps + list(P.get("EXTRA_CAPS", [])), key=lambda c: c[0])
     trans = P.get("TRANSITIONS", [])
     caps = [c for c in caps if not any(a - 0.05 <= c[0] < b - 0.2 for a, b, _ in trans)]  # pas de sous-titres sur une transition
     caps = [(a, min([b] + [ta + 0.1 for ta, tb, _ in trans if a < ta]), s) for a, b, s in caps]
@@ -69,9 +73,15 @@ def overlay(P, t, dur, caps):
     S.draw_caption(ov, t, caps, y=1480 if onplate else 1560)
     if P.get("SUBSCRIBE") is not None and t >= P["SUBSCRIBE"]:
         a = P["SUBSCRIBE"]; S.paste_c(ov, S.sticker_img("abonne-toi"), S.W / 2, 1760 + math.sin((t - a) * 4) * 6, scale=1.1 * S.pop_in(t, a), angle=-4)
+    for ne in P.get("NEON", []):
+        a, b, lines = ne[:3]; y0, sz = (list(ne[3:5]) + [330, 150][len(ne[3:5]):])
+        if a <= t < b:
+            out = S.clamp((t - (b - 0.15)) / 0.15)
+            for k, ln in enumerate(lines):
+                S.paste_c(ov, S.neon_img(ln, sz), S.W / 2, y0 + k * sz * 1.13, scale=S.ease_out_back(S.clamp((t - a - 0.08 * k) / 0.3), 2.2), alpha=1 - out)
     for f in P.get("FLASHES", []): S.flash_sparkles(ov, t, f)
-    if P.get("ENDCARD") and t >= P["ENDCARD"]["t0"]:
-        e = dict(P["ENDCARD"]); ov.alpha_composite(S.endcard(t, e.pop("t0"), **e))
+    if P.get("ENDCARD") and P["ENDCARD"]["t0"] <= t < P["ENDCARD"].get("t1", 1e9):
+        e = dict(P["ENDCARD"]); e.pop("t1", None); ov.alpha_composite(S.endcard(t, e.pop("t0"), **e))
     for (a, b, lines) in P.get("TRANSITIONS", []):
         if a <= t < b: ov.alpha_composite(S.bubble_transition(t, a, b, lines))
     ov.alpha_composite(S.FRAME)
@@ -82,6 +92,14 @@ def build_audio(P, path, dur):
     if P.get("VOICE"):
         vo = A.load(P["VOICE"])
         m.voice_pieces(vo, P.get("VOICE_PIECES") or [(0, len(vo) / A.SR, 0.3)])
+    for f, a, b, o in P.get("AUDIO_CLIPS", []): m.add(A.load(f, a, b - a), o, 0.015)
+    if P.get("LOGO"): m.chime(P["LOGO"][0] + 0.1)
+    for ne in P.get("NEON", []): m.chime(ne[0], 0.06)
+    if P.get("ENDCARD"):   # entrée des lignes, du « vote en commentaire » et de l'« abonne-toi »
+        e = P["ENDCARD"]; t0 = e["t0"]
+        for k in range(len(e.get("rows", ()))): m.pop(t0 + 0.4 + k * 0.18, 0.12, 800 + k * 150)
+        if e.get("cta", "vote en commentaire !"): m.pop(t0 + 1.15, 0.14, 1100)
+        m.pop(t0 + 1.65, 0.14, 1200); m.chime(t0 + 1.65, 0.06)
     for a, b, _ in P.get("TRANSITIONS", []): m.transition(a, b)
     for f in P.get("FLASHES", []): m.whoosh(f - 0.3, 0.5, 0.2); m.chime(f)
     for st in P.get("STICKERS", []): m.pop(st[0], 0.12, 1000)
