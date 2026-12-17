@@ -13,20 +13,22 @@ MUSIC = f"{SCR}/music/musique.mp3"
 # ---------------------------------------------------------------- plans (temps source IMG_1699, ordre du rush)
 # (src_début, src_fin, temps source de l'image de référence pour cacher la carte, ou None)
 SEGS = [(8.00, 14.017, None),      # les 3 candidates, la main arrive et couvre tout
-        (39.583, 43.40, None)]     # la main s'en va : il ne reste que l'élue, la Nymphali VMAX
+        (14.017, 15.60, None),     # sous la spirale (caché)
+        (39.583, 43.40, None)]     # la spirale s'ouvre : il ne reste que l'élue, la Nymphali VMAX
 starts = []; t = 0.0
 for a, b, _ in SEGS: starts.append(t); t += b - a
-C1 = C2 = starts[1]
-DUR = 11.4
+C1 = starts[1]; C2 = starts[2]
+SWIRLS = [(C1 - 0.15, C2 + 0.15, ["ET L'ÉLUE", "EST..."])]
+DUR = 12.4
 
 # ---------------------------------------------------------------- voix (prise ElevenLabs, voix POUK)
 # (début source, fin source, position dans la vidéo)
 VOP = [(0.00, 3.10, 0.30),         # Trois Nymphali… mais une seule va entrer au Golden Museum.
-       (5.00, 5.95, 3.60),         # Et l'élue est…
-       (3.15, 4.22, 4.70),         # Regardez bien ma main…
-       (4.24, 4.95, C1 - 0.25),    # Et hop !
-       (5.97, 7.45, C1 + 0.65),    # la Nymphali VMAX !
-       (7.55, 10.03, C1 + 2.35)]   # Bienvenue au musée. Abonnez-vous pour la suite !
+       (3.15, 4.22, 4.30),         # Regardez bien ma main…
+       (4.24, 4.95, C1 - 0.42),    # Et hop !
+       (5.00, 5.95, C1 + 0.30),    # Et l'élue est…  (sur la spirale)
+       (5.97, 7.45, C2 + 0.15),    # la Nymphali VMAX !
+       (7.55, 10.03, C2 + 1.80)]   # Bienvenue au musée. Abonnez-vous pour la suite !
 WORDS = [("Trois", 0, .325), ("Nymphali…", .36, 1.045), ("mais", 1.138, 1.289), ("une", 1.358, 1.521), ("seule", 1.556, 1.741), ("va", 1.765, 1.834),
          ("entrer", 1.858, 2.125), ("au", 2.148, 2.218), ("Golden", 2.276, 2.543), ("Museum.", 2.589, 3.03), ("Regardez", 3.204, 3.576), ("bien", 3.599, 3.75),
          ("ma", 3.773, 3.855), ("main…", 3.901, 4.18), ("Et", 4.272, 4.47), ("hop !", 4.54, 4.911), ("Et", 5.027, 5.155), ("l'élue", 5.19, 5.468),
@@ -37,8 +39,8 @@ def out_t(ts):
         if a - 0.01 <= ts <= b + 0.01: return o + ts - a
     return None
 TW = sorted([(w, out_t(s)) for w, s, e in WORDS], key=lambda x: x[1])
-GROUPS = [["Trois", "Nymphali…"], ["mais", "une", "seule"], ["va", "entrer", "au"], ["Golden", "Museum."], ["Et", "l'élue", "est…"],
-          ["Regardez", "bien", "ma", "main…"], ["Et", "hop !"], ["la", "Nymphali", "VMAX !"], ["Bienvenue", "au", "musée."], ["Abonnez-vous"], ["pour", "la", "suite !"]]
+GROUPS = [["Trois", "Nymphali…"], ["mais", "une", "seule"], ["va", "entrer", "au"], ["Golden", "Museum."],
+          ["Regardez", "bien", "ma", "main…"], ["Et", "hop !"], ["Et", "l'élue", "est…"], ["la", "Nymphali", "VMAX !"], ["Bienvenue", "au", "musée."], ["Abonnez-vous"], ["pour", "la", "suite !"]]
 E.KEY = {"Nymphali…", "seule", "Golden", "Museum.", "main…", "hop !", "l'élue", "VMAX !", "musée.", "Abonnez-vous", "suite !"}
 CAPS = []; k = 0
 for g in GROUPS:
@@ -49,14 +51,16 @@ for g in GROUPS:
     CAPS.append(seg)
 CAPS = [(seg[0][0] - 0.04, (CAPS[i + 1][0][0] - 0.04) if i + 1 < len(CAPS) else DUR, seg) for i, seg in enumerate(CAPS)]
 CAPS = [(a, min(b, a + 2.2), s) for a, b, s in CAPS]
+CAPS = [c for c in CAPS if not any(a - 0.05 <= c[0] < b - 0.2 for a, b, _ in SWIRLS)]  # pas de sous-titres sur la spirale
+CAPS = [(a, min(b, SWIRLS[0][0] + 0.1) if a < SWIRLS[0][0] else b, s) for a, b, s in CAPS]
 
 # ---------------------------------------------------------------- habillage
-STICK = [(0.25, 4.6, "qui entre au musée ?", 540, 300, -4), (4.65, C1 - 0.05, "regarde bien !", 540, 330, 4),
-         (C1 + 0.05, DUR, "l'élue !", 540, 330, -4)]
-BADGES = [(C1 + 0.9, DUR, "9", "N-MINT", 860, 1230)]            # VMAX seule
-PLATES = [(C1 + 0.8, DUR - 1.4, "Nymphali VMAX", "entre au Golden Museum", 1700)]
+STICK = [(0.25, 4.2, "qui entre au musée ?", 540, 300, -4), (4.25, C1 - 0.1, "regarde bien !", 540, 330, 4),
+         (C2 + 0.15, DUR, "l'élue !", 540, 330, -4)]
+BADGES = [(C2 + 0.9, DUR, "9", "N-MINT", 860, 1230)]            # VMAX seule
+PLATES = [(C2 + 0.8, DUR - 1.4, "Nymphali VMAX", "entre au Golden Museum", 1700)]
 NUMS = [(0.9, C1, "1", 330, 560), (1.05, C1, "2", 560, 1000), (1.2, C1, "3", 330, 1450)]
-FLASHES = [C2]
+FLASHES = []
 
 def overlay(t):
     ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -98,6 +102,8 @@ def overlay(t):
                 ang = j * 2 * math.pi / 10 + 0.3; r = 180 + lt * 520
                 x = W / 2 + math.cos(ang) * r; y = 960 + math.sin(ang) * r * 1.2
                 E.paste_c(ov, E._spark(), x, y, scale=1.3 * (1 - lt / 0.7), alpha=1 - lt / 0.7)
+    for (a, b, lines) in SWIRLS:
+        if a <= t < b: ov.alpha_composite(E.swirl(t, a, b, lines))
     ov.alpha_composite(E.FRAME)
     return ov
 
@@ -122,6 +128,7 @@ def build_audio(path):
             L = int(0.8 * sr); tt = np.arange(L) / sr; y = np.sin(2 * np.pi * f * tt) * np.exp(-tt * 5) * g
             s = int((t + k * 0.06) * sr); mix[s:s + L] += y[:max(0, n - s)].astype(np.float32)
     for f in FLASHES: whoosh(f - 0.3, 0.5, 0.2); chime(f, 0.07)
+    for a, b, _ in SWIRLS: whoosh(a - 0.05, 0.6, 0.25); whoosh(b - 0.35, 0.5, 0.18); chime(b - 0.05, 0.07)
     for a, *_ in STICK: pop(a, 0.12, 1000)
     for a, *_ in BADGES: pop(a, 0.14, 700)
     for a, *_ in NUMS: pop(a, 0.11, 850)
