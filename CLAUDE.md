@@ -30,6 +30,10 @@ Rien n'est publié sans la validation de l'utilisatrice.
 - Miniatures TikTok v1 à v4, scripts de voix off, voix (1-ultimo, 2-morjiane A/B, 4-morji).
 - Session cloud du 15/12 : montage « Golden Museum » (vote entre 3 Nymphali) dans
   `montage/collectina_golden_museum.mp4` (55 s, voix nettoyée, bêtisier). Pas encore de musique de fond.
+- App « Collectina Post » (dossier `crosspost/`) : publication en un clic TikTok / Insta / YouTube via Upload-Post,
+  en ligne sur https://collectina-post.vercel.app (projet Vercel collectina-post, équipe bebd, stockage Blob relié).
+  Variables à remplir sur Vercel : APP_PASSWORD, UPLOAD_POST_API_KEY, UPLOAD_POST_USER, puis redéployer.
+  TikTok demande une offre Upload-Post payante.
 - À faire : valider la version finale, écrire les légendes, publier sur les 3 réseaux.
 
 ## Outils (dossier `outils/`)
