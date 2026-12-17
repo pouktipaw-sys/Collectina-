@@ -20,10 +20,11 @@ Ne colle jamais ces codes dans le chat.
 
 ---
 
-## 0. Le mot de passe de l'app (une seule fois)
+## 0. Ouvrir l'app
 
-Dans Vercel, ajoute `APP_PASSWORD` = un mot de passe de ton choix. C'est lui qui protège l'app :
-sans lui, personne ne peut publier sur tes comptes.
+Pas de mot de passe à taper : ouvre ton **lien d'accès personnel** (donné par Claude) une fois sur
+chaque appareil, puis ajoute l'app à l'écran d'accueil. Ne partage pas ce lien : il donne accès à
+tes comptes.
 
 ---
 
@@ -105,7 +106,7 @@ l'app publiera alors en public.
 
 ## En cas de souci
 
-- « Mot de passe incorrect » : vérifie `APP_PASSWORD` dans Vercel (et redeploy).
+- « Mot de passe incorrect » : rouvre ton lien d’accès personnel.
 - « … manque sur Vercel » : une variable n'est pas remplie, ou tu n'as pas fait Redeploy.
 - « reconnecte ton compte » : onglet **Comptes** → **Reconnecter**.
 - Le **Mode manuel (secours)** sous chaque réseau marche toujours : copier la légende et ouvrir l'appli.

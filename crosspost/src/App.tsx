@@ -45,7 +45,10 @@ export default function App() {
   const reload = () => api.connections().then(setConns)
 
   useEffect(() => {
-    if (params.has('tab')) history_replace()
+    // Lien d'accès personnel : https://…/?cle=XXXX → l'appareil est retenu, plus rien à taper.
+    const cle = params.get('cle')
+    if (cle) api.setPassword(cle)
+    if (params.has('tab') || cle) history_replace()
     if (!api.getPassword()) return
     reload()
       .then(() => setAuthed(true))
@@ -158,14 +161,20 @@ function Login({ onOk }: { onOk: (c: api.Connections) => void }) {
         Collectina <span>Post</span>
       </h1>
       <p className="muted">Une vidéo, trois réseaux, un clic 🎀</p>
-      <form className="card" onSubmit={submit}>
-        <label>Mot de passe de l’app</label>
+      <div className="card center">
+        <p>Ouvre ton <b>lien d’accès personnel</b> sur cet appareil : il est retenu, tu n’auras plus rien à taper.</p>
+      </div>
+      <details className="card">
+        <summary>J’ai une clé d’accès</summary>
+      <form className="stack" onSubmit={submit}>
+        <label>Clé d’accès</label>
         <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoFocus />
         {err && <p className="error">{err}</p>}
         <button className="btn primary" disabled={!pw || busy}>
           {busy ? 'Vérification…' : 'Entrer'}
         </button>
       </form>
+      </details>
       <Legal />
     </div>
   )

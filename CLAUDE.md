@@ -33,7 +33,8 @@ Rien n'est publié sans la validation de l'utilisatrice.
 - App « Collectina Post » (dossier `crosspost/`) : publication en un clic TikTok / Insta / YouTube
   directement par les API officielles (plus d'Upload-Post). En ligne : https://collectina-post.vercel.app
   (projet Vercel collectina-post, équipe bebd, Blob relié, TOKEN_SECRET et APP_URL créés).
-  Branchement des comptes : `crosspost/GUIDE.md` (APP_PASSWORD + codes développeur de chaque réseau).
+  Accès sans mot de passe : lien personnel `?cle=…` (clé = APP_PASSWORD sur Vercel, à ne jamais écrire ici).
+  Branchement des comptes : `crosspost/GUIDE.md` (codes développeur de chaque réseau).
   Tant que TikTok et Google n'ont pas audité l'app, les vidéos TikTok et YouTube partent en privé.
 - À faire : valider la version finale, écrire les légendes, publier sur les 3 réseaux.
 
