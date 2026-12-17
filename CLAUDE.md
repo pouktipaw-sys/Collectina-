@@ -32,6 +32,12 @@ Rien n'est publié sans la validation de l'utilisatrice.
   `montage/collectina_golden_museum.mp4` (55 s, voix nettoyée, bêtisier). Pas encore de musique de fond.
 - À faire : valider la version finale, écrire les légendes, publier sur les 3 réseaux.
 
+## Agent monteur
+- Agent `monteur-collectina` (`.claude/agents/monteur-collectina.md`) : DA, règles et méthode. L'utiliser pour tout montage.
+- Moteur : `outils/collectina/` (style, audio, rendu, montage). Une vidéo = un plan dans `outils/plans/`.
+- Transition maison : la « bulle » (d'après la vidéo retour gradation SFG), `style.bubble_transition`.
+- Voix clonée « POUK vraie voix » (ElevenLabs) : seulement si l'utilisatrice la demande.
+
 ## Outils (dossier `outils/`)
 - `montage_golden_museum.py` : rendu complet (Python + PIL + ffmpeg). Les chemins des rushs pointent vers
   les fichiers envoyés dans la session du 15/12 : à adapter.
