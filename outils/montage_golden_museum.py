@@ -120,9 +120,8 @@ while i < len(words):
 GROUPS = [["J'ai", "décidé", "de", "créer"], ["mon", "propre", "musée,"], ["mais", "c'est", "vous"], ["qui", "allez", "le", "remplir."],
           ["Chaque", "semaine,"], ["je", "vous", "présenterai"], ["trois", "cartes", "gradées."], ["Votre", "mission,"],
           ["choisir", "celle", "qui"], ["mérite", "sa", "place"], ["dans", "le", "Golden", "Museum."], ["La", "carte", "qui"],
-          ["récoltera", "le", "plus"], ["de", "votes,"], ["rejoindra", "officiellement"], ["le", "musée"], ["et", "il", "restera", "exposée."],
-          ["Petit", "à", "petit,"], ["on", "va", "construire"], ["une", "vraie", "collection"], ["exceptionnelle"], ["ensemble."],
-          ["Alors,", "qui", "sera", "l'élu"], ["entre", "la", "Nymphali"], ["Terastal", "Festival", "ex,"], ["la", "Nymphali", "ex"], ["30", "ans,"],
+          ["récoltera", "le", "plus"], ["de", "votes,"], ["rejoindra", "officiellement"], ["le", "musée,"], ["et", "elle", "restera", "exposée."],
+          ["Alors,", "qui", "sera", "l'élue ?"], ["entre", "la", "Nymphali"], ["ex", "Terastal", "Festival,"], ["la", "Nymphali", "ex"], ["30", "ans,"],
           ["ou", "la", "Nymphali"], ["VMAX ?"]]
 KEY = {"musée,", "vous", "remplir.", "semaine,", "gradées.", "mission,", "place", "Golden", "Museum.", "votes,", "officiellement", "exposée.",
        "collection", "exceptionnelle", "ensemble.", "Terastal", "Festival", "30", "ans,", "VMAX ?", "Nymphali"}
@@ -131,12 +130,14 @@ caps = []
 ti = 0
 plain = [t[2] for t in toks]
 for g in GROUPS:
-    seg = []
+    seg = []; t_start = ti
     for gw in g:
         while ti < len(toks) and toks[ti][2].strip(",.?") != gw.strip(",.?") and not (gw == "ex," and toks[ti][2] == "ex"):
             ti += 1
         if ti >= len(toks): break
         seg.append(toks[ti]); ti += 1
+    if ti >= len(toks) and len(seg) < len(g):   # groupe absent du texte : on l'ignore sans perdre la suite
+        seg = []; ti = t_start
     if seg:
         caps.append(seg)
 # merge stray "ex" after Festival into nothing (whisper hallucinated an extra 'ex')
