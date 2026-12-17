@@ -82,7 +82,7 @@ class Hider:
     def __call__(self, fr):
         try:
             H = homog(self.ref, fr)
-            if H is not None and abs(H[0, 0] - 1) < 0.1 and abs(H[1, 1] - 1) < 0.1: self.H = H
+            if H is not None and abs(H[0, 0] - 1) < 0.04 and abs(H[1, 1] - 1) < 0.04 and abs(H[0, 2]) < 60 and abs(H[1, 2]) < 60: self.H = H
         except Exception: pass
         wr = cv2.warpPerspective(self.ref, self.H, (SW, SH), borderMode=cv2.BORDER_REPLICATE)
         wp = cv2.warpPerspective(self.plate, self.H, (SW, SH), borderMode=cv2.BORDER_REPLICATE)

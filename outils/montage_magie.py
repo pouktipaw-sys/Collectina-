@@ -7,47 +7,39 @@ import magic as M
 import edit as E
 from PIL import Image
 W, H, FPS = 1080, 1920, 30
-VO = f"{SCR}/tts/magie_mv2.mp3"
+VO = f"{SCR}/tts/musee_mv2.mp3"
 MUSIC = f"{SCR}/music/musique.mp3"
 
-# ---------------------------------------------------------------- plans (temps source IMG_1699)
-# (src_début, src_fin, cacher_la_carte)
-SEGS = [(38.30, 39.583, True),    # table vide, la main arrive
-        (41.067, 43.40, False),   # la Nymphali VMAX est apparue
-        (40.00, 41.067, False),   # la main repasse
-        (14.017, 22.00, False),   # les 3 cartes
-        (22.95, 25.20, False)]
-TAIL = 0.6                         # dernière image tenue
+# ---------------------------------------------------------------- plans (temps source IMG_1699, ordre du rush)
+# (src_début, src_fin, temps source de l'image de référence pour cacher la carte, ou None)
+SEGS = [(8.00, 14.017, None),      # les 3 candidates, la main arrive et couvre tout
+        (39.583, 43.40, None)]     # la main s'en va : il ne reste que l'élue, la Nymphali VMAX
 starts = []; t = 0.0
 for a, b, _ in SEGS: starts.append(t); t += b - a
-DUR = t + TAIL
-C1, C2, C3, C4 = starts[1], starts[2], starts[3], starts[4]
+C1 = C2 = starts[1]
+DUR = 11.4
 
-# ---------------------------------------------------------------- voix (morceaux de la prise ElevenLabs, remis dans l'ordre des apparitions)
+# ---------------------------------------------------------------- voix (prise ElevenLabs, voix POUK)
 # (début source, fin source, position dans la vidéo)
-VOP = [(0.00, 1.86, 0.05),   # Regardez bien ma main… Et hop !
-       (6.19, 8.45, 1.95),   # La Nymphali VMAX, notée neuf.
-       (5.23, 6.10, 4.20),   # On recommence…
-       (2.10, 4.95, 5.30),   # La Nymphali ex Terastal Festival, notée neuf et demi.
-       (8.72, 12.05, 8.40),  # Et la dernière… La Nymphali ex trente ans, neuf aussi !
-       (12.28, 15.79, 11.90)]  # Laquelle vous gardez ? Dites-le-moi en commentaire, et abonnez-vous !
-WORDS = [("Regardez", 0, .546), ("bien", .58, .755), ("ma", .778, .871), ("main…", .929, 1.173), ("Et", 1.289, 1.416), ("hop !", 1.451, 1.823),
-         ("La", 2.148, 2.264), ("Nymphali", 2.31, 2.659), ("ex", 2.717, 2.833), ("Terastal", 2.879, 3.286), ("Festival,", 3.355, 3.901),
-         ("notée", 3.959, 4.226), ("neuf", 4.261, 4.412), ("et", 4.47, 4.516), ("demi.", 4.539, 4.899), ("On", 5.283, 5.41), ("recommence…", 5.433, 6.06),
-         ("La", 6.235, 6.351), ("Nymphali", 6.409, 6.815), ("VMAX,", 6.896, 7.488), ("notée", 7.663, 7.953), ("neuf.", 7.999, 8.382),
-         ("Et", 8.766, 8.882), ("la", 8.916, 8.986), ("dernière…", 9.033, 9.578), ("La", 9.961, 10.077), ("Nymphali", 10.136, 10.495), ("ex", 10.53, 10.658),
-         ("30", 10.704, 10.983), ("ans,", 11.006, 11.169), ("neuf", 11.343, 11.54), ("aussi !", 11.587, 12.005),
-         ("Laquelle", 12.33, 12.678), ("vous", 12.701, 12.817), ("gardez ?", 12.841, 13.293), ("Dites-le-moi", 13.468, 13.955), ("en", 13.978, 14.036),
-         ("commentaire,", 14.106, 14.745), ("et", 14.838, 14.965), ("abonnez-vous !", 15.012, 15.79)]
+VOP = [(0.00, 3.10, 0.30),         # Trois Nymphali… mais une seule va entrer au Golden Museum.
+       (5.00, 5.95, 3.60),         # Et l'élue est…
+       (3.15, 4.22, 4.70),         # Regardez bien ma main…
+       (4.24, 4.95, C1 - 0.25),    # Et hop !
+       (5.97, 7.45, C1 + 0.65),    # la Nymphali VMAX !
+       (7.55, 10.03, C1 + 2.35)]   # Bienvenue au musée. Abonnez-vous pour la suite !
+WORDS = [("Trois", 0, .325), ("Nymphali…", .36, 1.045), ("mais", 1.138, 1.289), ("une", 1.358, 1.521), ("seule", 1.556, 1.741), ("va", 1.765, 1.834),
+         ("entrer", 1.858, 2.125), ("au", 2.148, 2.218), ("Golden", 2.276, 2.543), ("Museum.", 2.589, 3.03), ("Regardez", 3.204, 3.576), ("bien", 3.599, 3.75),
+         ("ma", 3.773, 3.855), ("main…", 3.901, 4.18), ("Et", 4.272, 4.47), ("hop !", 4.54, 4.911), ("Et", 5.027, 5.155), ("l'élue", 5.19, 5.468),
+         ("est…", 5.55, 5.886), ("la", 6.002, 6.107), ("Nymphali", 6.188, 6.629), ("VMAX !", 6.757, 7.419), ("Bienvenue", 7.593, 8.022), ("au", 8.057, 8.139),
+         ("musée.", 8.185, 8.545), ("Abonnez-vous", 8.661, 9.172), ("pour", 9.195, 9.3), ("la", 9.334, 9.392), ("suite !", 9.439, 9.985)]
 def out_t(ts):
     for a, b, o in VOP:
         if a - 0.01 <= ts <= b + 0.01: return o + ts - a
     return None
 TW = sorted([(w, out_t(s)) for w, s, e in WORDS], key=lambda x: x[1])
-GROUPS = [["Regardez", "bien", "ma", "main…"], ["Et", "hop !"], ["La", "Nymphali", "VMAX,"], ["notée", "neuf."], ["On", "recommence…"],
-          ["La", "Nymphali", "ex"], ["Terastal", "Festival,"], ["notée", "neuf", "et", "demi."], ["Et", "la", "dernière…"], ["La", "Nymphali", "ex"],
-          ["30", "ans,"], ["neuf", "aussi !"], ["Laquelle", "vous", "gardez ?"], ["Dites-le-moi", "en", "commentaire,"], ["et", "abonnez-vous !"]]
-E.KEY = {"main…", "hop !", "VMAX,", "neuf.", "Terastal", "Festival,", "demi.", "dernière…", "30", "ans,", "aussi !", "gardez ?", "commentaire,", "abonnez-vous !"}
+GROUPS = [["Trois", "Nymphali…"], ["mais", "une", "seule"], ["va", "entrer", "au"], ["Golden", "Museum."], ["Et", "l'élue", "est…"],
+          ["Regardez", "bien", "ma", "main…"], ["Et", "hop !"], ["la", "Nymphali", "VMAX !"], ["Bienvenue", "au", "musée."], ["Abonnez-vous"], ["pour", "la", "suite !"]]
+E.KEY = {"Nymphali…", "seule", "Golden", "Museum.", "main…", "hop !", "l'élue", "VMAX !", "musée.", "Abonnez-vous", "suite !"}
 CAPS = []; k = 0
 for g in GROUPS:
     seg = []
@@ -59,15 +51,12 @@ CAPS = [(seg[0][0] - 0.04, (CAPS[i + 1][0][0] - 0.04) if i + 1 < len(CAPS) else 
 CAPS = [(a, min(b, a + 2.2), s) for a, b, s in CAPS]
 
 # ---------------------------------------------------------------- habillage
-STICK = [(0.25, C1 - 0.05, "regarde bien !", 540, 330, -5), (C1 + 0.05, C1 + 1.3, "et hop !", 560, 330, 4),
-         (C3 + 0.05, C3 + 1.1, "ta-da !", 540, 330, -4), (11.9, DUR, "laquelle tu gardes ?", 540, 300, -3)]
-BADGES = [(2.05, C2 - 0.05, "9", "N-MINT", 860, 1230),            # VMAX seule
-          (5.6, 8.35, "9.5", "MINT", 880, 560),                   # Terastal (carte du haut)
-          (9.9, 11.85, "9", "NEUF", 830, 1560)]                   # 30 ans (carte du bas)
-PLATES = [(2.0, C2 + 0.6, "Nymphali VMAX", "2021", 1700), (5.35, 8.35, "Nymphali ex", "Terastal Festival", 1700),
-          (9.95, 11.85, "Nymphali ex", "édition 30 ans", 1700)]
-NUMS = [(12.0, "1", 330, 560), (12.15, "2", 560, 1000), (12.3, "3", 330, 1450)]
-FLASHES = [C1, C3]
+STICK = [(0.25, 4.6, "qui entre au musée ?", 540, 300, -4), (4.65, C1 - 0.05, "regarde bien !", 540, 330, 4),
+         (C1 + 0.05, DUR, "l'élue !", 540, 330, -4)]
+BADGES = [(C1 + 0.9, DUR, "9", "N-MINT", 860, 1230)]            # VMAX seule
+PLATES = [(C1 + 0.8, DUR - 1.4, "Nymphali VMAX", "entre au Golden Museum", 1700)]
+NUMS = [(0.9, C1, "1", 330, 560), (1.05, C1, "2", 560, 1000), (1.2, C1, "3", 330, 1450)]
+FLASHES = [C2]
 
 def overlay(t):
     ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -79,8 +68,8 @@ def overlay(t):
         if a <= t < b:
             p = E.ease_out_back(E.clamp((t - a) / 0.35), 2.8); out = E.clamp((t - (b - 0.1)) / 0.1)
             E.paste_c(ov, E.badge_img(num, lab), x, y, scale=p * 1.1, angle=math.sin((t - a) * 4) * 4, alpha=1 - out)
-    for (a, num, x, y) in NUMS:
-        if t >= a:
+    for (a, b, num, x, y) in NUMS:
+        if a <= t < b:
             p = E.ease_out_back(E.clamp((t - a) / 0.3), 2.6)
             E.paste_c(ov, E.badge_img(num, "CANDIDATE"), x, y, scale=p * 0.8)
     onplate = False
@@ -159,9 +148,9 @@ def main():
                                 "-c:v", "libx264", "-preset", "veryfast" if preview else "slow", "-crf", "23" if preview else "17", "-pix_fmt", "yuv420p",
                                 "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
     fi = 0; last = None
-    for (a, b, hide), st in zip(SEGS, starts):
+    for (a, b, ref), st in zip(SEGS, starts):
         frs = M.frames(a, b - a + 0.05, fps=FPS)
-        hider = M.Hider(frs[min(8, len(frs) - 1)]) if hide else None
+        hider = M.Hider(M.frames(ref, 0.04, fps=FPS)[0]) if ref is not None else None
         nfr = int(round((st + b - a) * FPS)) - int(round(st * FPS))
         for k in range(nfr):
             t = fi / FPS
