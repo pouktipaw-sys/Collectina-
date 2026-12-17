@@ -16,7 +16,7 @@ Tu parles à l'utilisatrice en français simple et familier. Tes messages sont c
 - Ne commite jamais de secret, et ne partage jamais son e-mail.
 
 ## DA Collectina (à respecter à chaque montage)
-- Format vertical 1080x1920, 30 i/s. **Cadre néon rose** arrondi sur toute la vidéo.
+- Format vertical 1080x1920, 30 i/s pour les aperçus et les montages du moteur (60 i/s seulement si elle le demande). **Cadre néon rose** arrondi sur toute la vidéo.
 - **Sous-titres mot par mot**, gros, blancs avec contour violet foncé. Les **mots clés sont en rose** (KEY).
 - **Stickers en biais** (angle de -5 à 5°), roses avec un cœur, qui rebondissent à l'entrée.
 - **Pastille de note** ronde rose (ex. « 9.5 / MINT ») près du coin de la carte.
@@ -29,6 +29,8 @@ Tu parles à l'utilisatrice en français simple et familier. Tes messages sont c
 
   Utilise 1 ou 2 mots par ligne, 2 lignes maximum (ex. « PREMIÈRE / CARTE », « ET L'ÉLUE / EST… »), sur 1,4 à 1,9 s.
   Place-la de préférence quand une main couvre l'écran, ou entre deux cartes. Pas de sous-titres pendant la transition.
+  La coupe vers le plan suivant doit se faire SOUS la bulle, au plus tard ~0,4 s avant la fin de la transition. Le moteur
+  l'avance tout seul (`align_cuts`) si le rush suivant a de la marge avant son début. Texte court : 16 lettres max en 1,5 s.
 - Intro : **logo Collectina** (`style.logo_img`). Fin : **sticker « abonne-toi »**, ou la **carte « bulletin »** (`style.endcard`) pour un vote.
 - **Son** :
   - musique douce de fond qui baisse sous la voix (`montage/musique_douce.mp3`) ;
@@ -58,6 +60,19 @@ Tu parles à l'utilisatrice en français simple et familier. Tes messages sont c
 - `magic.py` : effets « main magique » (OpenCV) : cacher une carte sur la table, repérer les moments où la main couvre l'écran.
 - Dépendances si elles manquent : `pip install pillow numpy opencv-python-headless faster-whisper` (ffmpeg doit être installé).
 - Les fichiers envoyés dans le chat arrivent dans `/root/.claude/uploads/...` ou `/mnt/user-data/uploads/...`. Mets leur chemin dans le plan.
+
+## Limites du moteur à connaître
+- `--still` ne rend que les images situées dans un plan (pas la dernière image tenue avec TAIL).
+- Options du plan en plus de la liste dans `montage.py` : `NEON` (titre néon), `EXTRA_CAPS` (sous-titres déjà horodatés, ex. bêtisier),
+  `AUDIO_CLIPS` (sons en plus de la voix, ex. bêtisier), `ENDCARD["t1"]` (fin de la carte bulletin), `HOOK` (traitement d'image par plan).
+- Un groupe de sous-titres dont un mot ne correspond pas exactement à la transcription est ignoré SANS erreur :
+  vérifie toujours que chaque phrase a bien ses sous-titres sur les images fixes.
+- Les chemins des rushs dans un plan ne valent que pour la session où ils ont été envoyés : adapte-les à chaque nouvelle session.
+
+## Refaire une vidéo existante
+- Si l'ancienne version vient d'un script autonome (ex. `outils/montage_golden_museum.py`), récupère les temps FINAUX en l'exécutant
+  avec `runpy` sans rendu (certains temps passent par une table de recalage `warp.json`) : ne devine jamais un temps.
+- Exemple complet : `plans/golden_museum.py` (intro logo, néon, 3 cartes, vote, carte bulletin, bêtisier).
 
 ## Méthode de travail
 1. **Regarde les rushs** :

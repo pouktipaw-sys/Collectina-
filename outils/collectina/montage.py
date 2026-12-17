@@ -47,6 +47,23 @@ def _timed_words(P):
     tw = [(w, out_t(s)) for w, s in P.get("WORDS", [])]
     return sorted([x for x in tw if x[1] is not None], key=lambda x: x[1])
 
+EXIT = 0.40   # la bulle commence à tomber ~0,32 s avant sa fin : la coupe doit être faite avant
+
+def align_cuts(shots, transitions):
+    """Si une coupe tombe pendant la sortie d'une transition, on l'avance sous la bulle
+    (le plan suivant commence plus tôt dans son rush), pour que la bulle s'ouvre sur le bon plan."""
+    shots = [list(x) for x in shots]
+    for (ta, tb, _) in transitions:
+        t = 0.0
+        for i in range(len(shots) - 1):
+            t += shots[i][2] - shots[i][1]
+            limit = tb - EXIT
+            if limit < t <= tb + 0.05 and t - limit > 0.01:
+                d = min(t - limit, shots[i + 1][1], shots[i][2] - shots[i][1] - 0.1)
+                shots[i][2] -= d; shots[i + 1][1] -= d
+                break
+    return [tuple(x) for x in shots]
+
 def build(P):
     shots = P["SHOTS"]; starts, total = cut_times(shots)
     dur = P.get("DUR", total + P.get("TAIL", 0))
@@ -110,6 +127,7 @@ def build_audio(P, path, dur):
 
 def render(plan_path, out, preview=True, stills=None):
     P = runpy.run_path(plan_path)
+    P["SHOTS"] = align_cuts(P["SHOTS"], P.get("TRANSITIONS", []))
     starts, dur, caps = build(P)
     hook = P.get("HOOK")
     enc = None
