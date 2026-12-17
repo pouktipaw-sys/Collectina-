@@ -1,0 +1,126 @@
+# Plan « retour de gradation SFG n°2 » : Forgerette 9.5, Mélofée 9, Métalosse 9.5. Sa VRAIE voix (son du rush), nettoyée des ratés.
+# Rush principal : IMG_1713 (original, 188 s). Gros plans propres sur fond blanc : originaux 4K (IMG_1701/1704/1705/1707)
+# + 2 versions WhatsApp sans original (Mélofée 2c1c7341, Métalosse en recul 09dbbe0c). Poster : IMG_1716.
+# Les chemins pointent vers les fichiers de la session du 17/12 : à adapter si besoin (variables d'environnement).
+import os, subprocess
+HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(os.path.dirname(HERE))
+UP = os.environ.get("SFG2_UPLOADS", "/root/.claude/uploads/8d9e1ea8-27bc-5369-a5ef-317c6ae30100")
+SCR = os.environ.get("SFG2_SCRATCH", "/tmp/claude-0/s/692842284258/scratchpad/sfg2")
+MAIN = f"{UP}/b3c3ecd0-IMG_1713.mp4"
+POSTER = f"{UP}/c826fc22-IMG_1716.mov"                                  # poster Pikachu / Mentali
+FORGE_A = f"{UP}/1d022e6f-IMG_1705.mov"                                 # Forgerette, gros plan 1,65 s
+FORGE_B = f"{UP}/7d1bf4a0-IMG_1707.mov"                                 # Forgerette en main, 1,43 s
+MELO_A = f"{UP}/2c1c7341-WhatsApp_Video_2026-12-17_at_16.19.46.mp4"    # Mélofée 1,95 s (pas d'original)
+MELO_B = f"{UP}/720f34ca-IMG_1704.mov"                                  # Mélofée 1,37 s
+META_A = f"{UP}/b528edcb-IMG_1701.mov"                                  # Métalosse 2,1 s
+META_B = f"{UP}/09dbbe0c-WhatsApp_Video_2026-12-17_at_16.19.43.mp4"    # Métalosse en recul 2,4 s (pas d'original)
+
+# ---------------------------------------------------------------- voix : son du rush, nettoyé (passe-haut, compression douce, présence)
+VOICE = f"{SCR}/voix_rush_propre.wav"
+if not os.path.exists(VOICE):
+    os.makedirs(SCR, exist_ok=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", MAIN, "-vn", "-af",
+                    "highpass=f=80,acompressor=threshold=-20dB:ratio=3:attack=5:release=80:makeup=2,equalizer=f=3000:t=q:w=1.2:g=2",
+                    "-ar", "48000", "-ac", "1", VOICE], check=True)
+
+# Morceaux gardés, par partie : (début_src, fin_src, silence_après, groupes de sous-titres « mot@t_src », séparés par « / », « _ » = espace)
+# Coupés : « Bonne chance / regarde maintenant », le 1er « Coucou… attends je sais comment on le dit », « il y a vraiment de temps,
+# il y a pas si longtemps que ça », le 1er « on commence par une petite », tous les ratés de la Mélofée (63-153 s, discussion hors champ,
+# rires, « exercices d'articulation »), « c'est… la Métalosse » hésitant, le 2e « notée 9.5 », le « qui… » avant « qui continue le dessin ».
+def _w(s):
+    return [[(w.rsplit("@", 1)[0].replace("_", " "), float(w.rsplit("@", 1)[1])) for w in g.split()] for g in s.split("/")]
+PARTS = [
+    [(9.78, 15.35, 0.25, _w("Coucou@9.80 tout@10.0 le@10.08 monde,@10.14 / c'est@10.30 Collectina_!@10.40 / Aujourd'hui@10.90 on@11.22 se@11.30 retrouve@11.40"
+                         " / pour@11.58 un@11.72 nouveau@11.86 / retour@12.08 de@12.38 gradation@12.50 / de@12.90 chez@13.10 SFG,@13.24"
+                         " / la@13.94 Société@14.04 Française@14.28 / de@14.66 Gradation.@14.88")),
+     (15.88, 17.82, 0.12, _w("Alors@15.90 j'avais@16.06 envoyé@16.26 / trois@16.62 cartes,@17.40")),
+     (19.14, 20.20, 0.20, _w("il@19.18 y_a@19.20 environ@19.24 / deux@19.54 semaines.@19.84")),
+     (20.45, 21.95, 0.15, _w("Et@20.50 aujourd'hui,@20.72 / on@21.55 va@21.66 les@21.80")),
+     (22.82, 24.05, 0.00, _w("regarder@22.85 ensemble_!@23.38"))],
+    [(42.65, 44.95, 0.30, _w("Alors@42.75 on@43.10 commence@43.20 / par@43.50 une@43.75 petite@43.90 / Forgerette@44.10")),
+     (45.90, 48.45, 0.20, _w("d'Évolutions@45.95 à@46.40 Paldea,@46.55 / notée@47.06 9.5_!@47.40 / et@47.94 je@48.16")),
+     (49.15, 53.00, 0.25, _w("suis@49.20 trop@49.32 contente,@49.46 / moi@49.80 personnellement@49.90 / je@50.22 la@50.34 trouve@50.38 / trop@50.54 belle_!@50.78"
+                         " / Vous@51.06 voyez,@51.40 / c'est@51.58 une@51.68 AR,@51.78 / elle@52.12 est@52.26 magnifique.@52.34")),
+     (53.45, 58.30, 0.25, _w("Toujours@53.55 avec@53.96 le@54.14 / petit@54.30 détail@54.42 / qui@54.72 fait@54.82 plaisir,@54.92 / l'étiquette@55.30"
+                         " / qui@56.58 est@56.96 assortie@57.16 / à@57.98 la@58.02 carte.@58.08")),
+     (58.60, 60.50, 0.35, _w("Ça@58.70 c'est@59.06 un@59.20 truc@59.32 / que@59.42 j'aime@59.56 beaucoup@59.66 / chez@59.88 SFG.@60.06")),
+     (70.33, 73.25, 0.00, _w("En@70.38 fait,@70.70 l'étiquette,@71.24 / je@72.02 précise,@72.10 / c'est@72.50 une@72.62 étiquette@72.68 / full@72.90 art.@73.04"))],
+    [(113.08, 115.30, 0.30, _w("On@113.15 a@113.26 une@113.32 petite@113.42 / Mélofée,@113.64 / notée@114.50 9_!@114.88")),
+     (116.15, 117.05, 0.00, _w("C'est@116.20 toujours@116.30 une@116.52 AR.@116.72"))],
+    [(157.20, 159.80, 0.35, _w("Et@157.25 pour@157.60 finir,@157.85 / celle@158.45 que@158.60 j'attends@158.75 / le@159.10 plus…@159.55")),
+     (166.55, 174.42, 0.30, _w("C'est@166.60 la@166.80 Métalosse,@167.10 / notée@167.66 9.5_!@167.90 / oh@168.50 my@168.78 god_!@168.92"
+                           " / Vous@169.30 savez@169.48 celle-là@169.64 / quand@169.96 je@170.08 l'ai@170.16 packée,@170.26"
+                           " / je@171.12 m'attendais@171.20 / à@172.50 ce@172.60 que@172.68 ce@172.78 soit@172.88 / du@172.98 lourd,@173.10"
+                           " / et@173.46 c'est@173.62 du@173.78 lourd@173.90 / effectivement_!@174.06")),
+     (176.20, 178.30, 0.10, _w("une@176.24 petite@176.34 AR@176.46 / qui@176.74 fait@176.82 plaisir,@176.94 / toujours@177.54 l'étiquette@177.70")),
+     (179.10, 180.00, 0.05, _w("full@179.15 art@179.65")),
+     (181.58, 182.72, 0.20, _w("qui@181.62 continue@181.76 / le@182.10 dessin.@182.30")),
+     (182.82, 184.75, 0.20, _w("C'est@182.85 un@183.00 détail,@183.04 / mais@183.40 c'est@183.50 un@183.60 détail@183.64 / très@183.86 très@184.14 important@184.32")),
+     (185.70, 186.85, 0.00, _w("qui@185.75 fait@185.85 tout@186.02 / son@186.26 charme.@186.40"))],
+]
+KEY = {"Collectina !", "SFG,", "SFG.", "gradation", "Gradation.", "trois", "cartes,", "ensemble !", "Forgerette", "9.5 !", "belle !", "AR,", "AR.", "AR",
+       "magnifique.", "l'étiquette", "assortie", "full", "art.", "art", "Mélofée,", "9 !", "Métalosse,", "god !", "lourd,", "lourd", "dessin.", "important", "charme."}
+
+# ---------------------------------------------------------------- temps : voix, transitions bulle entre les parties, fin
+TD = 1.6                      # durée d'une transition
+LEAD = [0.15, 0.30, 0.45]     # petit temps après la voix d'une partie avant la bulle
+VOICE_PIECES, WORDS, GROUPS, SEC, TRANSITIONS = [], [], [], [], []
+t = 0.5
+for k, part in enumerate(PARTS):
+    t0 = t
+    for a, b, gap, groups in part:
+        VOICE_PIECES.append((a, b, t))
+        for g in groups:
+            for w, ts in g: assert a <= ts <= b, (w, ts)   # un mot hors morceau ferait sauter son groupe sans erreur
+            WORDS += g; GROUPS.append([w for w, _ in g])
+        t += b - a + gap
+    SEC.append((t0, t))
+    if k < 3:
+        ta = t + LEAD[k]; TRANSITIONS.append((ta, ta + TD, [["PREMIÈRE", "CARTE"], ["CARTE", "SUIVANTE"], ["DERNIÈRE", "CARTE"]][k]))
+        t = ta + TD + 0.05     # la voix reprend juste après la bulle
+SUBSCRIBE = SEC[3][1] + 0.2
+DUR = SUBSCRIBE + 2.0
+def at(ts):   # temps source de la voix -> temps de sortie
+    for a, b, o in VOICE_PIECES:
+        if a - 0.01 <= ts <= b + 0.01: return o + ts - a
+    raise ValueError(ts)
+
+# ---------------------------------------------------------------- images ; b = None : « jusqu'à la limite de la partie »
+# Rush principal toujours dans l'ordre d'origine ; gros plans de LA carte dont elle parle. Coupe sous la bulle, 0,5 s avant sa fin.
+CUTIN = [0.0] + [b - 0.5 for _, b, _ in TRANSITIONS]
+VIDEO = [
+    [(POSTER, 0.0, 2.2), (MAIN, 11.80, None)],                               # poster sous le logo, puis l'enveloppe et la boîte
+    [(FORGE_A, 0.0, 1.65), (MAIN, 39.30, 47.15), (MAIN, 48.00, 49.65), (MAIN, 50.55, 51.25),
+     (FORGE_B, 0.0, 1.43), (MAIN, 51.25, None)],                             # Forgerette
+    [(MAIN, 112.90, 114.50), (MELO_A, 0.0, 1.95), (MELO_B, 0.0, None)],      # Mélofée
+    [(MAIN, 157.20, 160.10), (META_A, 0.0, 2.10), (MAIN, 167.00, 168.35), (MAIN, 168.90, 172.35), (MAIN, 172.95, 177.55),
+     (META_B, 0.0, 2.40), (MAIN, 178.00, None)],                             # Métalosse
+]
+UNDER = [(MAIN, 37.30), (MAIN, 61.00), (MAIN, 153.40)]     # sous la bulle : la main / le pull couvre l'écran
+SHOTS = []
+for k, chunks in enumerate(VIDEO):
+    end = TRANSITIONS[k][0] if k < 3 else DUR
+    t = CUTIN[k]
+    for src, a, b in chunks:
+        if b is None: b = a + (end - t)
+        SHOTS.append((src, a, b)); t += b - a
+    assert abs(t - end) < 1e-6 and SHOTS[-1][2] > SHOTS[-1][1], (k, t, end)
+    if k < 3:
+        s, a = UNDER[k]; SHOTS.append((s, a, a + CUTIN[k + 1] - end))
+
+# ---------------------------------------------------------------- habillage
+LOGO = (0.0, 2.2)
+NEON = [(0.45, 2.2, ["retour gradation SFG"], 1010, 62)]
+STICKERS = [(at(13.24), at(15.30), "SFG", 760, 420, -5),
+            (at(16.62), at(20.15), "3 cartes", 330, 430, 4),
+            (at(50.54), at(52.30), "trop belle !", 330, 380, -4),
+            (at(72.68), TRANSITIONS[1][0], "étiquette full art", 560, 400, 4),
+            (at(168.50), at(169.90), "oh my god !", 330, 380, 5),
+            (at(179.15), at(182.70), "étiquette full art", 560, 400, -4)]
+BADGES = [(at(47.06), TRANSITIONS[1][0], "9.5", "MINT", 860, 1230),
+          (at(114.50), TRANSITIONS[2][0], "9", "N-MINT", 860, 1230),
+          (at(167.66), SUBSCRIBE, "9.5", "MINT", 860, 1230)]
+PLATES = [(at(44.10), TRANSITIONS[1][0], "Forgerette AR", "Clay Burst (JP) · 2023"),
+          (at(113.64), TRANSITIONS[2][0], "Mélofée AR", "Nihil Zero (JP) · 2026"),
+          (at(167.10), SUBSCRIBE - 0.05, "Métalosse AR", "Cyber Judge (JP) · 2024")]
+MUSIC = f"{REPO}/montage/musique_douce.mp3"
