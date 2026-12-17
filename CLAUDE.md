@@ -30,12 +30,11 @@ Rien n'est publié sans la validation de l'utilisatrice.
 - Miniatures TikTok v1 à v4, scripts de voix off, voix (1-ultimo, 2-morjiane A/B, 4-morji).
 - Session cloud du 15/12 : montage « Golden Museum » (vote entre 3 Nymphali) dans
   `montage/collectina_golden_museum.mp4` (55 s, voix nettoyée, bêtisier). Pas encore de musique de fond.
-- App « Collectina Post » (dossier `crosspost/`) : publication en un clic TikTok / Insta / YouTube
-  directement par les API officielles (plus d'Upload-Post). En ligne : https://collectina-post.vercel.app
-  (projet Vercel collectina-post, équipe bebd, Blob relié, TOKEN_SECRET et APP_URL créés).
-  Accès sans mot de passe : lien personnel `?cle=…` (clé = APP_PASSWORD sur Vercel, à ne jamais écrire ici).
-  Branchement des comptes : `crosspost/GUIDE.md` (codes développeur de chaque réseau).
-  Tant que TikTok et Google n'ont pas audité l'app, les vidéos TikTok et YouTube partent en privé.
+- App « un clic » (dossier `crosspost/`, ex-Collectina Post) : service ouvert à tous pour publier en un clic
+  sur TikTok / Insta / YouTube via les API officielles. Comptes e-mail + mot de passe, lien de connexion
+  rapide, look neutre (indigo). En ligne : https://collectina-post.vercel.app (projet Vercel collectina-post,
+  équipe bebd). Configuration des réseaux (une seule fois) : `crosspost/GUIDE.md`.
+  Pour d'autres utilisateurs : il faut l'App Review Meta, la vérification Google et l'audit TikTok.
 - À faire : valider la version finale, écrire les légendes, publier sur les 3 réseaux.
 
 ## Outils (dossier `outils/`)

@@ -77,7 +77,7 @@ function join(caption: string, tags: string): string {
 }
 
 export function ytTitle(caption: string): string {
-  const first = caption.trim().split('\n')[0] || 'Collectina'
+  const first = caption.trim().split('\n')[0] || 'Ma vidéo'
   const suffix = ' #Shorts'
   const max = YT_TITLE_MAX - suffix.length
   const base = first.length > max ? first.slice(0, max - 1).trimEnd() + '…' : first
@@ -141,7 +141,11 @@ export function problems(post: Post, opts: { tiktokConnected?: boolean } = {}): 
   return out
 }
 
-const KEY = 'collectina-post:history'
+let KEY = 'unclic:history'
+/** Historique séparé pour chaque compte sur cet appareil. */
+export function setHistoryUser(uid: string) {
+  KEY = `unclic:history:${uid}`
+}
 export function loadHistory(): Post[] {
   try {
     return JSON.parse(localStorage.getItem(KEY) || '[]') as Post[]

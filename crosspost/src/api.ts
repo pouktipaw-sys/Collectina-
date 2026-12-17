@@ -1,20 +1,23 @@
 import { upload } from '@vercel/blob/client'
 import type { Platform, TikTokOptions } from './model'
 
-const PW = 'collectina-post:password'
-export const getPassword = () => localStorage.getItem(PW) || ''
-export const setPassword = (p: string) => localStorage.setItem(PW, p)
-export const clearPassword = () => localStorage.removeItem(PW)
-
 async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(path, {
     ...init,
-    headers: { 'content-type': 'application/json', 'x-app-password': getPassword(), ...(init.headers || {}) },
+    credentials: 'same-origin',
+    headers: { 'content-type': 'application/json', ...(init.headers || {}) },
   })
   const data = await res.json().catch(() => ({}))
   if (!res.ok) throw Object.assign(new Error(data.error || `Erreur ${res.status}`), { status: res.status })
   return data as T
 }
+
+export const signup = (email: string, password: string) =>
+  call<{ email: string }>('/api/auth/signup', { method: 'POST', body: JSON.stringify({ email, password }) })
+export const login = (email: string, password: string) =>
+  call<{ email: string }>('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) })
+export const logout = () => call<{ ok: boolean }>('/api/auth/logout', { method: 'POST' })
+export const quickLink = () => call<{ url: string }>('/api/auth/link', { method: 'POST' })
 
 export interface Connection {
   missing: string[]
@@ -26,18 +29,19 @@ export interface Connection {
 export interface Connections {
   platforms: Record<Platform, Connection>
   server: { blob: boolean; tokenSecret: boolean; tiktokAudited: boolean }
+  email: string | null
+  uid: string
 }
 export const connections = () => call<Connections>('/api/connections')
 export const disconnect = (p: Platform) => call<{ ok: boolean }>(`/api/connections?platform=${p}`, { method: 'DELETE' })
 export const connectUrl = (p: Platform) =>
   call<{ url: string }>('/api/connect', { method: 'POST', body: JSON.stringify({ platform: p }) })
 
-export async function uploadVideo(file: File, onProgress: (pct: number) => void): Promise<string> {
-  const ext = file.name.split('.').pop()?.toLowerCase() || 'mp4'
-  const blob = await upload(`videos/collectina.${ext}`, file, {
+export async function uploadVideo(uid: string, file: File, onProgress: (pct: number) => void): Promise<string> {
+  const ext = (file.name.split('.').pop()?.toLowerCase() || 'mp4').replace(/[^a-z0-9]/g, '')
+  const blob = await upload(`videos/${uid}/video.${ext}`, file, {
     access: 'public',
     handleUploadUrl: '/api/upload',
-    clientPayload: getPassword(),
     multipart: file.size > 50 * 1024 * 1024,
     onUploadProgress: ({ percentage }) => onProgress(percentage),
   })

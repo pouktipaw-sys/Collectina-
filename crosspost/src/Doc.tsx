@@ -15,11 +15,11 @@ export default function Doc({ path }: { path: string }) {
   return (
     <div className="app">
       <header className="top">
-        <h1>
-          <a href="/" style={{ color: 'inherit', textDecoration: 'none' }}>
-            Collectina <span>Post</span>
-          </a>
-        </h1>
+        <a href="/" style={{ textDecoration: 'none' }}>
+          <h1 className="logo">
+            <span className="logo-mark">1</span>un clic
+          </h1>
+        </a>
       </header>
       <article className="card doc" dangerouslySetInnerHTML={{ __html: html }} />
     </div>

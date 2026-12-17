@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, createHmac, randomBytes, createHash, timingSafeEqual } from 'node:crypto'
+import { createCipheriv, createDecipheriv, createHmac, randomBytes, createHash, scryptSync, timingSafeEqual } from 'node:crypto'
 import { get, put } from '@vercel/blob'
 
 export type Platform = 'instagram' | 'youtube' | 'tiktok'
@@ -27,21 +27,6 @@ export async function safe(fn: () => Promise<Response>): Promise<Response> {
     console.error(e)
     return json({ error: (e as Error).message || 'Erreur inconnue' }, status)
   }
-}
-
-/* ---------- Mot de passe de l'app ---------- */
-
-export function passwordOk(given: string | null | undefined): boolean {
-  const expected = process.env.APP_PASSWORD
-  if (!expected || !given) return false
-  const a = createHash('sha256').update(given).digest()
-  const b = createHash('sha256').update(expected).digest()
-  return timingSafeEqual(a, b)
-}
-
-export function requireAuth(request: Request) {
-  if (!process.env.APP_PASSWORD) throw new HttpError('APP_PASSWORD n’est pas configuré sur Vercel.', 500)
-  if (!passwordOk(request.headers.get('x-app-password'))) throw new HttpError('Mot de passe incorrect.', 401)
 }
 
 /* ---------- Chiffrement des jetons ---------- */
@@ -83,6 +68,102 @@ export function verifyState(state: string | null): Record<string, any> {
   return data
 }
 
+/* ---------- Comptes utilisateurs ---------- */
+
+export interface User {
+  id: string
+  email: string
+  salt: string
+  hash: string
+  createdAt: number
+}
+
+const emailKey = (email: string) => createHash('sha256').update(email.trim().toLowerCase()).digest('hex')
+
+export function normalizeEmail(email: unknown): string {
+  const e = String(email ?? '').trim().toLowerCase()
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) || e.length > 200) throw new HttpError('Adresse e-mail invalide.')
+  return e
+}
+
+export function hashPassword(password: string, salt = randomBytes(16).toString('hex')) {
+  return { salt, hash: scryptSync(password, salt, 64).toString('hex') }
+}
+
+export function checkPassword(user: User, password: string): boolean {
+  const a = Buffer.from(hashPassword(password, user.salt).hash, 'hex')
+  const b = Buffer.from(user.hash, 'hex')
+  return a.length === b.length && timingSafeEqual(a, b)
+}
+
+async function readEncrypted<T>(path: string): Promise<T | null> {
+  const r = await get(path, { access: 'public', useCache: false }).catch(() => null)
+  if (!r || r.statusCode !== 200) return null
+  const buf = Buffer.from(await new Response(r.stream).arrayBuffer())
+  try {
+    return JSON.parse(decrypt(buf)) as T
+  } catch {
+    return null
+  }
+}
+
+async function writeEncrypted(path: string, data: unknown): Promise<void> {
+  await put(path, encrypt(JSON.stringify(data)), {
+    access: 'public',
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    contentType: 'application/octet-stream',
+    cacheControlMaxAge: 60,
+  })
+}
+
+export const findUser = (email: string) => readEncrypted<User>(`secure/users/${emailKey(email)}.bin`)
+export const saveUser = (u: User) => writeEncrypted(`secure/users/${emailKey(u.email)}.bin`, u)
+
+/* ---------- Sessions (cookie signé) ---------- */
+
+const COOKIE = 'session'
+const YEAR = 365 * 86_400
+
+export function sign(data: Record<string, unknown>, ttlMs: number): string {
+  const payload = Buffer.from(JSON.stringify({ ...data, exp: Date.now() + ttlMs })).toString('base64url')
+  return `${payload}.${createHmac('sha256', key()).update(payload).digest('base64url')}`
+}
+
+export function unsign(token: string | null | undefined): Record<string, any> | null {
+  const [payload, sig] = (token || '').split('.')
+  if (!payload || !sig) return null
+  const expected = createHmac('sha256', key()).update(payload).digest('base64url')
+  if (sig.length !== expected.length || !timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null
+  try {
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString())
+    return data.exp > Date.now() ? data : null
+  } catch {
+    return null
+  }
+}
+
+export function sessionCookie(user: User): string {
+  const token = sign({ uid: user.id, email: user.email, k: 'session' }, YEAR * 1000)
+  return `${COOKIE}=${token}; Path=/; Max-Age=${YEAR}; HttpOnly; Secure; SameSite=Lax`
+}
+
+export const clearCookie = () => `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`
+
+export function sessionOf(request: Request): { uid: string; email: string } | null {
+  const raw = request.headers.get('cookie') || ''
+  const m = raw.match(/(?:^|;\s*)session=([^;]+)/)
+  const data = unsign(m?.[1])
+  return data?.k === 'session' && typeof data.uid === 'string' ? { uid: data.uid, email: data.email } : null
+}
+
+/** Renvoie l'identifiant de la personne connectée, ou refuse la requête. */
+export function requireAuth(request: Request): string {
+  const s = sessionOf(request)
+  if (!s) throw new HttpError('Connecte-toi à ton compte.', 401)
+  return s.uid
+}
+
 /* ---------- Stockage des connexions (chiffré dans Vercel Blob) ---------- */
 
 export interface TokenSet {
@@ -96,27 +177,14 @@ export interface TokenSet {
 }
 export type Store = Partial<Record<Platform, TokenSet>>
 
-const STORE_PATH = 'secure/connexions.bin'
+const storePath = (uid: string) => `secure/connexions/${uid.replace(/[^\w-]/g, '')}.bin`
 
-export async function loadStore(): Promise<Store> {
-  const r = await get(STORE_PATH, { access: 'public', useCache: false }).catch(() => null)
-  if (!r || r.statusCode !== 200) return {}
-  const buf = Buffer.from(await new Response(r.stream).arrayBuffer())
-  try {
-    return JSON.parse(decrypt(buf)) as Store
-  } catch {
-    return {} // clé changée : il faut se reconnecter
-  }
+export async function loadStore(uid: string): Promise<Store> {
+  return (await readEncrypted<Store>(storePath(uid))) ?? {}
 }
 
-export async function saveStore(store: Store): Promise<void> {
-  await put(STORE_PATH, encrypt(JSON.stringify(store)), {
-    access: 'public',
-    addRandomSuffix: false,
-    allowOverwrite: true,
-    contentType: 'application/octet-stream',
-    cacheControlMaxAge: 60,
-  })
+export async function saveStore(uid: string, store: Store): Promise<void> {
+  await writeEncrypted(storePath(uid), store)
 }
 
 /* ---------- Divers ---------- */
@@ -127,12 +195,16 @@ export function appUrl(request: Request): string {
 
 export const redirectUri = (request: Request, p: Platform) => `${appUrl(request)}/api/callback/${p}`
 
-/** Accepte uniquement les vidéos de notre propre stockage Vercel Blob. */
-export function isOwnBlobUrl(url: unknown): url is string {
+/** Accepte uniquement les vidéos de CETTE personne dans notre stockage Vercel Blob. */
+export function isOwnBlobUrl(url: unknown, uid: string): url is string {
   if (typeof url !== 'string') return false
   try {
     const u = new URL(url)
-    return u.protocol === 'https:' && u.hostname.endsWith('.public.blob.vercel-storage.com') && u.pathname.startsWith('/videos/')
+    return (
+      u.protocol === 'https:' &&
+      u.hostname.endsWith('.public.blob.vercel-storage.com') &&
+      u.pathname.startsWith(`/videos/${uid}/`)
+    )
   } catch {
     return false
   }

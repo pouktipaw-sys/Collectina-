@@ -1,11 +1,11 @@
 import { DRIVERS } from './_platforms.js'
-import { HttpError, PLATFORMS, isPlatform, json, loadStore, redirectUri, requireAuth, safe, saveStore } from './_lib.js'
+import { HttpError, PLATFORMS, sessionOf, isPlatform, json, loadStore, redirectUri, requireAuth, safe, saveStore } from './_lib.js'
 
 // État des connexions + ce qui manque dans les réglages Vercel.
 export function GET(request: Request) {
   return safe(async () => {
-    requireAuth(request)
-    const store = await loadStore()
+    const uid = requireAuth(request)
+    const store = await loadStore(uid)
     const out: Record<string, unknown> = {}
     for (const p of PLATFORMS) {
       const t = store[p]
@@ -24,6 +24,8 @@ export function GET(request: Request) {
         tokenSecret: Boolean(process.env.TOKEN_SECRET),
         tiktokAudited: process.env.TIKTOK_AUDITED === 'true',
       },
+      email: sessionOf(request)?.email ?? null,
+      uid,
     })
   })
 }
@@ -31,12 +33,12 @@ export function GET(request: Request) {
 // Déconnecter un réseau.
 export function DELETE(request: Request) {
   return safe(async () => {
-    requireAuth(request)
+    const uid = requireAuth(request)
     const p = new URL(request.url).searchParams.get('platform')
     if (!isPlatform(p)) throw new HttpError('Réseau inconnu.')
-    const store = await loadStore()
+    const store = await loadStore(uid)
     delete store[p]
-    await saveStore(store)
+    await saveStore(uid, store)
     return json({ ok: true })
   })
 }

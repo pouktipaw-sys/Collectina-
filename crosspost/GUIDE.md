@@ -1,10 +1,14 @@
-# Brancher Collectina Post sur Instagram, YouTube et TikTok
+# Guide de configuration de « un clic » (administration)
 
-L'app publie directement sur les 3 réseaux, sans service payant.
-Pour chaque réseau, il faut créer une petite « app développeur » à ton nom (gratuit), copier
-2 codes dans Vercel, puis cliquer sur **Connecter** dans l'onglet **Comptes** de l'app.
+Ce guide sert une seule fois, à l'administratrice du service. Pour chaque réseau, on crée une
+« app développeur » (gratuite), on copie 2 codes dans Vercel, et le réseau devient disponible pour
+**tous les utilisateurs** : chacun n'a plus qu'à cliquer sur **Connecter** dans l'onglet **Comptes**.
 
-Adresse de l'app : https://collectina-post.vercel.app
+⚠️ Pour que d'autres personnes que toi puissent publier, chaque réseau doit valider l'app
+(Meta : « App Review » de `instagram_business_content_publish` ; Google : vérification de l'app ;
+TikTok : audit Content Posting API). Avant ça, seuls les comptes ajoutés comme testeurs marchent.
+
+Adresse du service : https://collectina-post.vercel.app
 
 **Les 3 adresses de retour** (à coller quand on te demande une « Redirect URI ») :
 
@@ -17,14 +21,6 @@ Adresse de l'app : https://collectina-post.vercel.app
 dernier déploiement → **Redeploy**.
 
 Ne colle jamais ces codes dans le chat.
-
----
-
-## 0. Ouvrir l'app
-
-Pas de mot de passe à taper : ouvre ton **lien d'accès personnel** (donné par Claude) une fois sur
-chaque appareil, puis ajoute l'app à l'écran d'accueil. Ne partage pas ce lien : il donne accès à
-tes comptes.
 
 ---
 
@@ -45,23 +41,23 @@ et **public**.
    Instagram (voir en haut).
 7. Copie l'**ID de l'app Instagram** et la **Clé secrète de l'app Instagram** (sur la même page).
 8. Dans Vercel : `INSTAGRAM_APP_ID` = l'ID, `INSTAGRAM_APP_SECRET` = la clé secrète. Redeploy.
-9. Dans l'app Collectina Post : **Comptes** → Instagram → **Connecter** → **Autoriser**.
+9. Dans l'app : **Comptes** → Instagram → **Connecter** → **Autoriser**.
 
 ---
 
 ## 2. YouTube
 
-1. Va sur **console.cloud.google.com** → crée un projet « Collectina Post ».
+1. Va sur **console.cloud.google.com** → crée un projet « un clic ».
 2. **API et services** → **Bibliothèque** → cherche **YouTube Data API v3** → **Activer**.
 3. **API et services** → **Écran de consentement OAuth** (ou « Google Auth Platform ») :
-   - type **Externe**, nom « Collectina Post », ton e-mail ;
+   - type **Externe**, nom « un clic », ton e-mail ;
    - page d'accueil `https://collectina-post.vercel.app`, confidentialité
      `https://collectina-post.vercel.app/confidentialite`, conditions
      `https://collectina-post.vercel.app/conditions` ;
    - **Audience** → ajoute ton adresse Gmail (celle de ta chaîne) dans **Utilisateurs test** ;
    - puis clique **Publier l'application** (« En production »). Sinon Google te déconnecte
      tous les 7 jours. Google affichera « application non validée » quand tu te connectes :
-     clique **Paramètres avancés** → **Accéder à Collectina Post**. C'est normal, c'est ton app.
+     clique **Paramètres avancés** → **Accéder à un clic**. C'est normal, c'est ton app.
 4. **Identifiants** → **Créer des identifiants** → **ID client OAuth** → type **Application Web** :
    - **URI de redirection autorisés** → colle l'adresse de retour YouTube.
 5. Copie l'**ID client** et le **Code secret du client**.
@@ -77,7 +73,7 @@ en **privé**. Il suffit de les passer en public dans YouTube Studio. Pour lever
 ## 3. TikTok
 
 1. Va sur **developers.tiktok.com** → connecte-toi → **Manage apps** → **Connect an app**.
-2. Remplis la fiche : nom « Collectina Post », catégorie, description, icône, et :
+2. Remplis la fiche : nom « un clic », catégorie, description, icône, et :
    - Terms of Service URL : `https://collectina-post.vercel.app/conditions`
    - Privacy Policy URL : `https://collectina-post.vercel.app/confidentialite`
    - Web/Desktop URL : `https://collectina-post.vercel.app`
@@ -106,7 +102,6 @@ l'app publiera alors en public.
 
 ## En cas de souci
 
-- « Mot de passe incorrect » : rouvre ton lien d’accès personnel.
 - « … manque sur Vercel » : une variable n'est pas remplie, ou tu n'as pas fait Redeploy.
 - « reconnecte ton compte » : onglet **Comptes** → **Reconnecter**.
 - Le **Mode manuel (secours)** sous chaque réseau marche toujours : copier la légende et ouvrir l'appli.

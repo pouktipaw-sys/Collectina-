@@ -13,6 +13,7 @@ import {
   problems,
   removeFromHistory,
   saveToHistory,
+  setHistoryUser,
   type NetState,
   type NetStatus,
   type TikTokOptions,
@@ -33,26 +34,30 @@ const STATUS_LABEL: Record<NetStatus, string> = {
 }
 
 export default function App() {
-  const [authed, setAuthed] = useState(false)
+  const [authed, setAuthed] = useState<boolean | null>(null)
   const [conns, setConns] = useState<api.Connections | null>(null)
   const params = new URLSearchParams(location.search)
   const [view, setView] = useState<View>(params.get('tab') === 'connexions' ? 'connexions' : 'edit')
   const [post, setPost] = useState<Post>(newPost)
   const [step, setStep] = useState<Step>(1)
-  const [history, setHistory] = useState<Post[]>(loadHistory)
+  const [history, setHistory] = useState<Post[]>([])
   const [flash] = useState(() => ({ ok: params.get('ok'), erreur: params.get('erreur') }))
 
   const reload = () => api.connections().then(setConns)
 
+  const enter = (c: api.Connections) => {
+    setHistoryUser(c.uid)
+    setHistory(loadHistory())
+    setConns(c)
+    setAuthed(true)
+  }
+
   useEffect(() => {
-    // Lien d'accès personnel : https://…/?cle=XXXX → l'appareil est retenu, plus rien à taper.
-    const cle = params.get('cle')
-    if (cle) api.setPassword(cle)
-    if (params.has('tab') || cle) history_replace()
-    if (!api.getPassword()) return
-    reload()
-      .then(() => setAuthed(true))
-      .catch(() => api.clearPassword())
+    if (params.has('tab')) history_replace()
+    api
+      .connections()
+      .then(enter)
+      .catch(() => setAuthed(false))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -67,16 +72,15 @@ export default function App() {
     setView('edit')
   }
 
-  if (!authed) return <Login onOk={(c) => (setConns(c), setAuthed(true))} />
+  if (authed === null) return <div className="app"><p className="muted center-text">Chargement…</p></div>
+  if (!authed) return <Auth onOk={enter} />
 
   const notConnected = conns ? PLATFORMS.filter((p) => !conns.platforms[p].connected) : []
 
   return (
     <div className="app">
       <header className="top">
-        <h1>
-          Collectina <span>Post</span>
-        </h1>
+        <Logo />
         <nav>
           <button className={view === 'edit' ? 'tab on' : 'tab'} onClick={() => setView('edit')}>
             Publier
@@ -91,7 +95,17 @@ export default function App() {
       </header>
 
       {view === 'connexions' ? (
-        <Connexions conns={conns} reload={reload} flash={flash} />
+        <Connexions
+          conns={conns}
+          reload={reload}
+          flash={flash}
+          onLogout={async () => {
+            await api.logout()
+            setAuthed(false)
+            setConns(null)
+            setPost(newPost())
+          }}
+        />
       ) : view === 'history' ? (
         <History
           list={history}
@@ -135,9 +149,19 @@ function history_replace() {
   window.history.replaceState(null, '', location.pathname)
 }
 
-/* ---------------- Mot de passe ---------------- */
+/* ---------------- Compte ---------------- */
 
-function Login({ onOk }: { onOk: (c: api.Connections) => void }) {
+function Logo({ big = false }: { big?: boolean }) {
+  return (
+    <h1 className={big ? 'logo big' : 'logo'}>
+      <span className="logo-mark">1</span>un clic
+    </h1>
+  )
+}
+
+function Auth({ onOk }: { onOk: (c: api.Connections) => void }) {
+  const [mode, setMode] = useState<'login' | 'signup'>('signup')
+  const [email, setEmail] = useState('')
   const [pw, setPw] = useState('')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
@@ -145,11 +169,10 @@ function Login({ onOk }: { onOk: (c: api.Connections) => void }) {
     e.preventDefault()
     setBusy(true)
     setErr('')
-    api.setPassword(pw)
     try {
+      await (mode === 'signup' ? api.signup(email, pw) : api.login(email, pw))
       onOk(await api.connections())
     } catch (x) {
-      api.clearPassword()
       setErr((x as Error).message)
     } finally {
       setBusy(false)
@@ -157,24 +180,39 @@ function Login({ onOk }: { onOk: (c: api.Connections) => void }) {
   }
   return (
     <div className="app login">
-      <h1 className="big">
-        Collectina <span>Post</span>
-      </h1>
-      <p className="muted">Une vidéo, trois réseaux, un clic 🎀</p>
-      <div className="card center">
-        <p>Ouvre ton <b>lien d’accès personnel</b> sur cet appareil : il est retenu, tu n’auras plus rien à taper.</p>
+      <Logo big />
+      <p className="tagline">Publie ta vidéo sur TikTok, Instagram et YouTube Shorts en un seul clic.</p>
+      <div className="platforms-row">
+        {PLATFORMS.map((p) => (
+          <span key={p} className="chip">
+            <NetBadge p={p} /> {INFO[p].name}
+          </span>
+        ))}
       </div>
-      <details className="card">
-        <summary>J’ai une clé d’accès</summary>
-      <form className="stack" onSubmit={submit}>
-        <label>Clé d’accès</label>
-        <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoFocus />
+      <form className="card" onSubmit={submit}>
+        <div className="seg">
+          <button type="button" className={mode === 'signup' ? 'on' : ''} onClick={() => setMode('signup')}>
+            Créer un compte
+          </button>
+          <button type="button" className={mode === 'login' ? 'on' : ''} onClick={() => setMode('login')}>
+            Se connecter
+          </button>
+        </div>
+        <label>E-mail</label>
+        <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <label>Mot de passe</label>
+        <input
+          type="password"
+          autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+          value={pw}
+          onChange={(e) => setPw(e.target.value)}
+        />
+        {mode === 'signup' && <p className="hint">8 caractères minimum. Tu restes connecté·e sur cet appareil.</p>}
         {err && <p className="error">{err}</p>}
-        <button className="btn primary" disabled={!pw || busy}>
-          {busy ? 'Vérification…' : 'Entrer'}
+        <button className="btn primary" disabled={!email || !pw || busy}>
+          {busy ? '…' : mode === 'signup' ? 'Créer mon compte' : 'Se connecter'}
         </button>
       </form>
-      </details>
       <Legal />
     </div>
   )
@@ -194,17 +232,17 @@ const SETUP: Record<Platform, { site: string; vars: string; note?: string }> = {
   instagram: {
     site: 'developers.facebook.com',
     vars: 'INSTAGRAM_APP_ID et INSTAGRAM_APP_SECRET',
-    note: 'Ton compte Instagram doit être Professionnel (Créateur ou Entreprise).',
+    note: 'Il faut un compte Instagram Professionnel (Créateur ou Entreprise).',
   },
   youtube: {
     site: 'console.cloud.google.com',
     vars: 'GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET',
-    note: 'Tant que Google n’a pas vérifié l’app, les vidéos arrivent en privé.',
+    note: 'Phase de test : YouTube met les vidéos en privé, à passer en public dans YouTube Studio.',
   },
   tiktok: {
     site: 'developers.tiktok.com',
     vars: 'TIKTOK_CLIENT_KEY et TIKTOK_CLIENT_SECRET',
-    note: 'Tant que TikTok n’a pas vérifié l’app : vidéos en privé, et ton compte TikTok doit être en mode privé.',
+    note: 'Phase de test : vidéos publiées en « Moi uniquement », et le compte TikTok doit être en mode privé.',
   },
 }
 
@@ -212,13 +250,16 @@ function Connexions({
   conns,
   reload,
   flash,
+  onLogout,
 }: {
   conns: api.Connections | null
   reload: () => Promise<void>
   flash: { ok: string | null; erreur: string | null }
+  onLogout: () => void
 }) {
   const [busy, setBusy] = useState<Platform | null>(null)
   const [err, setErr] = useState('')
+  const [link, setLink] = useState('')
   if (!conns) return <p className="muted">Chargement…</p>
 
   const go = async (p: Platform) => {
@@ -255,15 +296,10 @@ function Connexions({
             </div>
             {c.connected && c.name && <p className="small">Compte : {c.name}</p>}
             {c.missing.length > 0 ? (
-              <div className="small">
-                <p>
-                  1. Crée l’app sur <b>{SETUP[p].site}</b> (voir le <a href="/guide">guide</a>).
-                  <br />
-                  2. Adresse de retour à coller là-bas :
-                </p>
-                <CopyField value={c.redirectUri} />
-                <p>3. Ajoute sur Vercel : {SETUP[p].vars}, puis redéploie.</p>
-              </div>
+              <p className="small muted">
+                {INFO[p].name} n’est pas encore disponible sur un clic. (Administration : voir le{' '}
+                <a href="/guide">guide de configuration</a>, variables {SETUP[p].vars}.)
+              </p>
             ) : (
               <div className="row wrap">
                 <button className="btn small primary" disabled={busy === p} onClick={() => go(p)}>
@@ -280,6 +316,24 @@ function Connexions({
           </div>
         )
       })}
+      <div className="card">
+        <b>Mon compte</b>
+        <p className="small muted">{conns.email}</p>
+        <p className="small">
+          Lien de connexion rapide : ouvre-le sur ton téléphone ou un autre ordi pour y retrouver ton compte sans rien
+          taper. Garde-le pour toi.
+        </p>
+        {link ? (
+          <CopyField value={link} />
+        ) : (
+          <button className="btn small" onClick={async () => setLink((await api.quickLink()).url)}>
+            Créer mon lien de connexion rapide
+          </button>
+        )}
+        <button className="link" onClick={onLogout}>
+          Se déconnecter
+        </button>
+      </div>
     </section>
   )
 }
@@ -371,13 +425,13 @@ function Editor({ post, step, setStep, update, conns, onNew }: EditorProps) {
             <label>Légende principale</label>
             <textarea
               rows={4}
-              placeholder="Ex : J’ai enfin eu mon Nymphali gradé 10 ! 💖"
+              placeholder="Ex : Ma routine du matin en 30 secondes ☀️"
               value={post.caption}
               onChange={(e) => setText(e.target.value, post.hashtags)}
             />
             <label>Hashtags</label>
             <input
-              placeholder="pokemon nymphali cartespokemon"
+              placeholder="routine matin astuce"
               value={post.hashtags}
               onChange={(e) => setText(post.caption, e.target.value)}
             />
@@ -696,7 +750,7 @@ function Publication({
       if (!videoUrl) {
         if (!file) throw new Error('Choisis à nouveau la vidéo ci-dessus pour l’envoyer.')
         setProgress(0)
-        videoUrl = await api.uploadVideo(file, (pct) => setProgress(Math.round(pct)))
+        videoUrl = await api.uploadVideo(conns!.uid, file, (pct) => setProgress(Math.round(pct)))
         const next = { ...postRef.current, videoUrl }
         postRef.current = next
         update(next)

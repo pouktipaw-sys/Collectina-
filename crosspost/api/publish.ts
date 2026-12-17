@@ -15,13 +15,13 @@ interface Body {
 // Publie la vidéo sur UN réseau (l'app appelle cette route une fois par réseau, en parallèle).
 export function POST(request: Request) {
   return safe(async () => {
-    requireAuth(request)
+    const uid = requireAuth(request)
     const b = (await request.json()) as Body
     if (!isPlatform(b.platform)) throw new HttpError('Réseau inconnu.')
-    if (!isOwnBlobUrl(b.videoUrl)) throw new HttpError('Vidéo invalide.')
+    if (!isOwnBlobUrl(b.videoUrl, uid)) throw new HttpError('Vidéo invalide.')
     if (b.platform === 'youtube' && !b.title?.trim()) throw new HttpError('Le titre YouTube est obligatoire.')
     const meta = await head(b.videoUrl)
-    const token = await getToken(b.platform)
+    const token = await getToken(uid, b.platform)
     const result = await DRIVERS[b.platform].publish(token, {
       videoUrl: b.videoUrl,
       size: meta.size,
