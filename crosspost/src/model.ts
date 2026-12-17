@@ -15,12 +15,35 @@ export interface NetState {
   pendingId?: string
 }
 
+export interface TikTokOptions {
+  privacy: string // '' = pas encore choisi (TikTok interdit une valeur par défaut)
+  allowComment: boolean
+  allowDuet: boolean
+  allowStitch: boolean
+  commercial: boolean
+  yourBrand: boolean
+  brandedContent: boolean
+  maxDuration?: number
+}
+
+export const newTikTokOptions = (): TikTokOptions => ({
+  privacy: '',
+  allowComment: false,
+  allowDuet: false,
+  allowStitch: false,
+  commercial: false,
+  yourBrand: false,
+  brandedContent: false,
+})
+
 export interface Post {
   id: string
   createdAt: string
   fileName: string
   thumb?: string
+  duration?: number
   videoUrl?: string
+  tiktok?: TikTokOptions
   caption: string
   hashtags: string
   validated: boolean
@@ -83,12 +106,13 @@ export function newPost(): Post {
     caption: '',
     hashtags: '',
     validated: false,
+    tiktok: newTikTokOptions(),
     nets: { tiktok: net(), instagram: net(), youtube: net() },
   }
 }
 
 /** Problèmes qui empêchent de valider. */
-export function problems(post: Post): string[] {
+export function problems(post: Post, opts: { tiktokConnected?: boolean } = {}): string[] {
   const out: string[] = []
   const on = PLATFORMS.filter((p) => post.nets[p].on)
   if (!post.fileName && !post.videoUrl) out.push('Ajoute une vidéo.')
@@ -99,6 +123,16 @@ export function problems(post: Post): string[] {
   }
   if (post.nets.instagram.on && countTags(post.nets.instagram.text) > IG_MAX_TAGS)
     out.push(`Instagram : ${IG_MAX_TAGS} hashtags maximum.`)
+  if (post.nets.tiktok.on && opts.tiktokConnected) {
+    const o = post.tiktok ?? newTikTokOptions()
+    if (!o.privacy) out.push('TikTok : choisis qui peut voir la vidéo.')
+    if (o.commercial && !o.yourBrand && !o.brandedContent)
+      out.push('TikTok : indique si c’est ta marque ou un contenu sponsorisé.')
+    if (o.commercial && o.brandedContent && o.privacy === 'SELF_ONLY')
+      out.push('TikTok : un contenu sponsorisé ne peut pas être en « Moi uniquement ».')
+    if (o.maxDuration && post.duration && post.duration > o.maxDuration)
+      out.push(`TikTok : vidéo trop longue (${Math.round(post.duration)} s, maximum ${o.maxDuration} s).`)
+  }
   if (post.nets.youtube.on) {
     const t = post.nets.youtube.title.trim()
     if (!t) out.push('YouTube : le titre est obligatoire.')
@@ -133,16 +167,19 @@ export function removeFromHistory(id: string): Post[] {
   return list
 }
 
-export async function makeThumb(file: File): Promise<string | undefined> {
+export async function makeThumb(file: File): Promise<{ thumb?: string; duration?: number }> {
   return new Promise((resolve) => {
     const v = document.createElement('video')
     v.muted = true
     v.playsInline = true
     v.preload = 'metadata'
     v.src = URL.createObjectURL(file)
-    const done = (r?: string) => {
+    let finished = false
+    const done = (thumb?: string) => {
+      if (finished) return
+      finished = true
       URL.revokeObjectURL(v.src)
-      resolve(r)
+      resolve({ thumb, duration: Number.isFinite(v.duration) ? v.duration : undefined })
     }
     v.onloadeddata = () => {
       v.currentTime = Math.min(1, (v.duration || 2) / 2)

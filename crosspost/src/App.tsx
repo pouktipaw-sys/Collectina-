@@ -15,6 +15,8 @@ import {
   saveToHistory,
   type NetState,
   type NetStatus,
+  type TikTokOptions,
+  newTikTokOptions,
   type Platform,
   type Post,
 } from './model'
@@ -121,6 +123,7 @@ export default function App() {
           />
         </>
       )}
+      <Legal />
     </div>
   )
 }
@@ -163,7 +166,16 @@ function Login({ onOk }: { onOk: (c: api.Connections) => void }) {
           {busy ? 'Vérification…' : 'Entrer'}
         </button>
       </form>
+      <Legal />
     </div>
+  )
+}
+
+function Legal() {
+  return (
+    <p className="legal">
+      <a href="/guide">Guide</a> · <a href="/confidentialite">Confidentialité</a> · <a href="/conditions">Conditions</a>
+    </p>
   )
 }
 
@@ -236,7 +248,7 @@ function Connexions({
             {c.missing.length > 0 ? (
               <div className="small">
                 <p>
-                  1. Crée l’app sur <b>{SETUP[p].site}</b> (voir le guide).
+                  1. Crée l’app sur <b>{SETUP[p].site}</b> (voir le <a href="/guide">guide</a>).
                   <br />
                   2. Adresse de retour à coller là-bas :
                 </p>
@@ -333,8 +345,8 @@ function Editor({ post, step, setStep, update, conns, onNew }: EditorProps) {
     fileRef.current = { postId, file }
     setPreview(URL.createObjectURL(file))
     update({ ...post, fileName: file.name, videoUrl: undefined })
-    const thumb = await makeThumb(file)
-    if (postRef.current.id === postId) update({ ...postRef.current, thumb })
+    const { thumb, duration } = await makeThumb(file)
+    if (postRef.current.id === postId) update({ ...postRef.current, thumb, duration })
   }
 
   const setText = (caption: string, hashtags: string) => update(autofill({ ...post, caption, hashtags }))
@@ -378,6 +390,16 @@ function Editor({ post, step, setStep, update, conns, onNew }: EditorProps) {
             <NetCard
               key={p}
               p={p}
+              extra={
+                p === 'tiktok' && post.nets.tiktok.on ? (
+                  <TikTokSettings
+                    connected={Boolean(conns?.platforms.tiktok.connected)}
+                    duration={post.duration}
+                    o={post.tiktok ?? newTikTokOptions()}
+                    onChange={(o) => update({ ...post, tiktok: o })}
+                  />
+                ) : null
+              }
               n={post.nets[p]}
               onChange={(n) => update({ ...post, nets: { ...post.nets, [p]: n } })}
               onReset={() => update(autofill({ ...post, nets: { ...post.nets, [p]: { ...post.nets[p], edited: false } } }))}
@@ -397,6 +419,7 @@ function Editor({ post, step, setStep, update, conns, onNew }: EditorProps) {
       {step === 3 && (
         <Validation
           post={post}
+          tiktokConnected={Boolean(conns?.platforms.tiktok.connected)}
           update={update}
           onBack={() => setStep(2)}
           onValidate={() => {
@@ -470,7 +493,19 @@ function NetBadge({ p }: { p: Platform }) {
   )
 }
 
-function NetCard({ p, n, onChange, onReset }: { p: Platform; n: NetState; onChange: (n: NetState) => void; onReset: () => void }) {
+function NetCard({
+  p,
+  n,
+  extra,
+  onChange,
+  onReset,
+}: {
+  p: Platform
+  n: NetState
+  extra?: React.ReactNode
+  onChange: (n: NetState) => void
+  onReset: () => void
+}) {
   const info = INFO[p]
   const tags = countTags(n.text)
   return (
@@ -505,6 +540,7 @@ function NetCard({ p, n, onChange, onReset }: { p: Platform; n: NetState; onChan
               ↺ Reprendre la légende principale
             </button>
           )}
+          {extra}
         </>
       )}
     </div>
@@ -513,16 +549,18 @@ function NetCard({ p, n, onChange, onReset }: { p: Platform; n: NetState; onChan
 
 function Validation({
   post,
+  tiktokConnected,
   update,
   onBack,
   onValidate,
 }: {
   post: Post
+  tiktokConnected: boolean
   update: (p: Post) => void
   onBack: () => void
   onValidate: () => void
 }) {
-  const issues = problems(post)
+  const issues = problems(post, { tiktokConnected })
   return (
     <section className="stack">
       <h2>Récap avant validation</h2>
@@ -532,6 +570,12 @@ function Validation({
             <NetBadge p={p} /> <b>{INFO[p].name}</b>
           </div>
           {p === 'youtube' && <p className="title">{post.nets[p].title}</p>}
+          {p === 'tiktok' && post.tiktok?.privacy && (
+            <p className="hint">
+              Visible par : {PRIVACY_LABEL[post.tiktok.privacy] ?? post.tiktok.privacy}
+              {post.tiktok.commercial && ` · ${post.tiktok.brandedContent ? 'Partenariat rémunéré' : 'Contenu promotionnel'}`}
+            </p>
+          )}
           <p className="pre">{post.nets[p].text || <i className="muted">(vide)</i>}</p>
         </div>
       ))}
@@ -660,6 +704,7 @@ function Publication({
               caption: n[p].text,
               title: p === 'youtube' ? n.youtube.title : undefined,
               description: p === 'youtube' ? n.youtube.text : undefined,
+              tiktok: p === 'tiktok' ? postRef.current.tiktok : undefined,
             })
             apply(p, r)
           } catch (x) {
@@ -688,6 +733,7 @@ function Publication({
             🚀 Publier partout
           </button>
         )}
+        {on.includes('tiktok') && ready.includes('tiktok') && !busy && <TikTokDeclaration o={post.tiktok} />}
         {progress !== null && (
           <div className="progress">
             <div style={{ width: `${progress}%` }} />
@@ -742,6 +788,149 @@ function Publication({
         + Nouvelle publication
       </button>
     </section>
+  )
+}
+
+const PRIVACY_LABEL: Record<string, string> = {
+  PUBLIC_TO_EVERYONE: 'Tout le monde',
+  MUTUAL_FOLLOW_FRIENDS: 'Amis',
+  FOLLOWER_OF_CREATOR: 'Abonnés',
+  SELF_ONLY: 'Moi uniquement',
+}
+
+/** Réglages exigés par TikTok avant toute publication directe. */
+function TikTokSettings({
+  connected,
+  duration,
+  o,
+  onChange,
+}: {
+  connected: boolean
+  duration?: number
+  o: TikTokOptions
+  onChange: (o: TikTokOptions) => void
+}) {
+  const [info, setInfo] = useState<api.CreatorInfo | null>(null)
+  const [err, setErr] = useState('')
+  const oRef = useRef(o)
+  oRef.current = o
+  useEffect(() => {
+    if (!connected) return
+    api
+      .tiktokInfo()
+      .then((i) => {
+        setInfo(i)
+        if (oRef.current.maxDuration !== i.max_video_post_duration_sec)
+          onChange({ ...oRef.current, maxDuration: i.max_video_post_duration_sec })
+      })
+      .catch((x) => setErr((x as Error).message))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [connected])
+
+  if (!connected) return <p className="hint">Connecte TikTok (onglet Comptes) pour régler la publication.</p>
+  if (err) return <p className="error small">{err}</p>
+  if (!info) return <p className="hint">Chargement du compte TikTok…</p>
+
+  const set = (patch: Partial<TikTokOptions>) => onChange({ ...o, ...patch })
+  const allowed = (v: string) => info.audited || v === 'SELF_ONLY'
+  const tooLong = duration && duration > info.max_video_post_duration_sec
+
+  return (
+    <div className="tt">
+      <div className="tt-who">
+        {info.creator_avatar_url && <img src={info.creator_avatar_url} alt="" />}
+        <span>
+          Publier sur <b>{info.creator_nickname}</b>
+          {info.creator_username && <span className="muted"> @{info.creator_username}</span>}
+        </span>
+      </div>
+      {tooLong && (
+        <p className="error small">
+          Vidéo trop longue pour ce compte : {Math.round(duration!)} s (maximum {info.max_video_post_duration_sec} s).
+        </p>
+      )}
+      <label>Qui peut voir cette vidéo ?</label>
+      <select value={o.privacy} onChange={(e) => set({ privacy: e.target.value })}>
+        <option value="" disabled>
+          Choisis…
+        </option>
+        {info.privacy_level_options.map((v) => (
+          <option key={v} value={v} disabled={!allowed(v) || (v === 'SELF_ONLY' && o.commercial && o.brandedContent)}>
+            {PRIVACY_LABEL[v] ?? v}
+            {!allowed(v) ? ' (après validation TikTok)' : ''}
+            {v === 'SELF_ONLY' && o.commercial && o.brandedContent ? ' (impossible pour un partenariat)' : ''}
+          </option>
+        ))}
+      </select>
+      <label>Autoriser les utilisateurs à</label>
+      <div className="row wrap">
+        <label className={'check' + (info.comment_disabled ? ' dis' : '')}>
+          <input type="checkbox" disabled={info.comment_disabled} checked={o.allowComment && !info.comment_disabled} onChange={(e) => set({ allowComment: e.target.checked })} />
+          Commenter
+        </label>
+        <label className={'check' + (info.duet_disabled ? ' dis' : '')}>
+          <input type="checkbox" disabled={info.duet_disabled} checked={o.allowDuet && !info.duet_disabled} onChange={(e) => set({ allowDuet: e.target.checked })} />
+          Duo
+        </label>
+        <label className={'check' + (info.stitch_disabled ? ' dis' : '')}>
+          <input type="checkbox" disabled={info.stitch_disabled} checked={o.allowStitch && !info.stitch_disabled} onChange={(e) => set({ allowStitch: e.target.checked })} />
+          Collage
+        </label>
+      </div>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={o.commercial}
+          onChange={(e) => set({ commercial: e.target.checked, yourBrand: false, brandedContent: false })}
+        />
+        Contenu commercial (pub, marque, partenariat)
+      </label>
+      {o.commercial && (
+        <div className="tt-sub">
+          <label className="check">
+            <input type="checkbox" checked={o.yourBrand} onChange={(e) => set({ yourBrand: e.target.checked })} />
+            Ta marque (tu fais la promo de ta propre activité)
+          </label>
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={o.brandedContent}
+              onChange={(e) =>
+                set({ brandedContent: e.target.checked, privacy: e.target.checked && o.privacy === 'SELF_ONLY' ? '' : o.privacy })
+              }
+            />
+            Contenu sponsorisé (partenariat avec une marque)
+          </label>
+          {(o.yourBrand || o.brandedContent) && (
+            <p className="hint">
+              Ta vidéo sera étiquetée « {o.brandedContent ? 'Partenariat rémunéré' : 'Contenu promotionnel'} ».
+            </p>
+          )}
+          {!o.yourBrand && !o.brandedContent && <p className="hint over">Choisis au moins une option.</p>}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function TikTokDeclaration({ o }: { o?: TikTokOptions }) {
+  const branded = o?.commercial && o.brandedContent
+  return (
+    <p className="hint">
+      En publiant sur TikTok, tu acceptes la{' '}
+      {branded && (
+        <>
+          <a href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank" rel="noreferrer">
+            Politique relative au contenu de marque
+          </a>{' '}
+          et la{' '}
+        </>
+      )}
+      <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noreferrer">
+        Confirmation d’utilisation de la musique
+      </a>{' '}
+      de TikTok.
+    </p>
   )
 }
 

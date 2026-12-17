@@ -38,11 +38,13 @@ et **public**.
 4. Étape **« Générer des jetons d'accès »** → **Ajouter un compte** → connecte ton compte Instagram
    (ça l'ajoute comme testeur ; accepte l'invitation si Instagram te la propose dans
    Paramètres → Apps et sites web).
-5. Étape **« Configurer la connexion professionnelle Instagram »** → colle l'adresse de retour
+5. Dans **Paramètres de l'app → Général**, mets l'URL de confidentialité
+   `https://collectina-post.vercel.app/confidentialite`.
+6. Étape **« Configurer la connexion professionnelle Instagram »** → colle l'adresse de retour
    Instagram (voir en haut).
-6. Copie l'**ID de l'app Instagram** et la **Clé secrète de l'app Instagram** (sur la même page).
-7. Dans Vercel : `INSTAGRAM_APP_ID` = l'ID, `INSTAGRAM_APP_SECRET` = la clé secrète. Redeploy.
-8. Dans l'app Collectina Post : **Comptes** → Instagram → **Connecter** → **Autoriser**.
+7. Copie l'**ID de l'app Instagram** et la **Clé secrète de l'app Instagram** (sur la même page).
+8. Dans Vercel : `INSTAGRAM_APP_ID` = l'ID, `INSTAGRAM_APP_SECRET` = la clé secrète. Redeploy.
+9. Dans l'app Collectina Post : **Comptes** → Instagram → **Connecter** → **Autoriser**.
 
 ---
 
@@ -52,6 +54,9 @@ et **public**.
 2. **API et services** → **Bibliothèque** → cherche **YouTube Data API v3** → **Activer**.
 3. **API et services** → **Écran de consentement OAuth** (ou « Google Auth Platform ») :
    - type **Externe**, nom « Collectina Post », ton e-mail ;
+   - page d'accueil `https://collectina-post.vercel.app`, confidentialité
+     `https://collectina-post.vercel.app/confidentialite`, conditions
+     `https://collectina-post.vercel.app/conditions` ;
    - **Audience** → ajoute ton adresse Gmail (celle de ta chaîne) dans **Utilisateurs test** ;
    - puis clique **Publier l'application** (« En production »). Sinon Google te déconnecte
      tous les 7 jours. Google affichera « application non validée » quand tu te connectes :
@@ -71,17 +76,23 @@ en **privé**. Il suffit de les passer en public dans YouTube Studio. Pour lever
 ## 3. TikTok
 
 1. Va sur **developers.tiktok.com** → connecte-toi → **Manage apps** → **Connect an app**.
-2. Remplis la fiche (nom « Collectina Post », catégorie, description, icône, liens vers
-   `https://collectina-post.vercel.app` pour les conditions et la confidentialité).
+2. Remplis la fiche : nom « Collectina Post », catégorie, description, icône, et :
+   - Terms of Service URL : `https://collectina-post.vercel.app/conditions`
+   - Privacy Policy URL : `https://collectina-post.vercel.app/confidentialite`
+   - Web/Desktop URL : `https://collectina-post.vercel.app`
 3. **Add products** → ajoute **Login Kit** et **Content Posting API**.
    - Dans Content Posting API, active **Direct Post**.
    - Dans Login Kit, colle l'adresse de retour TikTok dans **Redirect URI** (Web).
 4. **Scopes** : coche `user.info.basic` et `video.publish`.
 5. Copie le **Client key** et le **Client secret**.
 6. Dans Vercel : `TIKTOK_CLIENT_KEY` et `TIKTOK_CLIENT_SECRET`. Redeploy.
-7. Envoie l'app en vérification (**Submit for review**). Pendant l'attente, tu peux utiliser
-   le **Sandbox** de TikTok (ajoute ton compte TikTok comme « Target user »).
-8. Dans l'app : **Comptes** → TikTok → **Connecter**.
+7. Dans l'app : **Comptes** → TikTok → **Connecter** (en attendant la vérification, active le
+   **Sandbox** de TikTok et ajoute ton compte comme « Target user »).
+8. Envoie l'app en vérification (**Submit for review**). TikTok demande une **vidéo de démo** :
+   filme ton écran pendant une publication complète (choix de la vidéo → réglages TikTok →
+   « Je valide » → « Publier partout » → vidéo visible sur TikTok). L'app affiche déjà tout ce que
+   TikTok exige (ton pseudo, le choix de visibilité, commentaires/duos/collages, contenu
+   commercial, acceptation des règles).
 
 ⚠️ Tant que TikTok n'a pas validé l'app (« audit ») :
 - ton **compte TikTok doit être en mode privé** pour pouvoir publier ;

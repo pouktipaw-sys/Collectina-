@@ -1,5 +1,5 @@
 import { head } from '@vercel/blob'
-import { DRIVERS } from './_platforms.js'
+import { DRIVERS, type TikTokOptions } from './_platforms.js'
 import { getToken } from './_session.js'
 import { HttpError, isOwnBlobUrl, isPlatform, json, requireAuth, safe } from './_lib.js'
 
@@ -9,6 +9,7 @@ interface Body {
   caption?: string
   title?: string
   description?: string
+  tiktok?: TikTokOptions
 }
 
 // Publie la vidéo sur UN réseau (l'app appelle cette route une fois par réseau, en parallèle).
@@ -27,6 +28,7 @@ export function POST(request: Request) {
       caption: b.caption ?? '',
       title: b.title ?? '',
       description: b.description ?? '',
+      tiktok: b.tiktok,
     })
     return json(result)
   })

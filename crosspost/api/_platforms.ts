@@ -8,6 +8,18 @@ export interface PublishInput {
   caption: string // TikTok / Instagram
   title: string // YouTube
   description: string // YouTube
+  tiktok?: TikTokOptions
+}
+
+/** Réglages TikTok choisis par la créatrice (exigés par TikTok pour publier directement). */
+export interface TikTokOptions {
+  privacy: string
+  allowComment: boolean
+  allowDuet: boolean
+  allowStitch: boolean
+  commercial: boolean
+  yourBrand: boolean
+  brandedContent: boolean
 }
 
 export interface PublishResult {
@@ -318,13 +330,18 @@ const tiktok: Driver = {
   },
   async publish(t, input) {
     const auth = { Authorization: `Bearer ${t.access_token}`, 'Content-Type': 'application/json; charset=UTF-8' }
-    const infoRes = await fetch(`${TT}/post/publish/creator_info/query/`, { method: 'POST', headers: auth })
-    const info = await readJson(infoRes)
-    if (!infoRes.ok || info.error?.code !== 'ok') fail('TikTok', infoRes, info)
-    const options: string[] = info.data?.privacy_level_options ?? []
-    // Tant que TikTok n'a pas vérifié l'app, seules les vidéos privées (SELF_ONLY) sont acceptées.
-    const audited = process.env.TIKTOK_AUDITED === 'true'
-    const privacy = audited && options.includes('PUBLIC_TO_EVERYONE') ? 'PUBLIC_TO_EVERYONE' : 'SELF_ONLY'
+    const o = input.tiktok
+    if (!o?.privacy) throw new HttpError('TikTok : choisis qui peut voir la vidéo.')
+    // TikTok demande de relire les infos du compte juste avant chaque publication.
+    const info = await tiktokCreatorInfo(t)
+    if (!info.privacy_level_options.includes(o.privacy)) throw new HttpError('TikTok : visibilité non disponible pour ce compte.')
+    if (process.env.TIKTOK_AUDITED !== 'true' && o.privacy !== 'SELF_ONLY')
+      throw new HttpError('TikTok : tant que l’app n’est pas vérifiée, seule la visibilité « Moi uniquement » est possible.')
+    if (o.commercial && !o.yourBrand && !o.brandedContent)
+      throw new HttpError('TikTok : précise s’il s’agit de ta marque ou d’un contenu sponsorisé.')
+    if (o.commercial && o.brandedContent && o.privacy === 'SELF_ONLY')
+      throw new HttpError('TikTok : un contenu sponsorisé ne peut pas être privé.')
+    const privacy = o.privacy
 
     // Découpage : une seule partie jusqu'à 64 Mo, sinon des parties de 10 Mo (la dernière prend le reste).
     const chunk = input.size <= 64 * MB ? input.size : 10 * MB
@@ -337,9 +354,11 @@ const tiktok: Driver = {
         post_info: {
           title: input.caption.slice(0, 2200),
           privacy_level: privacy,
-          disable_duet: false,
-          disable_comment: false,
-          disable_stitch: false,
+          disable_duet: info.duet_disabled || !o.allowDuet,
+          disable_comment: info.comment_disabled || !o.allowComment,
+          disable_stitch: info.stitch_disabled || !o.allowStitch,
+          brand_content_toggle: o.commercial && o.brandedContent,
+          brand_organic_toggle: o.commercial && o.yourBrand,
         },
         source_info: { source: 'FILE_UPLOAD', video_size: input.size, chunk_size: chunk, total_chunk_count: count },
       }),
@@ -370,7 +389,7 @@ const tiktok: Driver = {
     return {
       done: false,
       pendingId: publish_id,
-      message: privacy === 'SELF_ONLY' ? 'Publiée en PRIVÉ (app pas encore vérifiée par TikTok).' : undefined,
+      message: 'Envoyée à TikTok : la vidéo peut mettre quelques minutes à apparaître sur ton profil.',
     }
   },
   async status(t, publishId) {
@@ -384,13 +403,36 @@ const tiktok: Driver = {
     const s = data.data?.status
     const privateNote =
       process.env.TIKTOK_AUDITED === 'true'
-        ? undefined
-        : 'Publiée en PRIVÉ (app pas encore vérifiée par TikTok) : passe-la en public dans l’appli TikTok.'
+        ? 'Publiée ! Elle peut mettre quelques minutes à apparaître sur ton profil.'
+        : 'Publiée en « Moi uniquement » (app pas encore vérifiée par TikTok).'
     if (s === 'PUBLISH_COMPLETE') return { done: true, success: true, message: privateNote }
     if (s === 'SEND_TO_USER_INBOX') return { done: true, success: true, message: 'Envoyée dans tes brouillons TikTok.' }
     if (s === 'FAILED') return { done: true, success: false, message: `TikTok : ${data.data?.fail_reason || 'échec'}` }
     return { done: false, pendingId: publishId }
   },
+}
+
+export interface CreatorInfo {
+  creator_nickname: string
+  creator_username: string
+  creator_avatar_url: string
+  privacy_level_options: string[]
+  comment_disabled: boolean
+  duet_disabled: boolean
+  stitch_disabled: boolean
+  max_video_post_duration_sec: number
+}
+
+export async function tiktokCreatorInfo(t: TokenSet): Promise<CreatorInfo> {
+  const res = await fetch(`${TT}/post/publish/creator_info/query/`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${t.access_token}`, 'Content-Type': 'application/json; charset=UTF-8' },
+  })
+  const data = await readJson(res)
+  if (data.error?.code === 'spam_risk_too_many_posts') throw new HttpError('TikTok : limite de publications du jour atteinte, réessaie demain.', 429)
+  if (data.error?.code === 'spam_risk_user_banned_from_posting') throw new HttpError('TikTok : ce compte ne peut pas publier pour le moment.', 403)
+  if (!res.ok || data.error?.code !== 'ok') fail('TikTok', res, data)
+  return { privacy_level_options: [], ...data.data }
 }
 
 export const DRIVERS: Record<Platform, Driver> = { instagram, youtube, tiktok }

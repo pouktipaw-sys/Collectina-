@@ -12,6 +12,7 @@
     "@fontsource/fredoka": "^5.2.8",
     "@fontsource/luckiest-guy": "^5.2.8",
     "@vercel/blob": "^2.9.0",
+    "marked": "^18.4.2",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },

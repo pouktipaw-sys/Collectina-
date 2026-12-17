@@ -1,5 +1,5 @@
 import { upload } from '@vercel/blob/client'
-import type { Platform } from './model'
+import type { Platform, TikTokOptions } from './model'
 
 const PW = 'collectina-post:password'
 export const getPassword = () => localStorage.getItem(PW) || ''
@@ -51,7 +51,27 @@ export interface PublishResult {
   message?: string
   pendingId?: string
 }
-export const publish = (b: { platform: Platform; videoUrl: string; caption?: string; title?: string; description?: string }) =>
+export interface CreatorInfo {
+  creator_nickname: string
+  creator_username: string
+  creator_avatar_url: string
+  privacy_level_options: string[]
+  comment_disabled: boolean
+  duet_disabled: boolean
+  stitch_disabled: boolean
+  max_video_post_duration_sec: number
+  audited: boolean
+}
+export const tiktokInfo = () => call<CreatorInfo>('/api/tiktok-info')
+
+export const publish = (b: {
+  platform: Platform
+  videoUrl: string
+  caption?: string
+  title?: string
+  description?: string
+  tiktok?: TikTokOptions
+}) =>
   call<PublishResult>('/api/publish', { method: 'POST', body: JSON.stringify(b) })
 export const status = (p: Platform, id: string) =>
   call<PublishResult>(`/api/status?platform=${p}&id=${encodeURIComponent(id)}`)
