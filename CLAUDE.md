@@ -32,7 +32,7 @@ Rien n'est publié sans la validation de l'utilisatrice.
   `montage/collectina_golden_museum.mp4` (55 s, voix nettoyée, bêtisier). Pas encore de musique de fond.
 - App « crossloader » (dossier `crosspost/`, ex-Collectina Post) : service ouvert à tous pour publier en un clic
   sur TikTok / Insta / YouTube via les API officielles. Comptes e-mail + mot de passe, lien de connexion
-  rapide, look neutre (indigo). En ligne : https://collectina-post.vercel.app (projet Vercel collectina-post,
+  rapide, look neutre (indigo). En ligne : https://crossloader.vercel.app (projet Vercel collectina-post,
   équipe bebd). Configuration des réseaux (une seule fois) : `crosspost/GUIDE.md`.
   Pour d'autres utilisateurs : il faut l'App Review Meta, la vérification Google et l'audit TikTok.
 - À faire : valider la version finale, écrire les légendes, publier sur les 3 réseaux.

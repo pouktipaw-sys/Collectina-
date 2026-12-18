@@ -8,13 +8,13 @@ Ce guide sert une seule fois, à l'administratrice du service. Pour chaque rése
 (Meta : « App Review » de `instagram_business_content_publish` ; Google : vérification de l'app ;
 TikTok : audit Content Posting API). Avant ça, seuls les comptes ajoutés comme testeurs marchent.
 
-Adresse du service : https://collectina-post.vercel.app
+Adresse du service : https://crossloader.vercel.app
 
 **Les 3 adresses de retour** (à coller quand on te demande une « Redirect URI ») :
 
-- Instagram : `https://collectina-post.vercel.app/api/callback/instagram`
-- YouTube : `https://collectina-post.vercel.app/api/callback/youtube`
-- TikTok : `https://collectina-post.vercel.app/api/callback/tiktok`
+- Instagram : `https://crossloader.vercel.app/api/callback/instagram`
+- YouTube : `https://crossloader.vercel.app/api/callback/youtube`
+- TikTok : `https://crossloader.vercel.app/api/callback/tiktok`
 
 **Où mettre les codes** : vercel.com → projet **collectina-post** → **Settings** →
 **Environment Variables** → **Add**. Après avoir ajouté des codes : **Deployments** → les « … » du
@@ -41,7 +41,7 @@ Meta impose la « connexion unifiée » aux nouvelles apps : il faut un **portef
    autorisations au minimum `instagram_basic` et `instagram_content_publish`.
 5. **URL de redirection** : colle l'adresse de retour Instagram (voir en haut) et enregistre.
 6. **Paramètres de l'app → De base** : URL de confidentialité
-   `https://collectina-post.vercel.app/confidentialite`, conditions `…/conditions`.
+   `https://crossloader.vercel.app/confidentialite`, conditions `…/conditions`.
 7. **Rôles de l'app** : ajoute ton compte en testeur.
 8. Dans Vercel : `META_APP_ID` = ID de l'app, `META_APP_SECRET` = clé secrète de l'app
    (Paramètres → De base), `META_CONFIG_ID` = ID de la configuration. Redeploy.
@@ -55,9 +55,9 @@ Meta impose la « connexion unifiée » aux nouvelles apps : il faut un **portef
 2. **API et services** → **Bibliothèque** → cherche **YouTube Data API v3** → **Activer**.
 3. **API et services** → **Écran de consentement OAuth** (ou « Google Auth Platform ») :
    - type **Externe**, nom « crossloader », ton e-mail ;
-   - page d'accueil `https://collectina-post.vercel.app`, confidentialité
-     `https://collectina-post.vercel.app/confidentialite`, conditions
-     `https://collectina-post.vercel.app/conditions` ;
+   - page d'accueil `https://crossloader.vercel.app`, confidentialité
+     `https://crossloader.vercel.app/confidentialite`, conditions
+     `https://crossloader.vercel.app/conditions` ;
    - **Audience** → ajoute ton adresse Gmail (celle de ta chaîne) dans **Utilisateurs test** ;
    - puis clique **Publier l'application** (« En production »). Sinon Google te déconnecte
      tous les 7 jours. Google affichera « application non validée » quand tu te connectes :
@@ -78,9 +78,9 @@ en **privé**. Il suffit de les passer en public dans YouTube Studio. Pour lever
 
 1. Va sur **developers.tiktok.com** → connecte-toi → **Manage apps** → **Connect an app**.
 2. Remplis la fiche : nom « crossloader », catégorie, description, icône, et :
-   - Terms of Service URL : `https://collectina-post.vercel.app/conditions`
-   - Privacy Policy URL : `https://collectina-post.vercel.app/confidentialite`
-   - Web/Desktop URL : `https://collectina-post.vercel.app`
+   - Terms of Service URL : `https://crossloader.vercel.app/conditions`
+   - Privacy Policy URL : `https://crossloader.vercel.app/confidentialite`
+   - Web/Desktop URL : `https://crossloader.vercel.app`
 3. **Add products** → ajoute **Login Kit** et **Content Posting API**.
    - Dans Content Posting API, active **Direct Post**.
    - Dans Login Kit, colle l'adresse de retour TikTok dans **Redirect URI** (Web).
