@@ -24,6 +24,7 @@ if not os.path.exists(VOICE):
                     "-ar", "48000", "-ac", "1", VOICE], check=True)
 
 # Morceaux gardés, par partie : (début_src, fin_src, silence_après, groupes de sous-titres « mot@t_src », séparés par « / », « _ » = espace)
+# v5 : « l'étiquette… qui… a sorti à la carte » (hésitant, inachevé) coupé : la phrase s'arrête sur « qui fait plaisir ».
 # v4 : début sans hésitations (« Alors » retiré, pauses de « on va… les… regarder » enlevées).
 # v3 : retirés « En fait l'étiquette, tu précises… » (voix hors champ), la prise bafouillée « notée 9 » (113 s) ;
 # Mélofée remise : « Ensuite, ah oui c'est vrai, j'avais envoyé ma Mélofée ! On a notre petite Mélofée, gradée 9, pas mal ! »
@@ -47,8 +48,7 @@ PARTS = [
      (45.90, 47.93, 0.20, _w("d'Évolutions@45.95 à@46.40 Paldea,@46.55 / notée@47.06 9.5_!@47.40")),
      (49.74, 53.00, 0.25, _w("moi@49.76 personnellement@49.90 / je@50.22 la@50.34 trouve@50.38 / trop@50.54 belle_!@50.78"
                          " / Vous@51.06 voyez,@51.40 / c'est@51.58 une@51.68 AR,@51.78 / elle@52.12 est@52.26 magnifique.@52.34")),
-     (53.45, 58.30, 0.25, _w("Toujours@53.55 avec@53.96 le@54.14 / petit@54.30 détail@54.42 / qui@54.72 fait@54.82 plaisir,@54.92 / l'étiquette@55.30"
-                         " / qui@56.58 est@56.96 assortie@57.16 / à@57.98 la@58.02 carte.@58.08")),
+     (53.80, 55.22, 0.25, _w("Toujours@53.84 avec@53.96 le@54.14 / petit@54.30 détail@54.42 / qui@54.72 fait@54.82 plaisir.@54.92")),
      (58.60, 60.50, 0.35, _w("Ça@58.70 c'est@59.06 un@59.20 truc@59.32 / que@59.42 j'aime@59.56 beaucoup@59.66 / chez@59.88 SFG.@60.06"))],
     [(63.92, 64.34, 0.30, _w("Ensuite,@63.96")),
      (65.88, 67.84, 0.30, _w("ah@65.90 oui@66.02 c'est@66.30 vrai,@66.36 / j'avais@66.74 envoyé@66.86 / ma@67.18 Mélofée_!@67.28")),
@@ -65,7 +65,7 @@ PARTS = [
      (182.82, 184.75, 0.20, _w("C'est@182.85 un@183.00 détail,@183.04 / mais@183.40 c'est@183.50 un@183.60 détail@183.64 / très@183.86 très@184.14 important@184.32")),
      (185.70, 186.85, 0.00, _w("qui@185.75 fait@185.85 tout@186.02 / son@186.26 charme.@186.40"))],
 ]
-KEY = {"Collectina !", "SFG,", "SFG.", "gradation", "Gradation.", "trois", "cartes,", "ensemble !", "Forgerette", "9.5 !", "belle !", "AR,", "AR.", "AR",
+KEY = {"plaisir.", "Collectina !", "SFG,", "SFG.", "gradation", "Gradation.", "trois", "cartes,", "ensemble !", "Forgerette", "9.5 !", "belle !", "AR,", "AR.", "AR",
        "magnifique.", "l'étiquette", "assortie", "full", "art.", "art", "Mélofée,", "Mélofée !", "9,", "mal !", "Métalosse,", "god !", "lourd,", "lourd", "dessin.", "important", "charme."}
 
 # ---------------------------------------------------------------- voix resserrée : on enlève les blancs et respirations DANS chaque morceau
@@ -128,7 +128,7 @@ def at(ts):   # temps source de la voix -> temps de sortie
 CUTIN = [0.0] + [b - 0.5 for _, b, _ in TRANSITIONS]
 VIDEO = [
     [(POSTER, 0.0, 2.2), (MAIN, 11.80, 13.60), (MAIN, 14.50, 16.30), (MAIN, 17.40, 19.20), (MAIN, 20.40, 22.20), (MAIN, 23.40, None)],
-    [(MAIN, 39.30, 41.20), (MAIN, 42.90, 44.90), (MAIN, 46.00, 47.15), (MAIN, 48.00, 49.65), (MAIN, 50.60, 52.60),
+    [(MAIN, 39.30, 41.20), (MAIN, 42.90, 44.90), (MAIN, 46.00, 47.15), (MAIN, 48.00, 49.65),
      (MAIN, 54.40, None), (FORGE_A, 0.0, 1.65), (FORGE_B, 0.0, 1.43)],                   # Forgerette
     [(MAIN, 65.00, 65.90), (MAIN, 94.30, 96.30), (MAIN, 96.30, 97.80), (MAIN, 112.90, None), (MELO_A, 0.0, 1.20), (MELO_B, 0.0, 1.37)],                                           # Mélofée
     [(MAIN, 157.20, 158.60), (MAIN, 163.90, 165.20), (MAIN, 167.00, 168.35), (MAIN, 168.90, 170.60), (MAIN, 170.90, 172.35),
