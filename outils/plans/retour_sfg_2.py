@@ -24,22 +24,22 @@ if not os.path.exists(VOICE):
                     "-ar", "48000", "-ac", "1", VOICE], check=True)
 
 # Morceaux gardés, par partie : (début_src, fin_src, silence_après, groupes de sous-titres « mot@t_src », séparés par « / », « _ » = espace)
-# Coupés : « Bonne chance / regarde maintenant », le 1er « Coucou… attends je sais comment on le dit », « il y a vraiment de temps,
+# Coupés (v2, plus rythmé) : « la Société Française de Gradation », « et je suis trop contente », « le plus… »,
+# les blancs et respirations dans les phrases (_split). Coupés (v1) : « Bonne chance / regarde maintenant », le 1er « Coucou… attends je sais comment on le dit », « il y a vraiment de temps,
 # il y a pas si longtemps que ça », le 1er « on commence par une petite », tous les ratés de la Mélofée (63-153 s, discussion hors champ,
-# rires, « exercices d'articulation »), « c'est… la Métalosse » hésitant, le 2e « notée 9.5 », le « qui… » avant « qui continue le dessin ».
+# rires, « exercices d'articulation »), « c'est… la Métalosse » hésitant, le 1er « je m'attendais » (répété), le 2e « notée 9.5 », le « qui… » avant « qui continue le dessin ».
 def _w(s):
     return [[(w.rsplit("@", 1)[0].replace("_", " "), float(w.rsplit("@", 1)[1])) for w in g.split()] for g in s.split("/")]
 PARTS = [
-    [(9.78, 15.35, 0.25, _w("Coucou@9.80 tout@10.0 le@10.08 monde,@10.14 / c'est@10.30 Collectina_!@10.40 / Aujourd'hui@10.90 on@11.22 se@11.30 retrouve@11.40"
-                         " / pour@11.58 un@11.72 nouveau@11.86 / retour@12.08 de@12.38 gradation@12.50 / de@12.90 chez@13.10 SFG,@13.24"
-                         " / la@13.94 Société@14.04 Française@14.28 / de@14.66 Gradation.@14.88")),
+    [(9.78, 13.92, 0.25, _w("Coucou@9.80 tout@10.0 le@10.08 monde,@10.14 / c'est@10.30 Collectina_!@10.40 / Aujourd'hui@10.90 on@11.22 se@11.30 retrouve@11.40"
+                         " / pour@11.58 un@11.72 nouveau@11.86 / retour@12.08 de@12.38 gradation@12.50 / de@12.90 chez@13.10 SFG,@13.24")),
      (15.88, 17.82, 0.12, _w("Alors@15.90 j'avais@16.06 envoyé@16.26 / trois@16.62 cartes,@17.40")),
      (19.14, 20.20, 0.20, _w("il@19.18 y_a@19.20 environ@19.24 / deux@19.54 semaines.@19.84")),
      (20.45, 21.95, 0.15, _w("Et@20.50 aujourd'hui,@20.72 / on@21.55 va@21.66 les@21.80")),
      (22.82, 24.05, 0.00, _w("regarder@22.85 ensemble_!@23.38"))],
-    [(42.65, 44.95, 0.30, _w("Alors@42.75 on@43.10 commence@43.20 / par@43.50 une@43.75 petite@43.90 / Forgerette@44.10")),
-     (45.90, 48.45, 0.20, _w("d'Évolutions@45.95 à@46.40 Paldea,@46.55 / notée@47.06 9.5_!@47.40 / et@47.94 je@48.16")),
-     (49.15, 53.00, 0.25, _w("suis@49.20 trop@49.32 contente,@49.46 / moi@49.80 personnellement@49.90 / je@50.22 la@50.34 trouve@50.38 / trop@50.54 belle_!@50.78"
+    [(43.05, 44.95, 0.30, _w("on@43.10 commence@43.20 / par@43.50 une@43.75 petite@43.90 / Forgerette@44.10")),
+     (45.90, 47.93, 0.20, _w("d'Évolutions@45.95 à@46.40 Paldea,@46.55 / notée@47.06 9.5_!@47.40")),
+     (49.74, 53.00, 0.25, _w("moi@49.76 personnellement@49.90 / je@50.22 la@50.34 trouve@50.38 / trop@50.54 belle_!@50.78"
                          " / Vous@51.06 voyez,@51.40 / c'est@51.58 une@51.68 AR,@51.78 / elle@52.12 est@52.26 magnifique.@52.34")),
      (53.45, 58.30, 0.25, _w("Toujours@53.55 avec@53.96 le@54.14 / petit@54.30 détail@54.42 / qui@54.72 fait@54.82 plaisir,@54.92 / l'étiquette@55.30"
                          " / qui@56.58 est@56.96 assortie@57.16 / à@57.98 la@58.02 carte.@58.08")),
@@ -47,10 +47,10 @@ PARTS = [
      (70.33, 73.25, 0.00, _w("En@70.38 fait,@70.70 l'étiquette,@71.24 / je@72.02 précise,@72.10 / c'est@72.50 une@72.62 étiquette@72.68 / full@72.90 art.@73.04"))],
     [(113.08, 115.30, 0.30, _w("On@113.15 a@113.26 une@113.32 petite@113.42 / Mélofée,@113.64 / notée@114.50 9_!@114.88")),
      (116.15, 117.05, 0.00, _w("C'est@116.20 toujours@116.30 une@116.52 AR.@116.72"))],
-    [(157.20, 159.80, 0.35, _w("Et@157.25 pour@157.60 finir,@157.85 / celle@158.45 que@158.60 j'attends@158.75 / le@159.10 plus…@159.55")),
-     (166.55, 174.42, 0.30, _w("C'est@166.60 la@166.80 Métalosse,@167.10 / notée@167.66 9.5_!@167.90 / oh@168.50 my@168.78 god_!@168.92"
-                           " / Vous@169.30 savez@169.48 celle-là@169.64 / quand@169.96 je@170.08 l'ai@170.16 packée,@170.26"
-                           " / je@171.12 m'attendais@171.20 / à@172.50 ce@172.60 que@172.68 ce@172.78 soit@172.88 / du@172.98 lourd,@173.10"
+    [(157.20, 159.08, 0.35, _w("Et@157.25 pour@157.60 finir,@157.85 / celle@158.45 que@158.60 j'attends…@158.75")),
+     (166.55, 171.05, 0.30, _w("C'est@166.60 la@166.80 Métalosse,@167.10 / notée@167.66 9.5_!@167.90 / oh@168.50 my@168.78 god_!@168.92"
+                           " / Vous@169.30 savez@169.48 celle-là@169.64 / quand@169.96 je@170.08 l'ai@170.16 packée,@170.26")),
+     (171.66, 174.42, 0.30, _w("je@171.70 m'attendais@171.80 / à@172.50 ce@172.60 que@172.68 ce@172.78 soit@172.88 / du@172.98 lourd,@173.10"
                            " / et@173.46 c'est@173.62 du@173.78 lourd@173.90 / effectivement_!@174.06")),
      (176.20, 178.30, 0.10, _w("une@176.24 petite@176.34 AR@176.46 / qui@176.74 fait@176.82 plaisir,@176.94 / toujours@177.54 l'étiquette@177.70")),
      (179.10, 180.00, 0.05, _w("full@179.15 art@179.65")),
@@ -61,50 +61,80 @@ PARTS = [
 KEY = {"Collectina !", "SFG,", "SFG.", "gradation", "Gradation.", "trois", "cartes,", "ensemble !", "Forgerette", "9.5 !", "belle !", "AR,", "AR.", "AR",
        "magnifique.", "l'étiquette", "assortie", "full", "art.", "art", "Mélofée,", "9 !", "Métalosse,", "god !", "lourd,", "lourd", "dessin.", "important", "charme."}
 
-# ---------------------------------------------------------------- temps : voix, transitions bulle entre les parties, fin
-TD = 1.6                      # durée d'une transition
-LEAD = [0.15, 0.30, 0.45]     # petit temps après la voix d'une partie avant la bulle
+# ---------------------------------------------------------------- voix resserrée : on enlève les blancs et respirations DANS chaque morceau
+# (détection d'énergie sur le son du rush : un blanc de plus de 0,12 s sous -42 dB est ramené à 0,08 s ; on ne coupe jamais dans un mot)
+import numpy as np
+GAP = 0.08                    # entre deux phrases
+_raw = subprocess.run(["ffmpeg", "-v", "error", "-i", MAIN, "-vn", "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout
+_x = np.frombuffer(_raw, np.float32); _F = 0.02
+_db = 20 * np.log10(np.sqrt(np.mean(_x[:len(_x) // 320 * 320].reshape(-1, 320) ** 2, axis=1)) + 1e-9)
+def _split(a, b, thr=-38.0, minrun=0.12, keep=0.04):
+    """Morceaux parlés de [a, b] : chaque blanc interne de plus de minrun est retiré (on garde keep de chaque côté)."""
+    i0, i1 = int(a / _F), int(b / _F); q = _db[i0:i1] < thr; out = []; s = a; k = 0
+    while k < len(q):
+        if q[k]:
+            e = k
+            while e < len(q) and q[e]: e += 1
+            ta, tb = a + k * _F, a + e * _F
+            if tb - ta >= minrun and k > 0 and e < len(q):
+                out.append((s, ta + keep)); s = tb - keep
+            k = e
+        else: k += 1
+    out.append((s, b))
+    return [(x, y) for x, y in out if y - x > 0.05]
+
+TD = 1.4                      # durée d'une transition bulle
+LEAD = [0.10, 0.20, 0.30]     # petit temps après la voix d'une partie avant la bulle
 VOICE_PIECES, WORDS, GROUPS, SEC, TRANSITIONS = [], [], [], [], []
+def _snap(ts):                # un mot horodaté dans un blanc retiré -> début du morceau parlé suivant
+    for a, b, o in VOICE_PIECES:
+        if a - 0.01 <= ts <= b + 0.01: return ts
+    return min((a for a, b, o in VOICE_PIECES if a > ts), default=ts)
 t = 0.5
 for k, part in enumerate(PARTS):
     t0 = t
-    for a, b, gap, groups in part:
-        VOICE_PIECES.append((a, b, t))
+    for a, b, _, groups in part:
+        for x, y in _split(a, b):
+            VOICE_PIECES.append((x, y, t)); t += y - x
+        t += GAP
         for g in groups:
             for w, ts in g: assert a <= ts <= b, (w, ts)   # un mot hors morceau ferait sauter son groupe sans erreur
-            WORDS += g; GROUPS.append([w for w, _ in g])
-        t += b - a + gap
+    t -= GAP
+    for a, b, _, groups in part:
+        for g in groups:
+            WORDS += [(w, _snap(ts)) for w, ts in g]; GROUPS.append([w for w, _ in g])
     SEC.append((t0, t))
     if k < 3:
         ta = t + LEAD[k]; TRANSITIONS.append((ta, ta + TD, [["PREMIÈRE", "CARTE"], ["CARTE", "SUIVANTE"], ["DERNIÈRE", "CARTE"]][k]))
         t = ta + TD + 0.05     # la voix reprend juste après la bulle
-SUBSCRIBE = SEC[3][1] + 0.2
-DUR = SUBSCRIBE + 2.0
+SUBSCRIBE = SEC[3][1] + 0.15
+DUR = SUBSCRIBE + 1.7
 def at(ts):   # temps source de la voix -> temps de sortie
+    ts = _snap(ts)
     for a, b, o in VOICE_PIECES:
         if a - 0.01 <= ts <= b + 0.01: return o + ts - a
     raise ValueError(ts)
 
 # ---------------------------------------------------------------- images ; b = None : « jusqu'à la limite de la partie »
-# Rush principal toujours dans l'ordre d'origine ; gros plans de LA carte dont elle parle. Coupe sous la bulle, 0,5 s avant sa fin.
+# Un plan toutes les ~1,5-2,5 s. Pour chaque carte : d'abord le rush AVEC la main (dans l'ordre d'origine), ENSUITE les gros plans propres.
+# Coupe sous la bulle, 0,5 s avant sa fin.
 CUTIN = [0.0] + [b - 0.5 for _, b, _ in TRANSITIONS]
 VIDEO = [
-    [(POSTER, 0.0, 2.2), (MAIN, 11.80, None)],                               # poster sous le logo, puis l'enveloppe et la boîte
-    [(FORGE_A, 0.0, 1.65), (MAIN, 39.30, 47.15), (MAIN, 48.00, 49.65), (MAIN, 50.55, 51.25),
-     (FORGE_B, 0.0, 1.43), (MAIN, 51.25, None)],                             # Forgerette
-    [(MAIN, 112.90, 114.50), (MELO_A, 0.0, 1.95), (MELO_B, 0.0, None)],      # Mélofée
-    [(MAIN, 157.20, 160.10), (META_A, 0.0, 2.10), (MAIN, 167.00, 168.35), (MAIN, 168.90, 172.35), (MAIN, 172.95, 177.55),
-     (META_B, 0.0, 2.40), (MAIN, 178.00, None)],                             # Métalosse
+    [(POSTER, 0.0, 2.2), (MAIN, 11.80, 13.60), (MAIN, 14.50, 16.30), (MAIN, 17.40, 19.20), (MAIN, 20.40, 22.20), (MAIN, 23.40, None)],
+    [(MAIN, 39.30, 41.20), (MAIN, 42.90, 44.90), (MAIN, 46.00, 47.15), (MAIN, 48.00, 49.65), (MAIN, 50.60, 52.60),
+     (MAIN, 54.40, 56.40), (MAIN, 56.50, None), (FORGE_A, 0.0, 1.65), (FORGE_B, 0.0, 1.43)],                   # Forgerette
+    [(MAIN, 112.90, None), (MELO_A, 0.0, 1.20), (MELO_B, 0.0, 1.37)],                                           # Mélofée
+    [(MAIN, 157.20, 158.60), (MAIN, 163.90, 165.20), (MAIN, 167.00, 168.35), (MAIN, 168.90, 170.60), (MAIN, 170.90, 172.35),
+     (MAIN, 172.95, 174.60), (MAIN, 175.00, 177.50), (MAIN, 178.00, None), (META_A, 0.0, 2.10), (META_B, 0.0, 2.40)],                  # Métalosse
 ]
 UNDER = [(MAIN, 37.30), (MAIN, 61.00), (MAIN, 153.40)]     # sous la bulle : la main / le pull couvre l'écran
 SHOTS = []
 for k, chunks in enumerate(VIDEO):
     end = TRANSITIONS[k][0] if k < 3 else DUR
-    t = CUTIN[k]
+    fixed = sum(b - a for _, a, b in chunks if b is not None)
     for src, a, b in chunks:
-        if b is None: b = a + (end - t)
-        SHOTS.append((src, a, b)); t += b - a
-    assert abs(t - end) < 1e-6 and SHOTS[-1][2] > SHOTS[-1][1], (k, t, end)
+        if b is None: b = a + (end - CUTIN[k] - fixed); assert b > a + 0.6, (k, b - a)   # partie trop courte : retirer un plan
+        SHOTS.append((src, a, b))
     if k < 3:
         s, a = UNDER[k]; SHOTS.append((s, a, a + CUTIN[k + 1] - end))
 
