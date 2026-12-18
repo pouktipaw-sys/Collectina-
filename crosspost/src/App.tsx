@@ -231,7 +231,7 @@ function Legal() {
 const SETUP: Record<Platform, { site: string; vars: string; note?: string }> = {
   instagram: {
     site: 'developers.facebook.com',
-    vars: 'INSTAGRAM_APP_ID et INSTAGRAM_APP_SECRET',
+    vars: 'META_APP_ID, META_APP_SECRET et META_CONFIG_ID',
     note: 'Il faut un compte Instagram Professionnel (Créateur ou Entreprise).',
   },
   youtube: {

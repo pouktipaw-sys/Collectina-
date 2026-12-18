@@ -18,7 +18,7 @@ Guide de branchement des comptes : [GUIDE.md](GUIDE.md).
 - `TOKEN_SECRET` : clé de chiffrement des connexions (déjà créée).
 - `APP_URL` : https://collectina-post.vercel.app (déjà créée).
 - `BLOB_READ_WRITE_TOKEN` : stockage Blob relié (déjà fait).
-- `INSTAGRAM_APP_ID`, `INSTAGRAM_APP_SECRET`
+- `META_APP_ID`, `META_APP_SECRET`, `META_CONFIG_ID` (Instagram, connexion unifiée)
 - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`
 - `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, et `TIKTOK_AUDITED=true` après l'audit TikTok.
 

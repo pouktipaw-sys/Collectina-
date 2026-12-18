@@ -60,64 +60,51 @@ function fail(prefix: string, res: Response, data: any): never {
 }
 
 /* ====================== Instagram ====================== */
+/* « Connexion unifiée » de Meta (Facebook Login for Business + configuration).
+   Pas de Page Facebook nécessaire. Le jeton (SUAT) n'expire pas sauf réglage contraire. */
 
-const IG_GRAPH = 'https://graph.instagram.com/v23.0'
+const IG_GRAPH = 'https://graph.facebook.com/v23.0'
 
 const instagram: Driver = {
-  envKeys: ['INSTAGRAM_APP_ID', 'INSTAGRAM_APP_SECRET'],
+  envKeys: ['META_APP_ID', 'META_APP_SECRET', 'META_CONFIG_ID'],
   authorizeUrl(redirect, state) {
     const q = form({
-      client_id: env('INSTAGRAM_APP_ID'),
+      client_id: env('META_APP_ID'),
+      config_id: env('META_CONFIG_ID'),
       redirect_uri: redirect,
       response_type: 'code',
-      scope: 'instagram_business_basic,instagram_business_content_publish',
+      override_default_response_type: 'true',
       state,
     })
-    return `https://www.instagram.com/oauth/authorize?${q}`
+    return `https://www.facebook.com/v23.0/dialog/oauth?${q}`
   },
   async exchange(code, redirect) {
-    let res = await fetch('https://api.instagram.com/oauth/access_token', {
-      method: 'POST',
-      body: form({
-        client_id: env('INSTAGRAM_APP_ID'),
-        client_secret: env('INSTAGRAM_APP_SECRET'),
-        grant_type: 'authorization_code',
+    const res = await fetch(
+      `${IG_GRAPH}/oauth/access_token?${form({
+        client_id: env('META_APP_ID'),
+        client_secret: env('META_APP_SECRET'),
         redirect_uri: redirect,
-        code: code.replace(/#_$/, ''),
-      }),
-    })
-    let data = await readJson(res)
-    if (!res.ok) fail('Instagram (code)', res, data)
-    const short = data.data?.[0] ?? data
-    // jeton longue durée (60 jours)
-    res = await fetch(
-      `https://graph.instagram.com/access_token?${form({
-        grant_type: 'ig_exchange_token',
-        client_secret: env('INSTAGRAM_APP_SECRET'),
-        access_token: short.access_token,
+        code,
       })}`,
     )
-    data = await readJson(res)
-    if (!res.ok) fail('Instagram (jeton)', res, data)
+    const data = await readJson(res)
+    if (!res.ok || !data.access_token) fail('Instagram (code)', res, data)
     const t: TokenSet = {
       access_token: data.access_token,
-      expires_at: Date.now() + (data.expires_in ?? 5_184_000) * 1000,
+      expires_at: data.expires_in ? Date.now() + data.expires_in * 1000 : undefined,
       connected_at: Date.now(),
     }
-    const me = await readJson(await fetch(`${IG_GRAPH}/me?fields=user_id,username&access_token=${t.access_token}`))
-    t.user_id = String(me.user_id ?? short.user_id ?? '')
-    t.name = me.username ? `@${me.username}` : undefined
+    const acc = await fetch(`${IG_GRAPH}/me/assigned_instagram_accounts?${form({ fields: 'id,username', access_token: t.access_token })}`)
+    const accData = await readJson(acc)
+    if (!acc.ok) fail('Instagram (compte)', acc, accData)
+    const ig = accData.data?.[0]
+    if (!ig?.id) throw new HttpError('Aucun compte Instagram partagé avec l’app : reconnecte-toi et coche ton compte Instagram.', 400)
+    t.user_id = String(ig.id)
+    t.name = ig.username ? `@${ig.username}` : undefined
     return t
   },
-  async refresh(t) {
-    // Le jeton dure 60 jours ; on le prolonge quand il reste moins de 20 jours.
-    if (!t.expires_at || t.expires_at - Date.now() > 20 * 86_400_000) return null
-    const res = await fetch(
-      `https://graph.instagram.com/refresh_access_token?${form({ grant_type: 'ig_refresh_token', access_token: t.access_token })}`,
-    )
-    const data = await readJson(res)
-    if (!res.ok) return null
-    return { ...t, access_token: data.access_token, expires_at: Date.now() + (data.expires_in ?? 5_184_000) * 1000 }
+  async refresh() {
+    return null // jeton système : pas de rafraîchissement
   },
   async publish(t, input) {
     const res = await fetch(`${IG_GRAPH}/${t.user_id}/media`, {

@@ -29,18 +29,22 @@ Ne colle jamais ces codes dans le chat.
 Avant : ton compte Instagram doit être **Professionnel** (Paramètres → Type de compte → Créateur)
 et **public**.
 
-1. Va sur **developers.facebook.com**, connecte-toi avec Facebook, puis **Mes apps** → **Créer une app**.
-2. Cas d'usage : choisis **« Gérer les messages et le contenu sur Instagram »** (Instagram API).
-3. Dans l'app : **Instagram** → **Configuration de l'API avec la connexion Instagram**.
-4. Étape **« Générer des jetons d'accès »** → **Ajouter un compte** → connecte ton compte Instagram
-   (ça l'ajoute comme testeur ; accepte l'invitation si Instagram te la propose dans
-   Paramètres → Apps et sites web).
-5. Dans **Paramètres de l'app → Général**, mets l'URL de confidentialité
-   `https://collectina-post.vercel.app/confidentialite`.
-6. Étape **« Configurer la connexion professionnelle Instagram »** → colle l'adresse de retour
-   Instagram (voir en haut).
-7. Copie l'**ID de l'app Instagram** et la **Clé secrète de l'app Instagram** (sur la même page).
-8. Dans Vercel : `INSTAGRAM_APP_ID` = l'ID, `INSTAGRAM_APP_SECRET` = la clé secrète. Redeploy.
+Meta impose la « connexion unifiée » aux nouvelles apps : il faut un **portefeuille business**
+(gratuit, pas besoin d'entreprise immatriculée), mais **pas** de Page Facebook.
+
+1. Crée un portefeuille business sur **business.facebook.com** (nom au choix, ton nom, ton e-mail).
+2. Va sur **developers.facebook.com** → **Mes apps** → **Créer une app**, cas d'usage
+   **« Gérer les messages et le contenu sur Instagram »** (Instagram API), et associe l'app au portefeuille.
+3. Dans l'app : **Cas d'utilisation** → API Instagram → **Personnaliser** →
+   **Configuration de l'API avec la connexion unifiée**.
+4. **Créer une configuration** : variante *Général*, jeton *SUAT*, élément *Compte Instagram*,
+   autorisations au minimum `instagram_basic` et `instagram_content_publish`.
+5. **URL de redirection** : colle l'adresse de retour Instagram (voir en haut) et enregistre.
+6. **Paramètres de l'app → De base** : URL de confidentialité
+   `https://collectina-post.vercel.app/confidentialite`, conditions `…/conditions`.
+7. **Rôles de l'app** : ajoute ton compte en testeur.
+8. Dans Vercel : `META_APP_ID` = ID de l'app, `META_APP_SECRET` = clé secrète de l'app
+   (Paramètres → De base), `META_CONFIG_ID` = ID de la configuration. Redeploy.
 9. Dans l'app : **Comptes** → Instagram → **Connecter** → **Autoriser**.
 
 ---
