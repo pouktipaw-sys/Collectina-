@@ -1,4 +1,4 @@
-# Guide de configuration de « un clic » (administration)
+# Guide de configuration de « crossloader » (administration)
 
 Ce guide sert une seule fois, à l'administratrice du service. Pour chaque réseau, on crée une
 « app développeur » (gratuite), on copie 2 codes dans Vercel, et le réseau devient disponible pour
@@ -51,17 +51,17 @@ Meta impose la « connexion unifiée » aux nouvelles apps : il faut un **portef
 
 ## 2. YouTube
 
-1. Va sur **console.cloud.google.com** → crée un projet « un clic ».
+1. Va sur **console.cloud.google.com** → crée un projet « crossloader ».
 2. **API et services** → **Bibliothèque** → cherche **YouTube Data API v3** → **Activer**.
 3. **API et services** → **Écran de consentement OAuth** (ou « Google Auth Platform ») :
-   - type **Externe**, nom « un clic », ton e-mail ;
+   - type **Externe**, nom « crossloader », ton e-mail ;
    - page d'accueil `https://collectina-post.vercel.app`, confidentialité
      `https://collectina-post.vercel.app/confidentialite`, conditions
      `https://collectina-post.vercel.app/conditions` ;
    - **Audience** → ajoute ton adresse Gmail (celle de ta chaîne) dans **Utilisateurs test** ;
    - puis clique **Publier l'application** (« En production »). Sinon Google te déconnecte
      tous les 7 jours. Google affichera « application non validée » quand tu te connectes :
-     clique **Paramètres avancés** → **Accéder à un clic**. C'est normal, c'est ton app.
+     clique **Paramètres avancés** → **Accéder à crossloader**. C'est normal, c'est ton app.
 4. **Identifiants** → **Créer des identifiants** → **ID client OAuth** → type **Application Web** :
    - **URI de redirection autorisés** → colle l'adresse de retour YouTube.
 5. Copie l'**ID client** et le **Code secret du client**.
@@ -77,7 +77,7 @@ en **privé**. Il suffit de les passer en public dans YouTube Studio. Pour lever
 ## 3. TikTok
 
 1. Va sur **developers.tiktok.com** → connecte-toi → **Manage apps** → **Connect an app**.
-2. Remplis la fiche : nom « un clic », catégorie, description, icône, et :
+2. Remplis la fiche : nom « crossloader », catégorie, description, icône, et :
    - Terms of Service URL : `https://collectina-post.vercel.app/conditions`
    - Privacy Policy URL : `https://collectina-post.vercel.app/confidentialite`
    - Web/Desktop URL : `https://collectina-post.vercel.app`

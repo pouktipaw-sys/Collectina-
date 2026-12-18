@@ -30,7 +30,7 @@ Rien n'est publié sans la validation de l'utilisatrice.
 - Miniatures TikTok v1 à v4, scripts de voix off, voix (1-ultimo, 2-morjiane A/B, 4-morji).
 - Session cloud du 15/12 : montage « Golden Museum » (vote entre 3 Nymphali) dans
   `montage/collectina_golden_museum.mp4` (55 s, voix nettoyée, bêtisier). Pas encore de musique de fond.
-- App « un clic » (dossier `crosspost/`, ex-Collectina Post) : service ouvert à tous pour publier en un clic
+- App « crossloader » (dossier `crosspost/`, ex-Collectina Post) : service ouvert à tous pour publier en un clic
   sur TikTok / Insta / YouTube via les API officielles. Comptes e-mail + mot de passe, lien de connexion
   rapide, look neutre (indigo). En ligne : https://collectina-post.vercel.app (projet Vercel collectina-post,
   équipe bebd). Configuration des réseaux (une seule fois) : `crosspost/GUIDE.md`.

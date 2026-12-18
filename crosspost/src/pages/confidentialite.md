@@ -1,8 +1,8 @@
-# Politique de confidentialité — un clic
+# Politique de confidentialité — crossloader
 
 *Dernière mise à jour : 17 décembre 2026*
 
-« un clic » est un service qui permet à chaque utilisateur de publier ses propres vidéos sur TikTok,
+« crossloader » est un service qui permet à chaque utilisateur de publier ses propres vidéos sur TikTok,
 Instagram et YouTube depuis une seule page.
 
 ## Données utilisées
@@ -31,4 +31,4 @@ politique des données utilisateur des services d'API Google, y compris ses exig
 
 Depuis l'onglet « Comptes », chaque réseau peut être déconnecté à tout moment, ce qui supprime le jeton
 correspondant. L'accès peut aussi être retiré depuis les paramètres de chaque réseau. Pour supprimer
-entièrement un compte « un clic », contacte-nous.
+entièrement un compte « crossloader », contacte-nous.

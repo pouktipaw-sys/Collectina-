@@ -154,7 +154,7 @@ function history_replace() {
 function Logo({ big = false }: { big?: boolean }) {
   return (
     <h1 className={big ? 'logo big' : 'logo'}>
-      <span className="logo-mark">1</span>un clic
+      <span className="logo-mark">C</span>crossloader
     </h1>
   )
 }
@@ -297,7 +297,7 @@ function Connexions({
             {c.connected && c.name && <p className="small">Compte : {c.name}</p>}
             {c.missing.length > 0 ? (
               <p className="small muted">
-                {INFO[p].name} n’est pas encore disponible sur un clic. (Administration : voir le{' '}
+                {INFO[p].name} n’est pas encore disponible sur crossloader. (Administration : voir le{' '}
                 <a href="/guide">guide de configuration</a>, variables {SETUP[p].vars}.)
               </p>
             ) : (

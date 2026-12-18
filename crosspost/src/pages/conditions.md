@@ -1,8 +1,8 @@
-# Conditions d'utilisation — un clic
+# Conditions d'utilisation — crossloader
 
 *Dernière mise à jour : 17 décembre 2026*
 
-1. **Objet.** « un clic » permet de publier ses propres vidéos sur TikTok, Instagram et YouTube depuis
+1. **Objet.** « crossloader » permet de publier ses propres vidéos sur TikTok, Instagram et YouTube depuis
    une seule page.
 2. **Compte.** Chaque utilisateur crée un compte avec son adresse e-mail et reste responsable de son
    mot de passe et de son lien de connexion rapide.
