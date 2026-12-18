@@ -132,8 +132,9 @@ VIDEO = [
      (MAIN, 46.00, 47.15), (MAIN, 48.00, 49.65),
      (MAIN, 54.40, None), (FORGE_A, 0.0, 1.65), (FORGE_B, 0.0, 1.43)],                   # Forgerette
     [(MAIN, 65.00, 65.90), (MAIN, 94.30, 96.30), (MAIN, 96.30, 97.80), (MAIN, 112.90, None), (MELO_A, 0.0, 1.20), (MELO_B, 0.0, 1.37)],                                           # Mélofée
-    [(MAIN, 157.20, 158.60), (MAIN, 163.90, 165.20), (MAIN, 167.00, 168.35), (MAIN, 168.90, 170.60), (MAIN, 170.90, 172.35),
-     (MAIN, 172.95, 174.60), (MAIN, 175.00, 177.50), (MAIN, 178.00, None), (META_A, 0.0, 2.10), (META_B, 0.0, 2.40)],                  # Métalosse
+    [(MAIN, 157.20, 158.60), (MAIN, 163.40, 164.75), (MAIN, 165.00, 166.40),     # v7 : en main seulement là où il n'y a pas de mèche
+     (META_A, 0.00, 2.00), (META_B, 0.60, 2.35), (META_A, 0.10, 2.10), (META_B, 0.60, 2.35),
+     (META_A, 0.00, 2.00), (META_B, 0.60, 2.35), (META_A, 0.10, 2.10), (META_B, 0.66, None)],                 # Métalosse
 ]
 UNDER = [(MAIN, 37.30), (MAIN, 61.00), (MAIN, 153.40)]     # sous la bulle : la main / le pull couvre l'écran
 SHOTS = []
@@ -168,8 +169,7 @@ MUSIC = f"{REPO}/montage/musique_douce.mp3"
 # de l'image (hauteur = largeur : on garde le 9:16). Les plans absents de CROP ne sont pas touchés.
 CROP = {7: (0.03, 0.0, 0.85), 8: (0.02, 0.0, 0.85), 9: (0.02, 0.0, 0.85), 10: (0.04, 0.0, 0.85), 11: (0.02, 0.0, 0.85),
         15: (0.02, 0.0, 0.85), 16: (0.02, 0.0, 0.85), 17: (0.02, 0.0, 0.85), 18: (0.02, 0.0, 0.85),
-        24: (0.06, 0.0, 0.75), 25: (0.10, 0.0, 0.75), 26: (0.09, 0.0, 0.75), 27: (0.11, 0.0, 0.75),
-        23: (0.04, 0.0, 0.94), 28: (0.06, 0.0, 0.75), 29: (0.06, 0.0, 0.75)}
+        23: (0.04, 0.0, 0.94), 24: (0.04, 0.0, 0.94)}   # v7 : Métalosse en main = 163-166,4 s (sans mèche), puis gros plans
 def HOOK(fr, si, ts):
     c = CROP.get(si)
     if not c: return fr
