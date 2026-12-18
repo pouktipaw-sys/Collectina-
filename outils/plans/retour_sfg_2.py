@@ -128,7 +128,8 @@ def at(ts):   # temps source de la voix -> temps de sortie
 CUTIN = [0.0] + [b - 0.5 for _, b, _ in TRANSITIONS]
 VIDEO = [
     [(POSTER, 0.0, 2.2), (MAIN, 11.80, 13.60), (MAIN, 14.50, 16.30), (MAIN, 17.40, 19.20), (MAIN, 20.40, 22.20), (MAIN, 23.40, None)],
-    [(MAIN, 39.30, 41.20), (MAIN, 42.90, 44.90), (MAIN, 46.00, 47.15), (MAIN, 48.00, 49.65),
+    [(MAIN, 41.50, 43.40), (MAIN, 43.60, 45.60),   # v6 : 39,3-41,2 avait des cheveux en bas -> 41,5 (même carte, sans cheveux)
+     (MAIN, 46.00, 47.15), (MAIN, 48.00, 49.65),
      (MAIN, 54.40, None), (FORGE_A, 0.0, 1.65), (FORGE_B, 0.0, 1.43)],                   # Forgerette
     [(MAIN, 65.00, 65.90), (MAIN, 94.30, 96.30), (MAIN, 96.30, 97.80), (MAIN, 112.90, None), (MELO_A, 0.0, 1.20), (MELO_B, 0.0, 1.37)],                                           # Mélofée
     [(MAIN, 157.20, 158.60), (MAIN, 163.90, 165.20), (MAIN, 167.00, 168.35), (MAIN, 168.90, 170.60), (MAIN, 170.90, 172.35),
@@ -160,3 +161,19 @@ PLATES = [(at(44.10), TRANSITIONS[1][0], "Forgerette AR", "Clay Burst (JP) · 20
           (at(67.28), TRANSITIONS[2][0], "Mélofée AR", "Nihil Zero (JP) · 2026"),
           (at(167.10), SUBSCRIBE - 0.05, "Métalosse AR", "Cyber Judge (JP) · 2024")]
 MUSIC = f"{REPO}/montage/musique_douce.mp3"
+
+# ---------------------------------------------------------------- v6 : pas de cheveux à l'image
+# Recadrage FIXE par plan (même cadre du début à la fin du plan, aucun zoom animé) pour sortir du cadre
+# la mèche sombre en bas / à droite. CROP = {index du plan dans SHOTS: (x0, y0, largeur)} en fraction
+# de l'image (hauteur = largeur : on garde le 9:16). Les plans absents de CROP ne sont pas touchés.
+CROP = {7: (0.03, 0.0, 0.85), 8: (0.02, 0.0, 0.85), 9: (0.02, 0.0, 0.85), 10: (0.04, 0.0, 0.85), 11: (0.02, 0.0, 0.85),
+        15: (0.02, 0.0, 0.85), 16: (0.02, 0.0, 0.85), 17: (0.02, 0.0, 0.85), 18: (0.02, 0.0, 0.85),
+        24: (0.06, 0.0, 0.75), 25: (0.10, 0.0, 0.75), 26: (0.09, 0.0, 0.75), 27: (0.11, 0.0, 0.75),
+        23: (0.04, 0.0, 0.94), 28: (0.06, 0.0, 0.75), 29: (0.06, 0.0, 0.75)}
+def HOOK(fr, si, ts):
+    c = CROP.get(si)
+    if not c: return fr
+    import cv2
+    H, W = fr.shape[:2]; x0, y0, w = c
+    sub = fr[int(round(y0 * H)):int(round((y0 + w) * H)), int(round(x0 * W)):int(round((x0 + w) * W))]
+    return cv2.resize(sub, (W, H), interpolation=cv2.INTER_LANCZOS4)
