@@ -24,6 +24,7 @@ if not os.path.exists(VOICE):
                     "-ar", "48000", "-ac", "1", VOICE], check=True)
 
 # Morceaux gardés, par partie : (début_src, fin_src, silence_après, groupes de sous-titres « mot@t_src », séparés par « / », « _ » = espace)
+# v4 : début sans hésitations (« Alors » retiré, pauses de « on va… les… regarder » enlevées).
 # v3 : retirés « En fait l'étiquette, tu précises… » (voix hors champ), la prise bafouillée « notée 9 » (113 s) ;
 # Mélofée remise : « Ensuite, ah oui c'est vrai, j'avais envoyé ma Mélofée ! On a notre petite Mélofée, gradée 9, pas mal ! »
 # Coupés (v2, plus rythmé) : « la Société Française de Gradation », « et je suis trop contente », « le plus… »,
@@ -35,10 +36,13 @@ def _w(s):
 PARTS = [
     [(9.78, 13.92, 0.25, _w("Coucou@9.80 tout@10.0 le@10.08 monde,@10.14 / c'est@10.30 Collectina_!@10.40 / Aujourd'hui@10.90 on@11.22 se@11.30 retrouve@11.40"
                          " / pour@11.58 un@11.72 nouveau@11.86 / retour@12.08 de@12.38 gradation@12.50 / de@12.90 chez@13.10 SFG,@13.24")),
-     (15.88, 17.82, 0.12, _w("Alors@15.90 j'avais@16.06 envoyé@16.26 / trois@16.62 cartes,@17.40")),
+     (16.08, 17.22, 0.00, _w("J'avais@16.10 envoyé@16.26 / trois@16.64 cartes,@17.42")),   # v4 : pause dans « trois… cartes » retirée
+     (17.37, 17.82, 0.12, []),
      (19.02, 20.20, 0.20, _w("il@19.06 y_a@19.16 environ@19.24 / deux@19.54 semaines.@19.84")),
-     (20.45, 21.95, 0.15, _w("Et@20.50 aujourd'hui,@20.72 / on@21.55 va@21.66 les@21.80")),
-     (22.82, 24.05, 0.00, _w("regarder@22.85 ensemble_!@23.38"))],
+     (20.45, 21.32, 0.00, _w("Et@20.58 aujourd'hui,@20.72")),        # v4 : pauses hésitantes « on va… les… regarder » recollées
+     (21.56, 21.92, 0.00, _w("on@21.60 va@21.72 les@22.94")),
+     (22.84, 23.06, 0.00, []),
+     (23.13, 24.10, 0.00, _w("regarder@23.16 ensemble_!@23.50"))],
     [(43.05, 44.95, 0.30, _w("on@43.10 commence@43.20 / par@43.50 une@43.75 petite@43.90 / Forgerette@44.10")),
      (45.90, 47.93, 0.20, _w("d'Évolutions@45.95 à@46.40 Paldea,@46.55 / notée@47.06 9.5_!@47.40")),
      (49.74, 53.00, 0.25, _w("moi@49.76 personnellement@49.90 / je@50.22 la@50.34 trouve@50.38 / trop@50.54 belle_!@50.78"
@@ -96,13 +100,13 @@ def _snap(ts):                # un mot horodaté dans un blanc retiré -> début
 t = 0.5
 for k, part in enumerate(PARTS):
     t0 = t
-    for a, b, _, groups in part:
+    for a, b, gap, groups in part:
         for x, y in _split(a, b):
             VOICE_PIECES.append((x, y, t)); t += y - x
-        t += GAP
+        if gap > 0: t += GAP          # gap 0 : morceau recollé directement au suivant
         for g in groups:
-            for w, ts in g: assert a <= ts <= b, (w, ts)   # un mot hors morceau ferait sauter son groupe sans erreur
-    t -= GAP
+            for w, ts in g: assert any(x <= ts <= y for x, y, _, _ in part), (w, ts)   # un mot hors morceau ferait sauter son groupe
+    if part[-1][2] > 0: t -= GAP
     for a, b, _, groups in part:
         for g in groups:
             WORDS += [(w, _snap(ts)) for w, ts in g]; GROUPS.append([w for w, _ in g])
