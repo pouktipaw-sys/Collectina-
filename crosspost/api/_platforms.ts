@@ -97,7 +97,15 @@ const instagram: Driver = {
     const acc = await fetch(`${IG_GRAPH}/me/assigned_instagram_accounts?${form({ fields: 'id,username', access_token: t.access_token })}`)
     const accData = await readJson(acc)
     if (!acc.ok) fail('Instagram (compte)', acc, accData)
-    const ig = accData.data?.[0]
+    let ig = accData.data?.[0]
+    if (!ig?.id) {
+      // Autre piste : compte Instagram relié à une Page Facebook.
+      const pages = await readJson(
+        await fetch(`${IG_GRAPH}/me/accounts?${form({ fields: 'instagram_business_account{id,username}', access_token: t.access_token })}`),
+      )
+      ig = pages.data?.map((p: any) => p.instagram_business_account).find((a: any) => a?.id)
+      if (!ig) console.error('Instagram : aucun compte', JSON.stringify({ assigned: accData, pages }).slice(0, 800))
+    }
     if (!ig?.id) throw new HttpError('Aucun compte Instagram partagé avec l’app : reconnecte-toi et coche ton compte Instagram.', 400)
     t.user_id = String(ig.id)
     t.name = ig.username ? `@${ig.username}` : undefined
