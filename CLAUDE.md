@@ -17,7 +17,7 @@ Rien n'est publié sans la validation de l'utilisatrice.
 - Rose et cute, montage très dynamique et pro.
 - S'inspirer sans jamais copier un modèle.
 - Pas de zooms moches, pas d'effet derrière les cartes (pas de nom géant derrière) : rester simple.
-- Voix : sa vraie voix nettoyée, ou sa voix IA (clone ElevenLabs « POUK vraie voix ») quand elle le demande.
+- Voix : sa vraie voix nettoyée, ou sa voix IA (clone ElevenLabs « morjinho swag », sans tags happy/excited) quand elle le demande.
   Peu de paroles, plutôt du motion design travaillé. Musique de fond douce.
 - Garder l'ordre exact de la vidéo d'origine et utiliser les vrais rushs de chaque carte. Ne pas inventer de scènes.
 - PAS de cadre néon (elle trouve ça moche).

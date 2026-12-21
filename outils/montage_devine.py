@@ -31,9 +31,9 @@ CARDS = [  # fichier, nom, note, mention, indices
     ("givrali", "GIVRALI VMAX", "9.5", "MINT", ["Je suis bleu", "Je suis une évolution d'Évoli", "Je suis de type glace"]),
 ]
 # voix : (début, fin) dans voix.mp3 (horodatage mot par mot ElevenLabs)
-VO_INTRO = (0.0, 2.02)
-VO_NAMES = [(2.03, 3.06), (3.06, 4.22), (4.22, 5.54), (5.54, 6.58), (6.58, 7.70), (7.70, 9.31)]
-VO_OUTRO = (9.31, 12.28)
+VO_INTRO = (0.0, 2.14)
+VO_NAMES = [(2.14, 3.26), (3.26, 4.12), (4.12, 6.06), (6.06, 7.26), (7.26, 8.54), (8.54, 10.10)]
+VO_OUTRO = (10.10, 13.40)  # voix IA « morjinho swag », sans tags happy/excited
 
 INTRO = 2.4; CLUE = 2.0; REVEAL = 2.0; SEG = 3 * CLUE + REVEAL; OUTRO = 4.0
 T_END = INTRO + len(CARDS) * SEG + OUTRO
