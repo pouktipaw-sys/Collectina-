@@ -218,3 +218,19 @@ export async function readJson(res: Response): Promise<any> {
     return { raw: text.slice(0, 300) }
   }
 }
+
+/* ---------- E-mails (Resend) ---------- */
+
+export async function sendMail(to: string, subject: string, html: string): Promise<void> {
+  const key = process.env.RESEND_API_KEY
+  if (!key) throw new HttpError('L’envoi d’e-mails n’est pas encore configuré. Réessaie plus tard.', 503)
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ from: process.env.MAIL_FROM || 'crossloader <noreply@crossloader.online>', to, subject, html }),
+  })
+  if (!res.ok) {
+    console.error('Resend', res.status, (await res.text()).slice(0, 300))
+    throw new HttpError('L’e-mail n’a pas pu partir. Réessaie dans un moment.', 502)
+  }
+}

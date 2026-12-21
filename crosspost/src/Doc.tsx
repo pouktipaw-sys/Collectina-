@@ -17,7 +17,7 @@ export default function Doc({ path }: { path: string }) {
       <header className="top">
         <a href="/" style={{ textDecoration: 'none' }}>
           <h1 className="logo">
-            <span className="logo-mark">C</span>crossloader
+            <img className="logo-mark" src="/logo-192.png" alt="" />crossloader
           </h1>
         </a>
       </header>

@@ -2,9 +2,11 @@ import * as link from '../_auth/link.js'
 import * as login from '../_auth/login.js'
 import * as logout from '../_auth/logout.js'
 import * as signup from '../_auth/signup.js'
+import * as forgot from '../_auth/forgot.js'
+import * as reset from '../_auth/reset.js'
 import { json } from '../_lib.js'
 
-// Une seule fonction pour /api/auth/signup, /login, /logout et /link (limite de l'offre Vercel gratuite).
+// Une seule fonction pour /api/auth/signup, /login, /logout, /link, /forgot et /reset (limite de l'offre Vercel gratuite).
 const action = (request: Request) => new URL(request.url).pathname.split('/').pop()
 
 export function POST(request: Request) {
@@ -17,6 +19,10 @@ export function POST(request: Request) {
       return logout.POST()
     case 'link':
       return link.POST(request)
+    case 'forgot':
+      return forgot.POST(request)
+    case 'reset':
+      return reset.POST(request)
     default:
       return json({ error: 'Introuvable.' }, 404)
   }

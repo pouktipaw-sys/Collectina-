@@ -156,23 +156,39 @@ function history_replace() {
 function Logo({ big = false }: { big?: boolean }) {
   return (
     <h1 className={big ? 'logo big' : 'logo'}>
-      <span className="logo-mark">C</span>crossloader
+      <img className="logo-mark" src="/logo-192.png" alt="" />crossloader
     </h1>
   )
 }
 
 function Auth({ onOk }: { onOk: (c: api.Connections) => void }) {
-  const [mode, setMode] = useState<'login' | 'signup'>('signup')
+  const resetToken = new URLSearchParams(location.search).get('reset')
+  const [mode, setMode] = useState<'login' | 'signup' | 'forgot' | 'reset'>(resetToken ? 'reset' : 'signup')
   const [email, setEmail] = useState('')
   const [pw, setPw] = useState('')
   const [err, setErr] = useState('')
+  const [info, setInfo] = useState('')
   const [busy, setBusy] = useState(false)
+  const go = (m: typeof mode) => {
+    setMode(m)
+    setErr('')
+    setInfo('')
+  }
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     setBusy(true)
     setErr('')
+    setInfo('')
     try {
-      await (mode === 'signup' ? api.signup(email, pw) : api.login(email, pw))
+      if (mode === 'forgot') {
+        await api.forgot(email)
+        setInfo('Si un compte existe avec cette adresse, un e-mail vient de partir. Regarde aussi dans les spams.')
+        return
+      }
+      if (mode === 'reset') {
+        await api.resetPassword(resetToken ?? '', pw)
+        history_replace()
+      } else await (mode === 'signup' ? api.signup(email, pw) : api.login(email, pw))
       onOk(await api.connections())
     } catch (x) {
       setErr((x as Error).message)
@@ -180,6 +196,14 @@ function Auth({ onOk }: { onOk: (c: api.Connections) => void }) {
       setBusy(false)
     }
   }
+  const label =
+    mode === 'signup'
+      ? 'Créer mon compte'
+      : mode === 'login'
+        ? 'Se connecter'
+        : mode === 'forgot'
+          ? 'Envoyer le lien'
+          : 'Enregistrer le mot de passe'
   return (
     <div className="app login">
       <Logo big />
@@ -192,28 +216,64 @@ function Auth({ onOk }: { onOk: (c: api.Connections) => void }) {
         ))}
       </div>
       <form className="card" onSubmit={submit}>
-        <div className="seg">
-          <button type="button" className={mode === 'signup' ? 'on' : ''} onClick={() => setMode('signup')}>
-            Créer un compte
-          </button>
-          <button type="button" className={mode === 'login' ? 'on' : ''} onClick={() => setMode('login')}>
-            Se connecter
-          </button>
-        </div>
-        <label>E-mail</label>
-        <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <label>Mot de passe</label>
-        <input
-          type="password"
-          autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-          value={pw}
-          onChange={(e) => setPw(e.target.value)}
-        />
-        {mode === 'signup' && <p className="hint">8 caractères minimum. Tu restes connecté·e sur cet appareil.</p>}
+        {mode === 'signup' || mode === 'login' ? (
+          <div className="seg">
+            <button type="button" className={mode === 'signup' ? 'on' : ''} onClick={() => go('signup')}>
+              Créer un compte
+            </button>
+            <button type="button" className={mode === 'login' ? 'on' : ''} onClick={() => go('login')}>
+              Se connecter
+            </button>
+          </div>
+        ) : (
+          <h2>{mode === 'forgot' ? 'Mot de passe oublié' : 'Nouveau mot de passe'}</h2>
+        )}
+        {mode === 'forgot' && <p className="hint">Indique ton e-mail : on t’envoie un lien pour choisir un nouveau mot de passe.</p>}
+        {mode !== 'reset' && (
+          <>
+            <label>E-mail</label>
+            <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          </>
+        )}
+        {mode !== 'forgot' && (
+          <>
+            <label>{mode === 'reset' ? 'Nouveau mot de passe' : 'Mot de passe'}</label>
+            <input
+              type="password"
+              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+              value={pw}
+              onChange={(e) => setPw(e.target.value)}
+            />
+          </>
+        )}
+        {(mode === 'signup' || mode === 'reset') && (
+          <p className="hint">8 caractères minimum. Tu restes connecté·e sur cet appareil.</p>
+        )}
         {err && <p className="error">{err}</p>}
-        <button className="btn primary" disabled={!email || !pw || busy}>
-          {busy ? '…' : mode === 'signup' ? 'Créer mon compte' : 'Se connecter'}
+        {info && <p className="ok-text">{info}</p>}
+        <button
+          className="btn primary"
+          disabled={busy || (mode !== 'reset' && !email) || (mode !== 'forgot' && !pw)}
+        >
+          {busy ? '…' : label}
         </button>
+        {mode === 'login' && (
+          <button type="button" className="link" onClick={() => go('forgot')}>
+            Mot de passe oublié ?
+          </button>
+        )}
+        {(mode === 'forgot' || mode === 'reset') && (
+          <button
+            type="button"
+            className="link"
+            onClick={() => {
+              if (mode === 'reset') history_replace()
+              go('login')
+            }}
+          >
+            ← Retour à la connexion
+          </button>
+        )}
       </form>
       <Legal />
     </div>
