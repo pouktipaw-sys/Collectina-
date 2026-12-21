@@ -56,7 +56,10 @@ function fail(prefix: string, res: Response, data: any): never {
     data?.message ||
     data?.raw ||
     `HTTP ${res.status}`
-  throw new HttpError(`${prefix} : ${msg}`, 502)
+  const e = data?.error
+  if (e && typeof e === 'object') console.error(prefix, JSON.stringify(e).slice(0, 600))
+  const code = e?.code ? ` (code ${e.code}${e.error_subcode ? `/${e.error_subcode}` : ''})` : ''
+  throw new HttpError(`${prefix} : ${msg}${code}`, 502)
 }
 
 /* ====================== Instagram ====================== */
