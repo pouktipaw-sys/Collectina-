@@ -17,9 +17,11 @@ Rien n'est publié sans la validation de l'utilisatrice.
 - Rose et cute, montage très dynamique et pro.
 - S'inspirer sans jamais copier un modèle.
 - Pas de zooms moches, pas d'effet derrière les cartes (pas de nom géant derrière) : rester simple.
-- Sa VRAIE voix, nettoyée des ratés, avec une musique de fond douce. Jamais de clone de voix (ElevenLabs ou autre).
+- Voix : sa vraie voix nettoyée, ou sa voix IA (clone ElevenLabs « POUK vraie voix ») quand elle le demande.
+  Peu de paroles, plutôt du motion design travaillé. Musique de fond douce.
 - Garder l'ordre exact de la vidéo d'origine et utiliser les vrais rushs de chaque carte. Ne pas inventer de scènes.
-- Éléments maison (vidéo de référence collectina-HD-leger.mp4) : cadre néon rose, sous-titres mot par mot
+- PAS de cadre néon (elle trouve ça moche).
+- Éléments maison (vidéo de référence collectina-HD-leger.mp4) : sous-titres mot par mot
   avec mots clés en rose, stickers en biais, pastille de note, bandeau nom de carte, transition spirale
   violette avec lettres qui rebondissent, carte « bulletin » de fin, « abonne-toi ».
 
@@ -35,6 +37,9 @@ Rien n'est publié sans la validation de l'utilisatrice.
   rapide, look neutre (indigo). En ligne : https://crossloader.online (projet Vercel collectina-post,
   équipe bebd). Configuration des réseaux (une seule fois) : `crosspost/GUIDE.md`.
   Pour d'autres utilisateurs : il faut l'App Review Meta, la vérification Google et l'audit TikTok.
+- Session du 21/12 : « Devine la carte » (6 cartes gradées SFG, 3 indices, flou qui se lève), DA « carnet de collection »
+  (papier crème, encre noire, accent orange, pas de néon : elle trouve le néon rose moche). Script `outils/montage_devine.py`,
+  aperçu `montage/devine/apercu_devine.mp4`. Cartes découpées d'une photo de groupe : photos individuelles à demander pour la HD.
 - À faire : valider la version finale, écrire les légendes, publier sur les 3 réseaux.
 
 ## Outils (dossier `outils/`)
