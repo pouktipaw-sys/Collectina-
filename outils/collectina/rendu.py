@@ -11,6 +11,7 @@ def probe(path):
 
 def frames(path, t0, dur, fps=30, size=(W, H)):
     """Images RGB (numpy) d'un rush, recadrées en vertical plein écran (la rotation du téléphone est gérée par ffmpeg)."""
+    t0 = max(0.0, round(t0, 4))   # align_cuts peut donner -1e-16 : ffmpeg ne rend alors aucune image
     vf = f"fps={fps},scale={size[0]}:{size[1]}:force_original_aspect_ratio=increase,crop={size[0]}:{size[1]}"
     raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(t0), "-i", path, "-t", str(dur), "-vf", vf, "-an", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
                          capture_output=True).stdout
