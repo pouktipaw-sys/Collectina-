@@ -10,6 +10,8 @@ interface Body {
   title?: string
   description?: string
   ytFormat?: 'short' | 'video'
+  coverUrl?: string
+  tiktokCoverMs?: number
   tiktok?: TikTokOptions
 }
 
@@ -20,6 +22,7 @@ export function POST(request: Request) {
     const b = (await request.json()) as Body
     if (!isPlatform(b.platform)) throw new HttpError('Réseau inconnu.')
     if (!isOwnBlobUrl(b.videoUrl, uid)) throw new HttpError('Vidéo invalide.')
+    if (b.coverUrl && !isOwnBlobUrl(b.coverUrl, uid)) throw new HttpError('Miniature invalide.')
     if (b.platform === 'youtube' && !b.title?.trim()) throw new HttpError('Le titre YouTube est obligatoire.')
     const meta = await head(b.videoUrl)
     const token = await getToken(uid, b.platform)
@@ -30,6 +33,8 @@ export function POST(request: Request) {
       title: b.title ?? '',
       description: b.description ?? '',
       ytFormat: b.ytFormat === 'video' ? 'video' : 'short',
+      coverUrl: b.coverUrl || undefined,
+      tiktokCoverMs: typeof b.tiktokCoverMs === 'number' && Number.isFinite(b.tiktokCoverMs) ? b.tiktokCoverMs : undefined,
       tiktok: b.tiktok,
     })
     return json(result)

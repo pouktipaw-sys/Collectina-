@@ -9,6 +9,9 @@ import {
   countTags,
   loadHistory,
   makeThumb,
+  coverFor,
+  coverUrls,
+  toCoverJpeg,
   shortsWarning,
   setYtFormat,
   newPost,
@@ -530,6 +533,7 @@ function Editor({ post, step, setStep, update, conns, onNew }: EditorProps) {
       {step === 1 && (
         <section className="stack">
           <VideoPicker preview={preview} post={post} onPick={pick} />
+          <CoverCard post={post} update={update} uid={conns?.uid} />
           <div className="card">
             <label>Légende principale</label>
             <textarea
@@ -610,6 +614,116 @@ function Editor({ post, step, setStep, update, conns, onNew }: EditorProps) {
         </>
       )}
     </main>
+  )
+}
+
+function CoverCard({ post, update, uid }: { post: Post; update: (p: Post) => void; uid?: string }) {
+  const mode = post.coverMode ?? 'same'
+  const postRef = useRef(post)
+  postRef.current = post
+  const setCover = (key: 'all' | Platform, url?: string) =>
+    update({ ...postRef.current, covers: { ...postRef.current.covers, [key]: url } })
+  const slots: { key: 'all' | Platform; label: string }[] =
+    mode === 'same'
+      ? [{ key: 'all', label: 'Instagram et YouTube' }]
+      : [
+          { key: 'instagram', label: 'Instagram' },
+          { key: 'youtube', label: 'YouTube' },
+        ]
+  return (
+    <div className="card">
+      <label>Miniature (facultatif)</label>
+      <div className="seg">
+        <button type="button" className={mode === 'same' ? 'on' : ''} onClick={() => update({ ...post, coverMode: 'same' })}>
+          La même partout
+        </button>
+        <button type="button" className={mode === 'each' ? 'on' : ''} onClick={() => update({ ...post, coverMode: 'each' })}>
+          Une par réseau
+        </button>
+      </div>
+      {slots.map((sl) => (
+        <CoverSlot key={sl.key} label={sl.label} url={post.covers?.[sl.key]} uid={uid} onChange={(u) => setCover(sl.key, u)} />
+      ))}
+      <div className="lab">
+        <label>TikTok : image tirée de la vidéo</label>
+      </div>
+      <div className="row">
+        <input
+          type="number"
+          min={0}
+          step={0.5}
+          max={post.duration ? Math.floor(post.duration) : undefined}
+          placeholder="ex : 2"
+          value={post.tiktokCoverSec ?? ''}
+          onChange={(e) =>
+            update({ ...post, tiktokCoverSec: e.target.value === '' ? undefined : Math.max(0, Number(e.target.value)) })
+          }
+        />
+        <span className="hint">secondes</span>
+      </div>
+      <p className="hint">
+        TikTok n’accepte pas de photo envoyée par une app : choisis le moment de la vidéo à utiliser. YouTube : la
+        miniature perso demande une chaîne validée par téléphone, et les Shorts l’affichent surtout sur ta chaîne.
+      </p>
+    </div>
+  )
+}
+
+function CoverSlot({
+  label,
+  url,
+  uid,
+  onChange,
+}: {
+  label: string
+  url?: string
+  uid?: string
+  onChange: (url?: string) => void
+}) {
+  const input = useRef<HTMLInputElement>(null)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const pick = async (file: File) => {
+    if (!uid) return
+    setBusy(true)
+    setErr('')
+    try {
+      onChange(await api.uploadCover(uid, await toCoverJpeg(file)))
+    } catch (x) {
+      setErr((x as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <div className="cover-slot">
+      {url ? <img src={url} alt="" /> : <div className="cover-empty">🖼️</div>}
+      <div className="stack">
+        <b className="small">{label}</b>
+        <div className="row">
+          <button type="button" className="btn small" disabled={busy || !uid} onClick={() => input.current?.click()}>
+            {busy ? 'Envoi…' : url ? 'Changer' : 'Choisir une photo'}
+          </button>
+          {url && (
+            <button type="button" className="link" onClick={() => onChange(undefined)}>
+              Retirer
+            </button>
+          )}
+        </div>
+        {err && <p className="error">{err}</p>}
+      </div>
+      <input
+        ref={input}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/heic"
+        hidden
+        onChange={(e) => {
+          const f = e.target.files?.[0]
+          e.target.value = ''
+          if (f) void pick(f)
+        }}
+      />
+    </div>
   )
 }
 
@@ -762,6 +876,10 @@ function Validation({
             <NetBadge p={p} /> <b>{INFO[p].name}</b>
           </div>
           {p === 'youtube' && <p className="title">{post.nets[p].title}</p>}
+          {p !== 'tiktok' && coverFor(post, p) && <img className="recap-cover" src={coverFor(post, p)} alt="Miniature" />}
+          {p === 'tiktok' && post.tiktokCoverSec != null && (
+            <p className="hint">Miniature : image de la vidéo à {post.tiktokCoverSec} s</p>
+          )}
           {p === 'youtube' && shortsWarning(post) && <p className="hint">⚠️ {shortsWarning(post)}</p>}
           {p === 'tiktok' && post.tiktok?.privacy && (
             <p className="hint">
@@ -839,7 +957,7 @@ function Publication({
   const maybeCleanup = () => {
     const cur = postRef.current
     if (cur.videoUrl && PLATFORMS.filter((p) => cur.nets[p].on).every((p) => cur.nets[p].status === 'publié')) {
-      api.cleanup(cur.videoUrl).catch(() => undefined)
+      api.cleanup(cur.videoUrl, coverUrls(cur)).catch(() => undefined)
     }
   }
 
@@ -898,6 +1016,9 @@ function Publication({
               title: p === 'youtube' ? n.youtube.title : undefined,
               description: p === 'youtube' ? n.youtube.text : undefined,
               ytFormat: p === 'youtube' ? (n.youtube.format ?? 'short') : undefined,
+              coverUrl: coverFor(postRef.current, p),
+              tiktokCoverMs:
+                p === 'tiktok' && postRef.current.tiktokCoverSec != null ? postRef.current.tiktokCoverSec * 1000 : undefined,
               tiktok: p === 'tiktok' ? postRef.current.tiktok : undefined,
             })
             apply(p, r)

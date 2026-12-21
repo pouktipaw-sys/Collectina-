@@ -9,6 +9,8 @@ export interface PublishInput {
   title: string // YouTube
   description: string // YouTube
   ytFormat?: 'short' | 'video' // YouTube
+  coverUrl?: string // image de miniature (Instagram, YouTube)
+  tiktokCoverMs?: number // TikTok : image de la vidéo prise à ce moment
   tiktok?: TikTokOptions
 }
 
@@ -126,6 +128,7 @@ const instagram: Driver = {
         video_url: input.videoUrl,
         caption: input.caption,
         share_to_feed: 'true',
+        ...(input.coverUrl ? { cover_url: input.coverUrl } : {}),
         access_token: t.access_token,
       }),
     })
@@ -155,6 +158,25 @@ const instagram: Driver = {
 }
 
 /* ====================== YouTube ====================== */
+
+/** Pose la miniature ; renvoie un message si YouTube la refuse (la vidéo reste publiée). */
+async function setYoutubeThumb(t: TokenSet, videoId: string, coverUrl: string): Promise<string | null> {
+  try {
+    const img = await fetch(coverUrl)
+    if (!img.ok) return 'Miniature introuvable : la vidéo est publiée sans.'
+    const res = await fetch(`https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${videoId}`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${t.access_token}`, 'Content-Type': img.headers.get('content-type') || 'image/jpeg' },
+      body: Buffer.from(await img.arrayBuffer()),
+    })
+    if (res.ok) return null
+    const data = await readJson(res)
+    const why = data?.error?.message || `HTTP ${res.status}`
+    return `Miniature refusée par YouTube (${why}). Pour les miniatures perso, ta chaîne doit être validée par téléphone : youtube.com/verify.`
+  } catch {
+    return 'Miniature non envoyée : la vidéo est publiée sans.'
+  }
+}
 
 const youtube: Driver = {
   envKeys: ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET'],
@@ -245,13 +267,18 @@ const youtube: Driver = {
     const data = await readJson(up)
     if (!up.ok || !data.id) fail('YouTube (envoi)', up, data)
     const locked = data.status?.privacyStatus && data.status.privacyStatus !== 'public'
+    const notes: string[] = []
+    if (locked)
+      notes.push('Mise en ligne en PRIVÉ par YouTube (app pas encore vérifiée par Google) : passe-la en public dans YouTube Studio.')
+    if (input.coverUrl) {
+      const thumbNote = await setYoutubeThumb(t, data.id, input.coverUrl)
+      if (thumbNote) notes.push(thumbNote)
+    }
     return {
       done: true,
       success: true,
       url: input.ytFormat === 'video' ? `https://youtube.com/watch?v=${data.id}` : `https://youtube.com/shorts/${data.id}`,
-      message: locked
-        ? 'Mise en ligne en PRIVÉ par YouTube (app pas encore vérifiée par Google) : passe-la en public dans YouTube Studio.'
-        : undefined,
+      message: notes.length ? notes.join(' ') : undefined,
     }
   },
   async status() {
@@ -358,6 +385,7 @@ const tiktok: Driver = {
           disable_stitch: info.stitch_disabled || !o.allowStitch,
           brand_content_toggle: o.commercial && o.brandedContent,
           brand_organic_toggle: o.commercial && o.yourBrand,
+          ...(input.tiktokCoverMs != null ? { video_cover_timestamp_ms: Math.max(0, Math.round(input.tiktokCoverMs)) } : {}),
         },
         source_info: { source: 'FILE_UPLOAD', video_size: input.size, chunk_size: chunk, total_chunk_count: count },
       }),

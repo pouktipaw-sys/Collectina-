@@ -54,6 +54,15 @@ export async function uploadVideo(uid: string, file: File, onProgress: (pct: num
   return blob.url
 }
 
+export async function uploadCover(uid: string, jpeg: Blob): Promise<string> {
+  const blob = await upload(`videos/${uid}/cover.jpg`, jpeg, {
+    access: 'public',
+    handleUploadUrl: '/api/upload',
+    contentType: 'image/jpeg',
+  })
+  return blob.url
+}
+
 export interface PublishResult {
   done: boolean
   success?: boolean
@@ -81,9 +90,12 @@ export const publish = (b: {
   title?: string
   description?: string
   ytFormat?: 'short' | 'video'
+  coverUrl?: string
+  tiktokCoverMs?: number
   tiktok?: TikTokOptions
 }) =>
   call<PublishResult>('/api/publish', { method: 'POST', body: JSON.stringify(b) })
 export const status = (p: Platform, id: string) =>
   call<PublishResult>(`/api/status?platform=${p}&id=${encodeURIComponent(id)}`)
-export const cleanup = (videoUrl: string) => call<{ ok: boolean }>('/api/cleanup', { method: 'POST', body: JSON.stringify({ videoUrl }) })
+export const cleanup = (videoUrl: string, urls: string[] = []) =>
+  call<{ ok: boolean }>('/api/cleanup', { method: 'POST', body: JSON.stringify({ videoUrl, urls }) })

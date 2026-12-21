@@ -47,6 +47,9 @@ export interface Post {
   height?: number
   videoUrl?: string
   tiktok?: TikTokOptions
+  coverMode?: 'same' | 'each'
+  covers?: Partial<Record<'all' | Platform, string>> // adresses des images de miniature
+  tiktokCoverSec?: number // TikTok : moment de la vidéo utilisé comme miniature
   caption: string
   hashtags: string
   validated: boolean
@@ -231,4 +234,41 @@ export function setYtFormat(n: NetState, format: 'short' | 'video'): NetState {
     title = (bare.length > max ? bare.slice(0, max - 1).trimEnd() + '…' : bare) + ' #Shorts'
   }
   return { ...n, format, title }
+}
+
+/** Miniature à envoyer à un réseau (TikTok n'accepte qu'une image tirée de la vidéo). */
+export function coverFor(post: Post, p: Platform): string | undefined {
+  if (p === 'tiktok') return undefined
+  return (post.coverMode ?? 'same') === 'same' ? post.covers?.all : post.covers?.[p]
+}
+
+export function coverUrls(post: Post): string[] {
+  return Object.values(post.covers ?? {}).filter((u): u is string => Boolean(u))
+}
+
+/** Convertit une photo en JPEG (2 Mo max, côté max 1920 px) : format accepté par Instagram et YouTube. */
+export async function toCoverJpeg(file: File): Promise<Blob> {
+  const url = URL.createObjectURL(file)
+  try {
+    const img = await new Promise<HTMLImageElement>((ok, ko) => {
+      const i = new Image()
+      i.onload = () => ok(i)
+      i.onerror = () => ko(new Error('Image illisible : choisis un JPG ou un PNG.'))
+      i.src = url
+    })
+    let max = 1920
+    for (let q = 0.92; ; q -= 0.08) {
+      const scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight))
+      const c = document.createElement('canvas')
+      c.width = Math.round(img.naturalWidth * scale)
+      c.height = Math.round(img.naturalHeight * scale)
+      c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height)
+      const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, 'image/jpeg', q))
+      if (!blob) throw new Error('Conversion de l’image impossible.')
+      if (blob.size <= 2 * 1024 * 1024 || q < 0.5) return blob
+      if (q < 0.7) max = 1280
+    }
+  } finally {
+    URL.revokeObjectURL(url)
+  }
 }

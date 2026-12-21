@@ -15,7 +15,7 @@ export async function POST(request: Request): Promise<Response> {
         if (!pathname.startsWith(`videos/${s.uid}/`) || !/^videos\/[\w-]+\/[\w.-]+$/.test(pathname))
           throw new Error('Nom de fichier invalide.')
         return {
-          allowedContentTypes: ['video/mp4', 'video/quicktime', 'video/webm'],
+          allowedContentTypes: ['video/mp4', 'video/quicktime', 'video/webm', 'image/jpeg'],
           maximumSizeInBytes: 1024 * 1024 * 1024, // 1 Go
           addRandomSuffix: true,
         }
