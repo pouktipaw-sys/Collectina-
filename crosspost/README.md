@@ -16,7 +16,7 @@ Guide de branchement des comptes : [GUIDE.md](GUIDE.md).
 ## Variables d'environnement (Vercel)
 - `APP_PASSWORD` : mot de passe de l'app.
 - `TOKEN_SECRET` : clé de chiffrement des connexions (déjà créée).
-- `APP_URL` : https://crossloader.vercel.app (déjà créée).
+- `APP_URL` : https://crossloader.online (déjà créée).
 - `BLOB_READ_WRITE_TOKEN` : stockage Blob relié (déjà fait).
 - `META_APP_ID`, `META_APP_SECRET`, `META_CONFIG_ID` (Instagram, connexion unifiée)
 - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`
