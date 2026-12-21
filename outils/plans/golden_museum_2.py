@@ -1,5 +1,5 @@
 # Plan « Golden Museum » semaine 2 : vote entre Mélofée 9, Forgerette 9.5 et Métalosse 9.5 ; élue de la semaine 1
-# (Nymphali VMAX) ; devinette de la semaine prochaine (Psykokwak, Groudon, Givrali VMAX) ; bêtisier.
+# (Nymphali VMAX) ; « qu'est-ce qu'il y aura à la prochaine ? » ; bêtisier. (La devinette Psykokwak/Groudon/Givrali va dans une autre vidéo.)
 # Mélange des deux DA : ancienne (logo, néon, stickers, carte « bulletin », bêtisier) + nouvelle (bulle, coupes dans les blancs,
 # plans synchronisés sur sa voix, cut toutes les 1,5-3 s).
 # Sa VRAIE voix (son des rushs), nettoyée des ratés. Rushs du 21/12 : IMG_1769 à IMG_1777 (4K HEVC), convertis en 1080x1920
@@ -90,26 +90,11 @@ SEQ = [
     ("img", 1773, 9.40, 11.00),
     ("mark", "prochaine"),
     ("sync", 1770, 10.90, 12.70, "Alors,@11.50 qu'est-ce@11.74 qu'il_y_aura@11.86 / à@11.96 la@12.12 prochaine_?@12.14", False),
-    ("bulle", 1770, 12.70, ["SEMAINE", "PROCHAINE"]),
-    ("mark", "devine"),
-    ("voice", 1774, 6.60, 9.50, "Saurais-tu@6.68 deviner@7.38 / quel@7.74 est@7.92 le@7.98 Pokémon@8.14 / derrière@8.38 ces@8.58 cartes_?@8.74"),
-    ("img", 1774, 0.40, 1.60),
-    ("img", 1774, 5.50, 7.00),
-    ("mark", "psy"),
-    ("sync", 1774, 11.45, 13.00, "Psykokwak_!@12.14", False),
-    ("img", 1775, 1.00, 2.20),
-    ("mark", "groudon"),
-    ("img", 1775, 10.30, 12.40),
-    ("sync", 1775, 13.70, 15.10, "Groudon_!@13.86", False),
-    ("mark", "givrali"),
-    ("sync", 1777, 3.60, 6.10, "Givrali…@4.40", False),
-    ("sync", 1777, 8.55, 10.60, "Et@8.70 oui,@8.82 bravo,@9.12 / c'est@9.56 Givrali_!@9.80", False),
-    ("img", 1777, 6.30, 7.60),
-    ("bulle", 1777, 0.00, ["BÊTISIER"]),
+    ("img", 1773, 11.80, 13.00),
+    ("bulle", 1773, 13.00, ["BÊTISIER"]),
     ("mark", "betisier"),
     ("sync", 1771, 0.45, 2.30, "Coucou@0.50 tout@0.80 le@0.88 monde…@0.95 / coucou@1.66 tout@1.98 le@2.04 monde…@2.06", False),
     ("sync", 1769, 25.30, 27.80, "Alors@25.40 qui@25.66 choisit…@25.80 / alors@26.60 qui@26.90 / choisissez-vous_?@27.26", False),
-    ("sync", 1774, 3.85, 6.40, "Saurais-tu…@3.98 / saurais-tu@4.78 deviner@5.22 / c'est@5.50 quel…@5.66", False),
     ("mark", "fin"),
 ]
 TD = 1.5        # durée d'une transition bulle
@@ -173,27 +158,19 @@ STICKERS = [(at(1769, 14.66), at(1769, 16.62), "nouvelle carte", 560, 430, -4),
             (M["forge"] + 0.15, M["meta"], "candidate n°2", 330, 300, 5),
             (M["meta"] + 0.15, T[1][0], "candidate n°3", 330, 300, -5),
             (at(1769, 60.62), M["prochaine"], "elle entre au musée !", 540, 330, -4),
-            (M["devine"] + 0.3, M["psy"], "devine !", 330, 330, 5),
             (M["betisier"], DUR, "bêtisier", 300, 260, -6)]
 BADGES = [(at(1769, 31.26), M["forge"], "9", "N-MINT", 860, 1230),
           (at(1769, 37.60), M["meta"], "9.5", "MINT", 860, 1230),
           (at(1769, 43.60), T[1][0], "9.5", "MINT", 860, 1230),
-          (at(1769, 60.62), M["prochaine"], "9", "N-MINT", 860, 1230),
-          (at(1774, 12.14), M["groudon"], "9", "N-MINT", 860, 1230),
-          (at(1775, 13.86), M["givrali"], "9.5", "MINT", 860, 1230),
-          (at(1777, 4.40), T[-1][0], "9.5", "MINT", 860, 1230)]
+          (at(1769, 60.62), M["prochaine"], "9", "N-MINT", 860, 1230)]
 PLATES = [(at(1769, 31.26), M["forge"], "Mélofée AR", "Nihil Zero (JP) · 2026"),
           (at(1769, 37.60), M["meta"], "Forgerette AR", "Clay Burst (JP) · 2023"),
           (at(1769, 43.60), T[1][0], "Métalosse AR", "Cyber Judge (JP) · 2024"),
-          (at(1769, 60.62), M["prochaine"], "Nymphali VMAX", "l'élue de la semaine 1"),
-          (at(1774, 12.14), M["groudon"], "Psykokwak", "semaine prochaine"),
-          (at(1775, 13.86), M["givrali"], "Groudon", "semaine prochaine"),
-          (at(1777, 4.40), at(1777, 10.30), "Givrali VMAX", "semaine prochaine")]
-FLASHES = [at(1769, 60.62), at(1774, 12.14), at(1775, 13.86), at(1777, 4.40)]
+          (at(1769, 60.62), M["prochaine"], "Nymphali VMAX", "l'élue de la semaine 1")]
 ENDCARD = dict(t0=M["vote"] + 0.05, t1=T[2][0] + 0.3, title="Golden Museum", subtitle="semaine 2 · qui entre au musée ?",
                rows=[("1", "Mélofée AR", "Nihil Zero", "9"), ("2", "Forgerette AR", "Clay Burst", "9.5"), ("3", "Métalosse AR", "Cyber Judge", "9.5")],
                cta="vote en commentaire !")
-SUBSCRIBE = at(1777, 10.35)
+SUBSCRIBE = at(1770, 12.30)
 MUSIC = f"{REPO}/montage/musique_douce.mp3"
 
 # ---------------------------------------------------------------- traitement d'image par mode (pas de zoom, pas de mouvement)
