@@ -20,6 +20,8 @@ export const forgot = (email: string) =>
   call<{ ok: boolean }>('/api/auth/forgot', { method: 'POST', body: JSON.stringify({ email }) })
 export const resetPassword = (token: string, password: string) =>
   call<{ email: string }>('/api/auth/reset', { method: 'POST', body: JSON.stringify({ token, password }) })
+export const changeEmail = (email: string, password: string) =>
+  call<{ email: string }>('/api/auth/email', { method: 'POST', body: JSON.stringify({ email, password }) })
 export const logout = () => call<{ ok: boolean }>('/api/auth/logout', { method: 'POST' })
 export const quickLink = () => call<{ url: string }>('/api/auth/link', { method: 'POST' })
 

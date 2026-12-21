@@ -392,11 +392,58 @@ function Connexions({
             Créer mon lien de connexion rapide
           </button>
         )}
+        <ChangeEmail />
         <button className="link" onClick={onLogout}>
           Se déconnecter
         </button>
       </div>
     </section>
+  )
+}
+
+function ChangeEmail() {
+  const [open, setOpen] = useState(false)
+  const [email, setEmail] = useState('')
+  const [pw, setPw] = useState('')
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  if (!open)
+    return (
+      <button className="link" onClick={() => setOpen(true)}>
+        Changer d’adresse e-mail
+      </button>
+    )
+  return (
+    <form
+      className="stack"
+      onSubmit={async (e) => {
+        e.preventDefault()
+        setBusy(true)
+        setErr('')
+        try {
+          await api.changeEmail(email, pw)
+          location.reload()
+        } catch (x) {
+          setErr((x as Error).message)
+          setBusy(false)
+        }
+      }}
+    >
+      <label>Nouvelle adresse e-mail</label>
+      <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+      <label>Mot de passe actuel</label>
+      <input type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} />
+      <p className="hint">Tes réseaux connectés et ton historique sont conservés. Ton ancien lien de connexion rapide ne marchera plus.</p>
+      {err && <p className="error">{err}</p>}
+      <div className="row">
+        <button type="button" className="btn small" onClick={() => setOpen(false)}>
+          Annuler
+        </button>
+        <button className="btn small primary" disabled={!email || !pw || busy}>
+          {busy ? '…' : 'Changer'}
+        </button>
+      </div>
+    </form>
   )
 }
 

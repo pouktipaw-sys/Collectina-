@@ -4,6 +4,7 @@ import * as logout from '../_auth/logout.js'
 import * as signup from '../_auth/signup.js'
 import * as forgot from '../_auth/forgot.js'
 import * as reset from '../_auth/reset.js'
+import * as email from '../_auth/email.js'
 import { json } from '../_lib.js'
 
 // Une seule fonction pour /api/auth/signup, /login, /logout, /link, /forgot et /reset (limite de l'offre Vercel gratuite).
@@ -23,6 +24,8 @@ export function POST(request: Request) {
       return forgot.POST(request)
     case 'reset':
       return reset.POST(request)
+    case 'email':
+      return email.POST(request)
     default:
       return json({ error: 'Introuvable.' }, 404)
   }

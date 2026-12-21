@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, createHmac, randomBytes, createHash, scryptSync, timingSafeEqual } from 'node:crypto'
-import { get, put } from '@vercel/blob'
+import { del, get, put } from '@vercel/blob'
 
 export type Platform = 'instagram' | 'youtube' | 'tiktok'
 export const PLATFORMS: Platform[] = ['instagram', 'youtube', 'tiktok']
@@ -119,6 +119,10 @@ async function writeEncrypted(path: string, data: unknown): Promise<void> {
 
 export const findUser = (email: string) => readEncrypted<User>(`secure/users/${emailKey(email)}.bin`)
 export const saveUser = (u: User) => writeEncrypted(`secure/users/${emailKey(u.email)}.bin`, u)
+export const deleteUser = async (email: string) => {
+  const r = await get(`secure/users/${emailKey(email)}.bin`, { access: 'public', useCache: false }).catch(() => null)
+  if (r && r.statusCode === 200) await del(r.blob.url)
+}
 
 /* ---------- Sessions (cookie signé) ---------- */
 
