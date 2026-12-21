@@ -1,7 +1,7 @@
 # Plan « Devinette » : « Saurais-tu deviner quel est le Pokémon derrière ces cartes ? »
 # 6 cartes gradées SFG : Psykokwak 9, Groudon 9.5, Goupix 9, Givrali VMAX 9.5, Grodoudou 9, Xerneas 9.5 ; bêtisier.
-# Sa VRAIE voix (son des rushs, nettoyée), pas de voix IA. Pour chaque carte : un plan flou « mystère » avec un « ? »,
-# puis la révélation nette (flash + carillon) sur sa voix, avec la pastille de note et le bandeau.
+# Sa VRAIE voix (son des rushs, nettoyée), pas de voix IA. Pour chaque carte : un plan net avec « carte X / 6 : devine ! »,
+# puis la révélation (flash + carillon) sur sa voix, avec la pastille de note et le bandeau. v2 : plus de flou, plans nets.
 # Rushs du 21/12 : IMG_1774 à IMG_1780 (4K HEVC), convertis en 1080x1920 30 i/s + son nettoyé dans GM2_SRC
 # (mêmes commandes que plans/golden_museum_2.py).
 import os, wave
@@ -37,21 +37,21 @@ def _w(s):   # « mot@t » séparés par des espaces, groupes séparés par « /
 SEQ = [
     ("voice", 1774, 6.60, 9.50, "Saurais-tu@6.68 deviner@7.38 / quel@7.74 est@7.92 le@7.98 Pokémon@8.14 / derrière@8.38 ces@8.58 cartes_?@8.74"),
     ("img", 1774, 0.20, 1.60),
-    ("mark", "q1"), ("img", 1774, 1.60, 3.20, "mystere"),
+    ("mark", "q1"), ("img", 1774, 1.60, 3.20),
     ("mark", "psy"), ("sync", 1774, 11.45, 13.00, "Psykokwak_!@12.14"),
     ("img", 1775, 1.00, 2.10),
-    ("mark", "q2"), ("img", 1775, 10.30, 11.40, "mystere"),
+    ("mark", "q2"), ("img", 1775, 10.30, 11.40),
     ("mark", "groudon"), ("sync", 1775, 13.60, 15.10, "Groudon_!@13.86"),
     ("img", 1775, 15.40, 16.30),
-    ("mark", "q3"), ("img", 1776, 0.30, 1.30, "mystere"),
+    ("mark", "q3"), ("img", 1776, 0.30, 1.30),
     ("mark", "goupix"), ("sync", 1776, 3.70, 6.10, "Le@3.98 petit@5.14 Goupix_!@5.36"),
-    ("mark", "q4"), ("img", 1777, 0.20, 1.20, "mystere"),
+    ("mark", "q4"), ("img", 1777, 0.20, 1.20),
     ("mark", "givrali"), ("sync", 1777, 3.90, 6.10, "Givrali…@4.40"),
     ("sync", 1777, 8.55, 10.60, "Et@8.70 oui,@8.82 bravo,@9.12 / c'est@9.56 Givrali_!@9.80"),
-    ("mark", "q5"), ("img", 1779, 0.00, 1.00, "mystere"),
+    ("mark", "q5"), ("img", 1779, 0.00, 1.00),
     ("mark", "grodoudou"), ("sync", 1779, 1.80, 3.10, "C'est@1.90 Grodoudou_!@2.40"),
     ("img", 1779, 7.35, 8.20),
-    ("mark", "q6"), ("img", 1778, 0.00, 1.00, "mystere"),
+    ("mark", "q6"), ("img", 1778, 0.00, 1.00),
     ("mark", "xerneas"), ("sync", 1780, 1.95, 3.50, "Et@2.16 oui,@2.26 / c'était@2.78 Xerneas_!@2.86"),
     ("img", 1780, 4.40, 5.60),
     ("mark", "fin_cartes"), ("img", 1778, 1.00, 1.95),
@@ -108,7 +108,7 @@ CARDS = [  # (repère mystère, repère révélation, mot révélé (rush, t), f
 STICKERS, BADGES, PLATES, FLASHES = [], [], [], []
 for k, (q, r, (n, ts), end, note, lab, name, sub) in enumerate(CARDS):
     tr = at(n, ts); te = M[end] if end != "fin_cartes" else TRANSITIONS[0][0]
-    STICKERS.append((M[q] + 0.05, M[r], f"carte {k + 1} / 6 : devine !", 540, 900, [-4, 4][k % 2]))
+    STICKERS.append((M[q] + 0.05, M[r], f"carte {k + 1} / 6 : devine !", 540, 250, [-4, 4][k % 2]))
     BADGES.append((tr, te, note, lab, 860, 1230)); PLATES.append((tr, te, name, sub)); FLASHES.append(tr)
 STICKERS += [(M["fin_cartes"] - 1.0, TRANSITIONS[0][0], "t'en as deviné combien ?", 540, 420, -4),
              (M["betisier"], DUR, "bêtisier", 300, 260, -6)]
