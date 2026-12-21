@@ -39,7 +39,9 @@ Rien n'est publié sans la validation de l'utilisatrice.
   Pour d'autres utilisateurs : il faut l'App Review Meta, la vérification Google et l'audit TikTok.
 - Session du 21/12 : « Devine la carte » (6 cartes gradées SFG, 3 indices, flou qui se lève), DA « carnet de collection »
   (papier crème, encre noire, accent orange, pas de néon : elle trouve le néon rose moche). Script `outils/montage_devine.py`,
-  aperçu `montage/devine/apercu_devine.mp4`. Cartes découpées d'une photo de groupe : photos individuelles à demander pour la HD.
+  aperçu `montage/devine/apercu_devine.mp4`.
+  v2 « pop motion » inspirée d'une pub Pinterest (fond couleur par carte, dessins blancs au trait, coulée de couleur) :
+  `outils/montage_devine_v2.py`, aperçu `montage/devine/apercu_devine_v2.mp4`. Cartes découpées d'une photo de groupe : photos individuelles à demander pour la HD.
 - À faire : valider la version finale, écrire les légendes, publier sur les 3 réseaux.
 
 ## Outils (dossier `outils/`)
