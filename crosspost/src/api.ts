@@ -74,6 +74,7 @@ export const publish = (b: {
   caption?: string
   title?: string
   description?: string
+  ytFormat?: 'short' | 'video'
   tiktok?: TikTokOptions
 }) =>
   call<PublishResult>('/api/publish', { method: 'POST', body: JSON.stringify(b) })

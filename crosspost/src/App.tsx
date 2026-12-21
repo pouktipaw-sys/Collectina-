@@ -10,6 +10,7 @@ import {
   loadHistory,
   makeThumb,
   shortsWarning,
+  setYtFormat,
   newPost,
   problems,
   removeFromHistory,
@@ -587,6 +588,26 @@ function NetCard({
                 <Counter n={n.title.length} max={YT_TITLE_MAX} />
               </div>
               <input value={n.title} onChange={(e) => onChange({ ...n, title: e.target.value, edited: true })} />
+              <div className="lab">
+                <label>Format</label>
+              </div>
+              <div className="row">
+                {(['short', 'video'] as const).map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    className={'btn' + ((n.format ?? 'short') === f ? ' primary' : '')}
+                    onClick={() => onChange(setYtFormat(n, f))}
+                  >
+                    {f === 'short' ? 'Short' : 'Vidéo classique'}
+                  </button>
+                ))}
+              </div>
+              <p className="hint">
+                {(n.format ?? 'short') === 'short'
+                  ? 'Ajoute #Shorts. YouTube en fait un Short si la vidéo est verticale (ou carrée) et dure 3 min maximum.'
+                  : 'Publiée comme une vidéo YouTube normale (onglet Vidéos).'}
+              </p>
             </>
           )}
           <div className="lab">
@@ -769,6 +790,7 @@ function Publication({
               caption: n[p].text,
               title: p === 'youtube' ? n.youtube.title : undefined,
               description: p === 'youtube' ? n.youtube.text : undefined,
+              ytFormat: p === 'youtube' ? (n.youtube.format ?? 'short') : undefined,
               tiktok: p === 'tiktok' ? postRef.current.tiktok : undefined,
             })
             apply(p, r)

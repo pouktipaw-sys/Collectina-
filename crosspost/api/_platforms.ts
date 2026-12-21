@@ -8,6 +8,7 @@ export interface PublishInput {
   caption: string // TikTok / Instagram
   title: string // YouTube
   description: string // YouTube
+  ytFormat?: 'short' | 'video' // YouTube
   tiktok?: TikTokOptions
 }
 
@@ -247,7 +248,7 @@ const youtube: Driver = {
     return {
       done: true,
       success: true,
-      url: `https://youtube.com/shorts/${data.id}`,
+      url: input.ytFormat === 'video' ? `https://youtube.com/watch?v=${data.id}` : `https://youtube.com/shorts/${data.id}`,
       message: locked
         ? 'Mise en ligne en PRIVÉ par YouTube (app pas encore vérifiée par Google) : passe-la en public dans YouTube Studio.'
         : undefined,

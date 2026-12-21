@@ -8,6 +8,7 @@ export interface NetState {
   on: boolean
   text: string // légende (TikTok, Instagram) ou description (YouTube)
   title: string // YouTube seulement
+  format?: 'short' | 'video' // YouTube seulement (défaut : short)
   edited: boolean
   status: NetStatus
   message?: string
@@ -78,9 +79,9 @@ function join(caption: string, tags: string): string {
   return [caption.trim(), normalizeTags(tags)].filter(Boolean).join('\n\n')
 }
 
-export function ytTitle(caption: string): string {
+export function ytTitle(caption: string, short = true): string {
   const first = caption.trim().split('\n')[0] || 'Ma vidéo'
-  const suffix = ' #Shorts'
+  const suffix = short ? ' #Shorts' : ''
   const max = YT_TITLE_MAX - suffix.length
   const base = first.length > max ? first.slice(0, max - 1).trimEnd() + '…' : first
   return base + suffix
@@ -95,7 +96,11 @@ export function autofill(post: Post): Post {
     nets.instagram = { ...nets.instagram, text: join(post.caption, tags) }
   }
   if (!nets.youtube.edited)
-    nets.youtube = { ...nets.youtube, title: ytTitle(post.caption), text: join(post.caption, post.hashtags) }
+    nets.youtube = {
+      ...nets.youtube,
+      title: ytTitle(post.caption, nets.youtube.format !== 'video'),
+      text: join(post.caption, post.hashtags),
+    }
   return { ...post, nets }
 }
 
@@ -210,8 +215,20 @@ export async function makeThumb(file: File): Promise<{ thumb?: string; duration?
 
 /** Pourquoi YouTube risque de classer la vidéo en « vidéo » et non en Short. */
 export function shortsWarning(post: Post): string | null {
+  if (post.nets.youtube.format === 'video') return null
   const why: string[] = []
   if (post.width && post.height && post.width > post.height) why.push('elle est horizontale (il faut du vertical ou du carré)')
   if (post.duration && post.duration > 180) why.push(`elle dure ${Math.round(post.duration)} s (3 min maximum)`)
   return why.length ? `YouTube la publiera comme vidéo classique, pas en Short : ${why.join(' et ')}.` : null
+}
+
+/** Passe la version YouTube en Short ou en vidéo classique (ajoute ou retire #Shorts du titre). */
+export function setYtFormat(n: NetState, format: 'short' | 'video'): NetState {
+  const bare = n.title.replace(/\s*#shorts\b/gi, '').trim()
+  let title = bare
+  if (format === 'short') {
+    const max = YT_TITLE_MAX - ' #Shorts'.length
+    title = (bare.length > max ? bare.slice(0, max - 1).trimEnd() + '…' : bare) + ' #Shorts'
+  }
+  return { ...n, format, title }
 }

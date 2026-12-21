@@ -9,6 +9,7 @@ interface Body {
   caption?: string
   title?: string
   description?: string
+  ytFormat?: 'short' | 'video'
   tiktok?: TikTokOptions
 }
 
@@ -28,6 +29,7 @@ export function POST(request: Request) {
       caption: b.caption ?? '',
       title: b.title ?? '',
       description: b.description ?? '',
+      ytFormat: b.ytFormat === 'video' ? 'video' : 'short',
       tiktok: b.tiktok,
     })
     return json(result)
