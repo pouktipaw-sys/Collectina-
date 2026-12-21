@@ -7,6 +7,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(os.pat
 UP = os.environ.get("SFG2_UPLOADS", "/root/.claude/uploads/8d9e1ea8-27bc-5369-a5ef-317c6ae30100")
 SCR = os.environ.get("SFG2_SCRATCH", "/tmp/claude-0/s/692842284258/scratchpad/sfg2")
 MAIN = f"{UP}/b3c3ecd0-IMG_1713.mp4"
+FORGE_HD = f"{UP}/3ef4814d-IMG_1713.mp4"   # v9 : passage Forgerette de IMG_1713 (44,44-59,13 s) en meilleure qualité, envoyé le 21/12
+FH = 44.44                                  # 0 s de FORGE_HD = 44,44 s de MAIN (même prise, son identique)
 POSTER = f"{UP}/c826fc22-IMG_1716.mov"                                  # poster Pikachu / Mentali
 FORGE_A = f"{UP}/1d022e6f-IMG_1705.mov"                                 # Forgerette, gros plan 1,65 s
 FORGE_B = f"{UP}/7d1bf4a0-IMG_1707.mov"                                 # Forgerette en main, 1,43 s
@@ -128,9 +130,10 @@ def at(ts):   # temps source de la voix -> temps de sortie
 CUTIN = [0.0] + [b - 0.5 for _, b, _ in TRANSITIONS]
 VIDEO = [
     [(POSTER, 0.0, 2.2), (MAIN, 11.80, 13.60), (MAIN, 14.50, 16.30), (MAIN, 17.40, 19.20), (MAIN, 20.40, 22.20), (MAIN, 23.40, None)],
-    [(MAIN, 41.50, 43.40), (MAIN, 43.60, 45.60),   # v6 : 39,3-41,2 avait des cheveux en bas -> 41,5 (même carte, sans cheveux)
-     (MAIN, 46.00, 47.15), (MAIN, 48.00, 49.65),
-     (MAIN, 54.40, None), (FORGE_A, 0.0, 1.65), (FORGE_B, 0.0, 1.43)],                   # Forgerette
+    # v9 : plans en main pris dans FORGE_HD (même rush, plus net) ; mêmes moments qu'en v8 quand ils sont dans l'extrait
+    [(FORGE_HD, 0.00, 1.90), (FORGE_HD, 2.10, 3.60),
+     (FORGE_HD, 3.60, 4.75), (FORGE_HD, 5.60, 7.20),
+     (FORGE_HD, 54.40 - FH, None), (FORGE_A, 0.0, 1.65), (FORGE_B, 0.0, 1.43)],          # Forgerette
     [(MAIN, 94.30, 95.20), (MAIN, 95.40, 96.30), (MAIN, 96.30, 97.20), (MAIN, 112.90, None), (MELO_A, 0.0, 0.95), (MELO_B, 0.0, 1.15)],                                           # Mélofée
     [(MAIN, 157.20, 158.60), (MAIN, 163.40, 164.75), (MAIN, 165.00, 166.40),     # v7 : en main seulement là où il n'y a pas de mèche
      (META_A, 0.00, 2.00), (META_B, 0.60, 2.35), (META_A, 0.10, 2.10), (META_B, 0.60, 2.35),
