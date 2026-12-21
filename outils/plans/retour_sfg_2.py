@@ -27,7 +27,7 @@ if not os.path.exists(VOICE):
 # v5 : « l'étiquette… qui… a sorti à la carte » (hésitant, inachevé) coupé : la phrase s'arrête sur « qui fait plaisir ».
 # v4 : début sans hésitations (« Alors » retiré, pauses de « on va… les… regarder » enlevées).
 # v3 : retirés « En fait l'étiquette, tu précises… » (voix hors champ), la prise bafouillée « notée 9 » (113 s) ;
-# Mélofée remise : « Ensuite, ah oui c'est vrai, j'avais envoyé ma Mélofée ! On a notre petite Mélofée, gradée 9, pas mal ! »
+# Mélofée (v8) : « Ensuite, on a notre petite Mélofée, gradée 9, pas mal ! C'est toujours une AR. »
 # Coupés (v2, plus rythmé) : « la Société Française de Gradation », « et je suis trop contente », « le plus… »,
 # les blancs et respirations dans les phrases (_split). Coupés (v1) : « Bonne chance / regarde maintenant », le 1er « Coucou… attends je sais comment on le dit », « il y a vraiment de temps,
 # il y a pas si longtemps que ça », le 1er « on commence par une petite », tous les ratés de la Mélofée (63-153 s, discussion hors champ,
@@ -51,8 +51,8 @@ PARTS = [
      (53.80, 55.22, 0.25, _w("Toujours@53.84 avec@53.96 le@54.14 / petit@54.30 détail@54.42 / qui@54.72 fait@54.82 plaisir.@54.92")),
      (58.60, 60.50, 0.35, _w("Ça@58.70 c'est@59.06 un@59.20 truc@59.32 / que@59.42 j'aime@59.56 beaucoup@59.66 / chez@59.88 SFG.@60.06"))],
     [(63.92, 64.34, 0.30, _w("Ensuite,@63.96")),
-     (65.88, 67.84, 0.30, _w("ah@65.90 oui@66.02 c'est@66.30 vrai,@66.36 / j'avais@66.74 envoyé@66.86 / ma@67.18 Mélofée_!@67.28")),
-     (92.68, 96.72, 0.30, _w("Donc@92.70 on@92.90 a@93.08 / notre@93.16 petite@93.30 / Mélofée,@93.44 / gradée@94.45 9,@94.86 / pas@96.30 mal_!@96.40")),
+     # v8 : « ah oui c'est vrai, j'avais envoyé ma Mélofée ! » (effet de surprise) et « Donc » retirés à sa demande
+     (92.87, 96.72, 0.30, _w("on@92.90 a@93.08 / notre@93.16 petite@93.30 / Mélofée,@93.44 / gradée@94.45 9,@94.86 / pas@96.30 mal_!@96.40")),
      (116.10, 117.05, 0.00, _w("C'est@116.16 toujours@116.30 une@116.52 AR.@116.72"))],
     [(157.20, 159.08, 0.35, _w("Et@157.25 pour@157.60 finir,@157.85 / celle@158.45 que@158.60 j'attends,@158.75")),
      (166.55, 171.05, 0.30, _w("C'est@166.60 la@166.80 Métalosse,@167.10 / notée@167.66 9.5_!@167.90 / oh@168.50 my@168.78 god_!@168.92"
@@ -131,7 +131,7 @@ VIDEO = [
     [(MAIN, 41.50, 43.40), (MAIN, 43.60, 45.60),   # v6 : 39,3-41,2 avait des cheveux en bas -> 41,5 (même carte, sans cheveux)
      (MAIN, 46.00, 47.15), (MAIN, 48.00, 49.65),
      (MAIN, 54.40, None), (FORGE_A, 0.0, 1.65), (FORGE_B, 0.0, 1.43)],                   # Forgerette
-    [(MAIN, 65.00, 65.90), (MAIN, 94.30, 96.30), (MAIN, 96.30, 97.80), (MAIN, 112.90, None), (MELO_A, 0.0, 1.20), (MELO_B, 0.0, 1.37)],                                           # Mélofée
+    [(MAIN, 94.30, 95.20), (MAIN, 95.40, 96.30), (MAIN, 96.30, 97.20), (MAIN, 112.90, None), (MELO_A, 0.0, 0.95), (MELO_B, 0.0, 1.15)],                                           # Mélofée
     [(MAIN, 157.20, 158.60), (MAIN, 163.40, 164.75), (MAIN, 165.00, 166.40),     # v7 : en main seulement là où il n'y a pas de mèche
      (META_A, 0.00, 2.00), (META_B, 0.60, 2.35), (META_A, 0.10, 2.10), (META_B, 0.60, 2.35),
      (META_A, 0.00, 2.00), (META_B, 0.60, 2.35), (META_A, 0.10, 2.10), (META_B, 0.66, None)],                 # Métalosse
@@ -159,7 +159,7 @@ BADGES = [(at(47.06), TRANSITIONS[1][0], "9.5", "MINT", 860, 1230),
           (at(94.45), TRANSITIONS[2][0], "9", "N-MINT", 860, 1230),
           (at(167.66), SUBSCRIBE, "9.5", "MINT", 860, 1230)]
 PLATES = [(at(44.10), TRANSITIONS[1][0], "Forgerette AR", "Clay Burst (JP) · 2023"),
-          (at(67.28), TRANSITIONS[2][0], "Mélofée AR", "Nihil Zero (JP) · 2026"),
+          (at(93.44), TRANSITIONS[2][0], "Mélofée AR", "Nihil Zero (JP) · 2026"),
           (at(167.10), SUBSCRIBE - 0.05, "Métalosse AR", "Cyber Judge (JP) · 2024")]
 MUSIC = f"{REPO}/montage/musique_douce.mp3"
 
