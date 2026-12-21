@@ -23,6 +23,7 @@ Variables d'un plan (seule SHOTS est obligatoire) :
     NEON         [(t0, t1, [ligne, ...])] ou (t0, t1, lignes, y, taille)  titre néon rose (défaut y=330, taille 150)
     EXTRA_CAPS   [(t0, t1, [(t, mot), ...])]  sous-titres déjà horodatés (ex. bêtisier, son du rush)
     AUDIO_CLIPS  [(fichier, début_src, fin_src, position)]  sons en plus de la voix (ex. bêtisier)
+    CAP_CUTS     [t, ...]  instants où un sous-titre en cours disparaît (ex. début d'un plan « mystère »)
     SUBSCRIBE    t  sticker « abonne-toi » à partir de t
     MUSIC        musique de fond douce (baisse sous la voix) ; MUSIC_VOL (0.30)
     HOOK(fr, shot_index, t_src) -> fr   traitement d'image optionnel (ex. cacher une carte)
@@ -73,6 +74,7 @@ def build(P):
     trans = P.get("TRANSITIONS", [])
     caps = [c for c in caps if not any(a - 0.05 <= c[0] < b - 0.2 for a, b, _ in trans)]  # pas de sous-titres sur une transition
     caps = [(a, min([b] + [ta + 0.1 for ta, tb, _ in trans if a < ta]), s) for a, b, s in caps]
+    caps = [(a, min([b] + [c for c in P.get("CAP_CUTS", ()) if a < c]), s) for a, b, s in caps]   # sous-titre coupé net à ces instants
     return starts, dur, caps
 
 def overlay(P, t, dur, caps):
