@@ -26,6 +26,7 @@ if not os.path.exists(VOICE):
                     "-ar", "48000", "-ac", "1", VOICE], check=True)
 
 # Morceaux gardés, par partie : (début_src, fin_src, silence_après, groupes de sous-titres « mot@t_src », séparés par « / », « _ » = espace)
+# v10 : hésitation dans « j'avais envoyé trois cartes, il y a environ deux semaines » retirée.
 # v5 : « l'étiquette… qui… a sorti à la carte » (hésitant, inachevé) coupé : la phrase s'arrête sur « qui fait plaisir ».
 # v4 : début sans hésitations (« Alors » retiré, pauses de « on va… les… regarder » enlevées).
 # v3 : retirés « En fait l'étiquette, tu précises… » (voix hors champ), la prise bafouillée « notée 9 » (113 s) ;
@@ -39,9 +40,10 @@ def _w(s):
 PARTS = [
     [(9.78, 13.92, 0.25, _w("Coucou@9.80 tout@10.0 le@10.08 monde,@10.14 / c'est@10.30 Collectina_!@10.40 / Aujourd'hui@10.90 on@11.22 se@11.30 retrouve@11.40"
                          " / pour@11.58 un@11.72 nouveau@11.86 / retour@12.08 de@12.38 gradation@12.50 / de@12.90 chez@13.10 SFG,@13.24")),
-     (16.08, 17.22, 0.00, _w("J'avais@16.10 envoyé@16.26 / trois@16.64 cartes,@17.42")),   # v4 : pause dans « trois… cartes » retirée
-     (17.37, 17.82, 0.12, []),
-     (19.02, 20.20, 0.20, _w("il@19.06 y_a@19.16 environ@19.24 / deux@19.54 semaines.@19.84")),
+     # v10 : « troiiis… cartes, iil y a » hésitant -> « trois » raccourci (16,85), « cartes » à 17,40, « il y a » pris à 19,03
+     (16.08, 16.85, 0.00, _w("J'avais@16.10 envoyé@16.26 / trois@16.64 cartes,@17.42")),
+     (17.40, 17.82, 0.10, []),
+     (19.03, 20.20, 0.20, _w("il@19.06 y_a@19.16 environ@19.24 / deux@19.54 semaines.@19.84")),
      (20.45, 21.32, 0.00, _w("Et@20.58 aujourd'hui,@20.72")),        # v4 : pauses hésitantes « on va… les… regarder » recollées
      (21.56, 21.92, 0.00, _w("on@21.60 va@21.72 les@22.94")),
      (22.84, 23.06, 0.00, []),
@@ -129,7 +131,7 @@ def at(ts):   # temps source de la voix -> temps de sortie
 # Coupe sous la bulle, 0,5 s avant sa fin.
 CUTIN = [0.0] + [b - 0.5 for _, b, _ in TRANSITIONS]
 VIDEO = [
-    [(POSTER, 0.0, 2.2), (MAIN, 11.80, 13.60), (MAIN, 14.50, 16.30), (MAIN, 17.40, 19.20), (MAIN, 20.40, 22.20), (MAIN, 23.40, None)],
+    [(POSTER, 0.0, 2.2), (MAIN, 11.80, 13.60), (MAIN, 14.50, 16.30), (MAIN, 17.40, 19.00), (MAIN, 20.40, 21.90), (MAIN, 23.40, None)],
     # v9 : plans en main pris dans FORGE_HD (même rush, plus net) ; mêmes moments qu'en v8 quand ils sont dans l'extrait
     [(FORGE_HD, 0.00, 1.90), (FORGE_HD, 2.10, 3.60),
      (FORGE_HD, 3.60, 4.75), (FORGE_HD, 5.60, 7.20),
