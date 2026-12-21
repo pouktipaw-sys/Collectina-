@@ -9,6 +9,7 @@ import {
   countTags,
   loadHistory,
   makeThumb,
+  shortsWarning,
   newPost,
   problems,
   removeFromHistory,
@@ -408,8 +409,8 @@ function Editor({ post, step, setStep, update, conns, onNew }: EditorProps) {
     fileRef.current = { postId, file }
     setPreview(URL.createObjectURL(file))
     update({ ...post, fileName: file.name, videoUrl: undefined })
-    const { thumb, duration } = await makeThumb(file)
-    if (postRef.current.id === postId) update({ ...postRef.current, thumb, duration })
+    const { thumb, duration, width, height } = await makeThumb(file)
+    if (postRef.current.id === postId) update({ ...postRef.current, thumb, duration, width, height })
   }
 
   const setText = (caption: string, hashtags: string) => update(autofill({ ...post, caption, hashtags }))
@@ -633,6 +634,7 @@ function Validation({
             <NetBadge p={p} /> <b>{INFO[p].name}</b>
           </div>
           {p === 'youtube' && <p className="title">{post.nets[p].title}</p>}
+          {p === 'youtube' && shortsWarning(post) && <p className="hint">⚠️ {shortsWarning(post)}</p>}
           {p === 'tiktok' && post.tiktok?.privacy && (
             <p className="hint">
               Visible par : {PRIVACY_LABEL[post.tiktok.privacy] ?? post.tiktok.privacy}

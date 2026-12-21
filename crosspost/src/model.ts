@@ -42,6 +42,8 @@ export interface Post {
   fileName: string
   thumb?: string
   duration?: number
+  width?: number
+  height?: number
   videoUrl?: string
   tiktok?: TikTokOptions
   caption: string
@@ -171,7 +173,7 @@ export function removeFromHistory(id: string): Post[] {
   return list
 }
 
-export async function makeThumb(file: File): Promise<{ thumb?: string; duration?: number }> {
+export async function makeThumb(file: File): Promise<{ thumb?: string; duration?: number; width?: number; height?: number }> {
   return new Promise((resolve) => {
     const v = document.createElement('video')
     v.muted = true
@@ -183,7 +185,12 @@ export async function makeThumb(file: File): Promise<{ thumb?: string; duration?
       if (finished) return
       finished = true
       URL.revokeObjectURL(v.src)
-      resolve({ thumb, duration: Number.isFinite(v.duration) ? v.duration : undefined })
+      resolve({
+        thumb,
+        duration: Number.isFinite(v.duration) ? v.duration : undefined,
+        width: v.videoWidth || undefined,
+        height: v.videoHeight || undefined,
+      })
     }
     v.onloadeddata = () => {
       v.currentTime = Math.min(1, (v.duration || 2) / 2)
@@ -199,4 +206,12 @@ export async function makeThumb(file: File): Promise<{ thumb?: string; duration?
     v.onerror = () => done(undefined)
     setTimeout(() => done(undefined), 8000)
   })
+}
+
+/** Pourquoi YouTube risque de classer la vidéo en « vidéo » et non en Short. */
+export function shortsWarning(post: Post): string | null {
+  const why: string[] = []
+  if (post.width && post.height && post.width > post.height) why.push('elle est horizontale (il faut du vertical ou du carré)')
+  if (post.duration && post.duration > 180) why.push(`elle dure ${Math.round(post.duration)} s (3 min maximum)`)
+  return why.length ? `YouTube la publiera comme vidéo classique, pas en Short : ${why.join(' et ')}.` : null
 }
