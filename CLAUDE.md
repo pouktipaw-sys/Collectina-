@@ -30,6 +30,10 @@ Rien n'est publié sans la validation de l'utilisatrice.
 - Miniatures TikTok v1 à v4, scripts de voix off, voix (1-ultimo, 2-morjiane A/B, 4-morji).
 - Session cloud du 15/12 : montage « Golden Museum » (vote entre 3 Nymphali) dans
   `montage/collectina_golden_museum.mp4` (55 s, voix nettoyée, bêtisier). Pas encore de musique de fond.
+- Session cloud du 22/12 : vidéo 3 « déballage ASMR » VALIDÉE (v8) : `montage/collectina_asmr_deballage_HD.mp4` (1080x1920, 22 s).
+  Plan : `outils/plans/asmr_deballage.py` (hook 5 cartes, coupes courtes, DA rose, son des rushs adouci, lumière tamisée,
+  jamais la carte retournée). IMG_1786 n'a été reçu qu'en 540x960 : renvoyer l'original pour une HD plus nette.
+  Vidéo 1 (Golden Museum s2) et vidéo 2 (Devine la carte v3) : en attente de validation.
 - À faire : valider la version finale, écrire les légendes, publier sur les 3 réseaux.
 
 ## Agent monteur
