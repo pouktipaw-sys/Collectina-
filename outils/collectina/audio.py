@@ -14,7 +14,8 @@ def load(path, start=None, dur=None, loudnorm=True):
     return np.frombuffer(subprocess.run(cmd, capture_output=True, check=True).stdout, np.float32).copy()
 
 class Mix:
-    def __init__(self, dur):
+    def __init__(self, dur, sfx=1.0):
+        self.sfx = sfx   # volume des bruitages (whoosh, pop, carillon) : 1 = normal, 0.3 = très léger (ASMR)
         self.dur = dur; self.n = int(dur * SR); self.x = np.zeros(self.n, np.float32); self.rng = np.random.default_rng(1)
 
     def add(self, sig, t, fade=0.012):
@@ -32,16 +33,16 @@ class Mix:
         L = int(d * SR); x = self.rng.standard_normal(L).astype(np.float32); env = np.sin(np.linspace(0, np.pi, L)) ** 2
         y = np.zeros(L, np.float32); al = np.linspace(0.02, 0.35, L); acc = 0.0
         for i in range(L): acc += al[i] * (x[i] - acc); y[i] = acc
-        self.add(y / (np.abs(y).max() + 1e-9) * env * g, t, 0)
+        self.add(y / (np.abs(y).max() + 1e-9) * env * g * self.sfx, t, 0)
 
     def pop(self, t, g=0.13, f0=1000):
         tt = np.arange(int(0.09 * SR)) / SR
-        self.add((np.sin(2 * np.pi * (f0 * tt + 2500 * tt ** 2)) * np.exp(-tt * 45) * g).astype(np.float32), t, 0)
+        self.add((np.sin(2 * np.pi * (f0 * tt + 2500 * tt ** 2)) * np.exp(-tt * 45) * g * self.sfx).astype(np.float32), t, 0)
 
     def chime(self, t, g=0.07):
         for k, f in enumerate([1318.5, 1568, 2093, 2637]):
             tt = np.arange(int(0.8 * SR)) / SR
-            self.add((np.sin(2 * np.pi * f * tt) * np.exp(-tt * 5) * g).astype(np.float32), t + k * 0.06, 0)
+            self.add((np.sin(2 * np.pi * f * tt) * np.exp(-tt * 5) * g * self.sfx).astype(np.float32), t + k * 0.06, 0)
 
     def transition(self, t0, t1):
         """Bruitages de la transition bulle : whoosh à l'entrée, whoosh + carillon à la sortie."""

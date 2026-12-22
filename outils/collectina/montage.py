@@ -28,6 +28,7 @@ Variables d'un plan (seule SHOTS est obligatoire) :
     MUSIC        musique de fond douce (baisse sous la voix) ; MUSIC_VOL (0.30)
     HOOK(fr, shot_index, t_src) -> fr   traitement d'image optionnel (ex. cacher une carte)
     EXTRA_DRAW(ov, t)  habillage maison du plan, dessiné sous le cadre néon (sans bruitage)
+    SFX_VOL      volume des bruitages maison (défaut 1 ; 0.3 = très léger, pour l'ASMR)
     VOICE_NORM   False : la voix (ou le son des rushs) n'est pas renormalisée au chargement (défaut True)
 """
 import sys, os, math, runpy
@@ -110,7 +111,7 @@ def overlay(P, t, dur, caps):
     return ov
 
 def build_audio(P, path, dur):
-    m = A.Mix(dur)
+    m = A.Mix(dur, P.get("SFX_VOL", 1.0))
     if P.get("VOICE"):
         vo = A.load(P["VOICE"], loudnorm=P.get("VOICE_NORM", True))
         m.voice_pieces(vo, P.get("VOICE_PIECES") or [(0, len(vo) / A.SR, 0.3)])
