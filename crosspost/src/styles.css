@@ -174,3 +174,6 @@ select { width: 100%; font: inherit; border: 1px solid var(--line); border-radiu
 .cover-slot { display: flex; gap: 12px; align-items: center; margin: 8px 0; }
 .cover-slot img, .cover-empty { width: 64px; height: 96px; object-fit: cover; border-radius: 10px; background: var(--bg); display: grid; place-items: center; font-size: 22px; flex: none; }
 .recap-cover { width: 54px; height: 80px; object-fit: cover; border-radius: 8px; }
+
+.card.how ol, .card ol { padding-left: 1.2em; margin: 0.4em 0 0.8em; }
+.card.how li, .card ol li { margin: 0.35em 0; }

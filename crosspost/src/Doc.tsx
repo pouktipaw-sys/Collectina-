@@ -2,11 +2,15 @@ import { marked } from 'marked'
 import guide from '../GUIDE.md?raw'
 import confidentialite from './pages/confidentialite.md?raw'
 import conditions from './pages/conditions.md?raw'
+import terms from './pages/terms.md?raw'
+import privacy from './pages/privacy.md?raw'
 
 export const DOCS: Record<string, string> = {
   '/guide': guide,
   '/confidentialite': confidentialite,
   '/conditions': conditions,
+  '/terms': terms,
+  '/privacy': privacy,
 }
 
 // Pages publiques (lisibles sans mot de passe, exigées par TikTok, Meta et Google).

@@ -164,6 +164,9 @@ function Logo({ big = false }: { big?: boolean }) {
   )
 }
 
+const EN = typeof navigator !== 'undefined' && !navigator.language.toLowerCase().startsWith('fr')
+const t = (fr: string, en: string) => (EN ? en : fr)
+
 function Auth({ onOk }: { onOk: (c: api.Connections) => void }) {
   const resetToken = new URLSearchParams(location.search).get('reset')
   const [mode, setMode] = useState<'login' | 'signup' | 'forgot' | 'reset'>(resetToken ? 'reset' : 'signup')
@@ -185,7 +188,7 @@ function Auth({ onOk }: { onOk: (c: api.Connections) => void }) {
     try {
       if (mode === 'forgot') {
         await api.forgot(email)
-        setInfo('Si un compte existe avec cette adresse, un e-mail vient de partir. Regarde aussi dans les spams.')
+        setInfo(t('Si un compte existe avec cette adresse, un e-mail vient de partir. Regarde aussi dans les spams.', 'If an account exists for this address, an e-mail is on its way. Check your spam folder too.'))
         return
       }
       if (mode === 'reset') {
@@ -201,16 +204,16 @@ function Auth({ onOk }: { onOk: (c: api.Connections) => void }) {
   }
   const label =
     mode === 'signup'
-      ? 'Créer mon compte'
+      ? t('Créer mon compte', 'Create my account')
       : mode === 'login'
-        ? 'Se connecter'
+        ? t('Se connecter', 'Log in')
         : mode === 'forgot'
-          ? 'Envoyer le lien'
-          : 'Enregistrer le mot de passe'
+          ? t('Envoyer le lien', 'Send the link')
+          : t('Enregistrer le mot de passe', 'Save the password')
   return (
     <div className="app login">
       <Logo big />
-      <p className="tagline">Publie ta vidéo sur TikTok, Instagram et YouTube Shorts en un seul clic.</p>
+      <p className="tagline">{t('Publie ta vidéo sur TikTok, Instagram et YouTube Shorts en un seul clic.', 'Publish your video to TikTok, Instagram Reels and YouTube Shorts in one click.')}</p>
       <div className="platforms-row">
         {PLATFORMS.map((p) => (
           <span key={p} className="chip">
@@ -222,25 +225,25 @@ function Auth({ onOk }: { onOk: (c: api.Connections) => void }) {
         {mode === 'signup' || mode === 'login' ? (
           <div className="seg">
             <button type="button" className={mode === 'signup' ? 'on' : ''} onClick={() => go('signup')}>
-              Créer un compte
+              {t('Créer un compte', 'Sign up')}
             </button>
             <button type="button" className={mode === 'login' ? 'on' : ''} onClick={() => go('login')}>
-              Se connecter
+              {t('Se connecter', 'Log in')}
             </button>
           </div>
         ) : (
-          <h2>{mode === 'forgot' ? 'Mot de passe oublié' : 'Nouveau mot de passe'}</h2>
+          <h2>{mode === 'forgot' ? t('Mot de passe oublié', 'Forgot password') : t('Nouveau mot de passe', 'New password')}</h2>
         )}
-        {mode === 'forgot' && <p className="hint">Indique ton e-mail : on t’envoie un lien pour choisir un nouveau mot de passe.</p>}
+        {mode === 'forgot' && <p className="hint">{t('Indique ton e-mail : on t’envoie un lien pour choisir un nouveau mot de passe.', 'Enter your e-mail: we will send you a link to choose a new password.')}</p>}
         {mode !== 'reset' && (
           <>
-            <label>E-mail</label>
+            <label>{t('E-mail', 'E-mail')}</label>
             <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
           </>
         )}
         {mode !== 'forgot' && (
           <>
-            <label>{mode === 'reset' ? 'Nouveau mot de passe' : 'Mot de passe'}</label>
+            <label>{mode === 'reset' ? t('Nouveau mot de passe', 'New password') : t('Mot de passe', 'Password')}</label>
             <input
               type="password"
               autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
@@ -250,7 +253,7 @@ function Auth({ onOk }: { onOk: (c: api.Connections) => void }) {
           </>
         )}
         {(mode === 'signup' || mode === 'reset') && (
-          <p className="hint">8 caractères minimum. Tu restes connecté·e sur cet appareil.</p>
+          <p className="hint">{t('8 caractères minimum. Tu restes connecté·e sur cet appareil.', 'At least 8 characters. You stay logged in on this device.')}</p>
         )}
         {err && <p className="error">{err}</p>}
         {info && <p className="ok-text">{info}</p>}
@@ -262,7 +265,7 @@ function Auth({ onOk }: { onOk: (c: api.Connections) => void }) {
         </button>
         {mode === 'login' && (
           <button type="button" className="link" onClick={() => go('forgot')}>
-            Mot de passe oublié ?
+            {t('Mot de passe oublié ?', 'Forgot password?')}
           </button>
         )}
         {(mode === 'forgot' || mode === 'reset') && (
@@ -274,10 +277,20 @@ function Auth({ onOk }: { onOk: (c: api.Connections) => void }) {
               go('login')
             }}
           >
-            ← Retour à la connexion
+            {t('← Retour à la connexion', '← Back to log in')}
           </button>
         )}
       </form>
+      <div className="card how">
+        <h2>{t('Comment ça marche', 'How it works')}</h2>
+        <ol>
+          <li>{t('Crée ton compte avec ton e-mail.', 'Create an account with your e-mail address.')}</li>
+          <li>{t('Connecte tes comptes avec les pages de connexion officielles de TikTok, Instagram et YouTube.', 'Connect your accounts with the official TikTok, Instagram and YouTube log-in pages.')}</li>
+          <li>{t('Envoie une vidéo, écris une légende par réseau, choisis la confidentialité et la miniature.', 'Upload one video, write a caption for each network, choose the privacy settings and a cover.')}</li>
+          <li>{t('Vérifie et confirme : crossloader publie sur chaque réseau via leurs API officielles.', 'Review and confirm: crossloader posts the video to each network through their official APIs.')}</li>
+        </ol>
+        <p className="hint">{t('Rien n’est publié sans ta confirmation. Tu peux déconnecter un compte à tout moment.', 'Nothing is ever posted without your explicit confirmation. You can disconnect any account at any time.')}</p>
+      </div>
       <Legal />
     </div>
   )
@@ -286,7 +299,15 @@ function Auth({ onOk }: { onOk: (c: api.Connections) => void }) {
 function Legal() {
   return (
     <p className="legal">
-      <a href="/guide">Guide</a> · <a href="/confidentialite">Confidentialité</a> · <a href="/conditions">Conditions</a>
+      {EN ? (
+        <>
+          <a href="/guide">Guide</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a>
+        </>
+      ) : (
+        <>
+          <a href="/guide">Guide</a> · <a href="/confidentialite">Confidentialité</a> · <a href="/conditions">Conditions</a>
+        </>
+      )}
     </p>
   )
 }
