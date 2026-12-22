@@ -26,6 +26,7 @@ Variables d'un plan (seule SHOTS est obligatoire) :
     CAP_CUTS     [t, ...]  instants où un sous-titre en cours disparaît (ex. début d'un plan « mystère »)
     SUBSCRIBE    t  sticker « abonne-toi » à partir de t
     MUSIC        musique de fond douce (baisse sous la voix) ; MUSIC_VOL (0.30)
+    CROPS        {index_plan: (cx, cy, zoom)}  recadrage fixe fait dans la source pleine définition (net)
     HOOK(fr, shot_index, t_src) -> fr   traitement d'image optionnel (ex. cacher une carte)
     EXTRA_DRAW(ov, t)  habillage maison du plan, dessiné sous le cadre néon (sans bruitage)
     SFX_VOL      volume des bruitages maison (défaut 1 ; 0.3 = très léger, pour l'ASMR)
@@ -143,7 +144,7 @@ def render(plan_path, out, preview=True, stills=None):
     for si, ((src, a, b), st) in enumerate(zip(P["SHOTS"], starts)):
         nfr = int(round((st + b - a) * FPS)) - int(round(st * FPS))
         need = (not stills) or any(st - 0.1 <= s < st + (b - a) + 0.1 for s in stills)
-        frs = R.frames(src, a, b - a + 0.1, FPS) if need else None
+        frs = R.frames(src, a, b - a + 0.1, FPS, crop=(P.get("CROPS") or {}).get(si)) if need else None
         for k in range(nfr):
             t = fi / FPS; fi += 1
             if stills and not any(abs(t - s) < 0.5 / FPS for s in stills): continue

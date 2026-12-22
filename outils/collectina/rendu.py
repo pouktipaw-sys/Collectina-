@@ -9,10 +9,16 @@ def probe(path):
     d = dict(l.split("=", 1) for l in out.split() if "=" in l)
     return {"duration": float(d.get("duration", 0)), "fps": d.get("r_frame_rate")}
 
-def frames(path, t0, dur, fps=30, size=(W, H)):
-    """Images RGB (numpy) d'un rush, recadrées en vertical plein écran (la rotation du téléphone est gérée par ffmpeg)."""
+def frames(path, t0, dur, fps=30, size=(W, H), crop=None):
+    """Images RGB (numpy) d'un rush, recadrées en vertical plein écran (la rotation du téléphone est gérée par ffmpeg).
+    crop = (cx, cy, zoom) : recadrage fixe fait dans la source à pleine définition (ex. 4K), centré sur (cx, cy) en fraction,
+    gardant 1/zoom de l'image : bien plus net que d'agrandir l'image déjà réduite."""
     t0 = max(0.0, round(t0, 4))   # align_cuts peut donner -1e-16 : ffmpeg ne rend alors aucune image
-    vf = f"fps={fps},scale={size[0]}:{size[1]}:force_original_aspect_ratio=increase,crop={size[0]}:{size[1]}"
+    pre = ""
+    if crop:
+        cx, cy, z = crop
+        pre = (f"crop=iw/{z}:ih/{z}:min(max(iw*{cx}-iw/{z}/2\\,0)\\,iw-iw/{z}):min(max(ih*{cy}-ih/{z}/2\\,0)\\,ih-ih/{z}),")
+    vf = f"fps={fps},{pre}scale={size[0]}:{size[1]}:force_original_aspect_ratio=increase:flags=lanczos,crop={size[0]}:{size[1]}"
     raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(t0), "-i", path, "-t", str(dur), "-vf", vf, "-an", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
                          capture_output=True).stdout
     return np.frombuffer(raw, np.uint8).reshape(-1, size[1], size[0], 3)
