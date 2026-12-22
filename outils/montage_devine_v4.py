@@ -63,7 +63,10 @@ def her(n, a, b):
 def build_audio(path):
     vo = np.zeros(int(T_END * SR), np.float32)
     def put(t, sig): s = int(t * SR); vo[s:s + len(sig)] += sig[:len(vo) - s]
-    put(0.15, her(*V3.VO_INTRO))                                  # intro : sa voix
+    if os.environ.get("INTRO_IA"):                                # intro : sa voix IA (demandée : « morjinho swag »)
+        x = _load(os.environ["INTRO_IA"]); x = x[np.nonzero(np.abs(x) > 0.01)[0][0]:]; put(0.15, x / (np.abs(x).max() + 1e-9) * 0.7)
+    else:
+        put(0.15, her(*V3.VO_INTRO))                              # intro : sa vraie voix
     if NOMS:                                                      # option voix IA (non utilisée par défaut)
         x = _load(NOMS); b = os.environ.get("NOMS_BORNES")       # « a-b,a-b,... » en s (horodatage ElevenLabs) ; sinon découpe aux silences
         parts = [x[int(float(u) * SR):int(float(v) * SR)] for u, v in (p.split("-") for p in b.split(","))] if b else split_names(x)
