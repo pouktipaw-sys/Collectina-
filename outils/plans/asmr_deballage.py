@@ -2,7 +2,9 @@
 # - Coupes courtes (~0,6 s), révélations un peu plus longues (~1,4 s) ; ordre des rushs respecté ; ~20 s pour tourner en boucle.
 # - Jamais la carte retournée (dos Pokémon dans la boîte) : seulement colis, boîtes, mains et cartes face visible.
 # - Recadrage fixe serré et centré sur la carte (HOOK), sans aucun mouvement ; pas le pull ni les genoux.
-# - Son : vrai son des rushs + petits sons cute maison (pop, étincelles) ; pas de voix, pas de musique.
+# - Son ASMR : vrai son des rushs adouci (compression douce, pics limités, -27 LUFS) ; sons maison presque inaudibles ;
+#   pas de voix, pas de musique. Fichiers asmr_soft_IMG_x.wav : asmr_IMG_x.wav passé dans
+#   acompressor=threshold=-30dB:ratio=3:attack=3:release=150:makeup=1,alimiter=limit=0.4,lowpass=f=14000,loudnorm=I=-27:TP=-6:LRA=7
 # - DA rose : cadre néon, néon titre, flash rose à chaque carte, pastille de note, bandeau nom, stickers en biais, « abonne-toi ».
 import os, math, wave
 import numpy as np, cv2
@@ -14,19 +16,19 @@ V = {n: f"{SRC}/IMG_{n}.mp4" for n in NS}
 # ---------------------------------------------------------------- son des rushs, mis bout à bout dans un seul fichier
 SR = 48000; OFF, _t = {}, 0.0
 for n in NS:
-    with wave.open(f"{SRC}/asmr_IMG_{n}.wav") as w: d = w.getnframes() / w.getframerate()
+    with wave.open(f"{SRC}/asmr_soft_IMG_{n}.wav") as w: d = w.getnframes() / w.getframerate()
     OFF[n] = _t; _t += math.ceil(d) + 1
-VOICE = f"{SRC}/asmr_tout_v2.wav"
+VOICE = f"{SRC}/asmr_tout_doux.wav"
 if not os.path.exists(VOICE):
     parts, cur = [], 0
     for n in NS:
-        with wave.open(f"{SRC}/asmr_IMG_{n}.wav") as w: x = np.frombuffer(w.readframes(w.getnframes()), np.int16)
+        with wave.open(f"{SRC}/asmr_soft_IMG_{n}.wav") as w: x = np.frombuffer(w.readframes(w.getnframes()), np.int16)
         pad = int(round(OFF[n] * SR)) - cur; parts += [np.zeros(pad, np.int16), x]; cur += pad + len(x)
     with wave.open(VOICE, "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes(np.concatenate(parts).tobytes())
 VOICE_NORM = False
 MUSIC = None
-SFX_VOL = 0.55          # sons cute audibles mais doux
+SFX_VOL = 0.10          # sons maison à peine perceptibles : c'est le vrai son qui compte (ASMR)
 
 # ---------------------------------------------------------------- déroulé : (rush, début, fin, centre_x, centre_y[, carte])
 # carte = (n°, nom, série, note, mention)
