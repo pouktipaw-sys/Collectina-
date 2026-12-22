@@ -2,7 +2,9 @@
   1. SA vraie voix partout (intro et noms des Pokémon, prises de la v3) : pas de voix IA ;
   2. un bruitage de CHRONO (tic-tac) pendant les 3 indices de chaque carte, qui accélère sur la fin, puis le « ding » de la révélation.
 Usage : DEVINE_S=dossier python3 montage_devine_v4.py SORTIE.mp4 [--preview]
-  (NOMS_IA=noms.mp3 : option, remplace les noms par une voix IA ; seulement si l'utilisatrice le demande)
+  (NOMS_IA=noms.mp3 : option, remplace les noms par une voix IA ; seulement si l'utilisatrice le demande.
+   Le 22/12 elle l'a demandé avec SA voix clonée « POUK vraie voix » : montage/devine/noms_voix_pouk.mp3,
+   NOMS_BORNES=0-0.66,0.78-1.26,1.42-2.16,2.23-2.84,2.94-3.45,3.46-4.18)
 """
 import math, os, subprocess, sys, wave
 import numpy as np
@@ -63,7 +65,9 @@ def build_audio(path):
     def put(t, sig): s = int(t * SR); vo[s:s + len(sig)] += sig[:len(vo) - s]
     put(0.15, her(*V3.VO_INTRO))                                  # intro : sa voix
     if NOMS:                                                      # option voix IA (non utilisée par défaut)
-        names = [nm / (np.abs(nm).max() + 1e-9) * 0.7 for nm in split_names(_load(NOMS))]
+        x = _load(NOMS); b = os.environ.get("NOMS_BORNES")       # « a-b,a-b,... » en s (horodatage ElevenLabs) ; sinon découpe aux silences
+        parts = [x[int(float(u) * SR):int(float(v) * SR)] for u, v in (p.split("-") for p in b.split(","))] if b else split_names(x)
+        names = [nm / (np.abs(nm).max() + 1e-9) * 0.7 for nm in parts]
     else:                                                         # noms : sa voix (prises de la v3)
         names = [her(*v) for v in V3.VO_NAMES]
     for i, nm in enumerate(names): put(INTRO + i * SEG + 3 * CLUE + 0.15, nm)
