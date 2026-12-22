@@ -45,7 +45,7 @@ def chrono():
     def click(f): return (np.sin(2 * math.pi * f * tt) * np.exp(-tt * 90) + 0.3 * np.random.default_rng(int(f)).normal(0, 1, len(tt)) * np.exp(-tt * 300)).astype(np.float32)
     tic, tac = click(2600), click(1700)
     for i in range(len(CARDS)):
-        s0 = INTRO + i * SEG; t = s0 + 0.25; k = 0; end = s0 + 3 * CLUE - 0.1
+        s0 = INTRO + i * SEG; t = s0 + (0.9 if i == 0 else 0.25); k = 0; end = s0 + 3 * CLUE - 0.1   # carte 1 : pas de tic-tac sur la fin de l'intro
         while t < end:
             sig = tic if k % 2 == 0 else tac; a = int(t * SR); out[a:a + len(sig)] += 0.16 * sig[:len(out) - a]
             t += 0.25 if t > end - 2.0 else 0.5; k += 1
@@ -60,17 +60,23 @@ def her(n, a, b):
     f = int(0.03 * SR); seg[:f] *= np.linspace(0, 1, f); seg[-f:] *= np.linspace(1, 0, f)
     return seg * 1.2
 
+def _ia(x):
+    """Extrait de voix IA : départ juste avant le son (sans couper la 1re consonne), fondus doux, niveau régulier."""
+    on = np.nonzero(np.abs(x) > 0.003)[0]; x = x[max(0, on[0] - int(0.04 * SR)):on[-1] + int(0.06 * SR)].copy() if len(on) else x.copy()
+    f = min(int(0.015 * SR), len(x) // 4); x[:f] *= np.linspace(0, 1, f); x[-f:] *= np.linspace(1, 0, f)
+    return x / (np.abs(x).max() + 1e-9) * 0.7
+
 def build_audio(path):
     vo = np.zeros(int(T_END * SR), np.float32)
     def put(t, sig): s = int(t * SR); vo[s:s + len(sig)] += sig[:len(vo) - s]
     if os.environ.get("INTRO_IA"):                                # intro : sa voix IA (demandée : « morjinho swag »)
-        x = _load(os.environ["INTRO_IA"]); x = x[np.nonzero(np.abs(x) > 0.01)[0][0]:]; put(0.15, x / (np.abs(x).max() + 1e-9) * 0.7)
+        put(0.15, _ia(_load(os.environ["INTRO_IA"])))
     else:
         put(0.15, her(*V3.VO_INTRO))                              # intro : sa vraie voix
     if NOMS:                                                      # option voix IA (non utilisée par défaut)
         x = _load(NOMS); b = os.environ.get("NOMS_BORNES")       # « a-b,a-b,... » en s (horodatage ElevenLabs) ; sinon découpe aux silences
         parts = [x[int(float(u) * SR):int(float(v) * SR)] for u, v in (p.split("-") for p in b.split(","))] if b else split_names(x)
-        names = [nm / (np.abs(nm).max() + 1e-9) * 0.7 for nm in parts]
+        names = [_ia(nm) for nm in parts]
     else:                                                         # noms : sa voix (prises de la v3)
         names = [her(*v) for v in V3.VO_NAMES]
     for i, nm in enumerate(names): put(INTRO + i * SEG + 3 * CLUE + 0.15, nm)
