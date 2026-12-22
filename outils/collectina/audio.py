@@ -22,7 +22,8 @@ class Mix:
         sig = sig.copy(); f = min(len(sig) // 4, int(fade * SR))
         if f: sig[:f] *= np.linspace(0, 1, f); sig[-f:] *= np.linspace(1, 0, f)
         s = int(t * SR)
-        if s >= self.n: return
+        if s < 0: sig = sig[-s:]; s = 0   # son qui commencerait avant 0 s (ex. whoosh d'un flash tout au début) : on coupe le début
+        if s >= self.n or not len(sig): return
         self.x[s:s + len(sig)] += sig[:self.n - s]
 
     def voice_pieces(self, vo, pieces):
