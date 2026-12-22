@@ -17,6 +17,8 @@ V = {n: f"{SRC}/IMG_{n}.mp4" for n in NS}
 _UPL = "/mnt/user-data/uploads"
 ORIG = {1781: f"{_UPL}/ed21a58a-9397-4189-a448-380e85a1f51e/IMG_1781.MOV", 1783: f"{_UPL}/06f8378e-040f-42e8-970a-983b60e401b0/IMG_1783.MOV",
         1784: f"{_UPL}/8903e16d-1d18-49f3-a7de-15023811c905/IMG_1784.MOV", 1788: f"{_UPL}/87fac9e5-86cd-45c7-967f-3021dbafbaa3/IMG_1788.MOV"}
+# IMG_1786 en 1080x1920 : renvoyé le 22/12 en 9 morceaux (1222_23-1 à 9), recollés dans l'ordre -> mêmes minutages que l'ancien 540x960
+ORIG[1786] = os.environ.get("ASMR_1786", "/tmp/claude-0/s/705508405350/scratchpad/nr/IMG_1786_hd.mp4")
 if os.environ.get("ASMR_ORIG"): ORIG = {n: f"{os.environ['ASMR_ORIG']}/IMG_{n}.MOV" for n in ORIG}
 UP = os.environ.get("ASMR_UP", f"{SRC}/up")
 ZOOM = 1.35
