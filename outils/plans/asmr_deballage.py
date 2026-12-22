@@ -32,7 +32,12 @@ SFX_VOL = 0.10          # sons maison à peine perceptibles : c'est le vrai son 
 
 # ---------------------------------------------------------------- déroulé : (rush, début, fin, centre_x, centre_y[, carte])
 # carte = (n°, nom, série, note, mention)
-SEQ = [
+# hook visuel (avant le déballage) : les 5 cartes défilent très vite, puis la collection
+HOOK_SEQ = [
+    (1783, 61.00, 61.30, .60, .42), (1784, 28.20, 28.50, .55, .42), (1786, 98.80, 99.10, .40, .42),
+    (1786, 118.80, 119.10, .50, .40), (1786, 147.20, 147.50, .50, .42), (1788, 1.00, 1.50, .42, .42),
+]
+SEQ = HOOK_SEQ + [
     (1781, 0.50, 1.10, .40, .42), (1781, 9.80, 10.40, .55, .40), (1781, 11.00, 11.60, .55, .40),          # colis SFG
     (1783, 9.20, 9.80, .55, .42), (1783, 21.80, 22.40, .55, .42),
     (1783, 26.20, 26.80, .60, .42), (1783, 31.00, 31.60, .50, .42), (1783, 35.00, 35.60, .55, .42),       # carte 1
@@ -63,18 +68,29 @@ for it in SEQ:
         STICKERS.append((t + 0.15, t + d, f"carte {k}/5", 300, 330, -6))
     t += b - a
 END = t - 2.8
+T_HOOK = sum(b - a for _, a, b, *_ in HOOK_SEQ)
+FLASHES = [0.03] + FLASHES
 DUR = t + TAIL
 
-NEON = [(0.05, 1.70, ["unboxing", "ASMR"], 360, 120)]
-STICKERS = [(0.25, 1.70, "5 cartes gradées", 560, 1500, -4)] + STICKERS + [(END + 0.15, DUR, "ta préférée ?", 560, 330, -4)]
+NEON = [(0.05, T_HOOK, ["unboxing", "ASMR"], 360, 120)]
+STICKERS = [(0.25, T_HOOK, "5 cartes gradées", 560, 1500, -4)] + STICKERS + [(END + 0.15, DUR, "ta préférée ?", 560, 330, -4)]
 SUBSCRIBE = END + 0.60
 
 # ---------------------------------------------------------------- recadrage fixe centré sur la carte + lumière à peine relevée
 ZOOM = 1.35
+# lumière tamisée : un peu plus sombre, chaude et douce (hautes lumières adoucies) + léger vignettage
 _x = np.arange(256) / 255.0
-_LUT = (np.clip(0.80 * np.clip(_x * 1.03, 0, 1) + 0.20 * (1 - (1 - np.clip(_x * 1.03, 0, 1)) ** 1.6), 0, 1) * 255).astype(np.uint8)
+_y = np.clip(_x * 0.95, 0, 1) ** 1.06
+_y = _y - 0.10 * np.clip(_y - 0.75, 0, 1)
+_LUT = np.stack([(np.clip(_y * k, 0, 1) * 255).astype(np.uint8) for k in (1.03, 1.0, 0.95)], 1).reshape(256, 1, 3)
+_VIG = {}
+def _vig(h, w):
+    if (h, w) not in _VIG:
+        yy, xx = np.mgrid[0:h, 0:w]; r = np.sqrt(((xx - w / 2) / (w / 2)) ** 2 + ((yy - h / 2) / (h / 2)) ** 2) / math.sqrt(2)
+        _VIG[(h, w)] = (1 - 0.22 * np.clip((r - 0.45) / 0.55, 0, 1) ** 1.5)[..., None].astype(np.float32)
+    return _VIG[(h, w)]
 def HOOK(fr, si, ts):
     h, w = fr.shape[:2]; cw, ch = int(w / ZOOM), int(h / ZOOM); cx, cy = CENTERS[si]
     x0 = int(min(max(w * cx - cw / 2, 0), w - cw)); y0 = int(min(max(h * cy - ch / 2, 0), h - ch))
     out = cv2.resize(np.ascontiguousarray(fr[y0:y0 + ch, x0:x0 + cw]), (w, h), interpolation=cv2.INTER_LANCZOS4)
-    return cv2.LUT(out, _LUT)
+    return (cv2.LUT(out, _LUT).astype(np.float32) * _vig(h, w)).astype(np.uint8)
