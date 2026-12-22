@@ -27,6 +27,8 @@ Variables d'un plan (seule SHOTS est obligatoire) :
     SUBSCRIBE    t  sticker « abonne-toi » à partir de t
     MUSIC        musique de fond douce (baisse sous la voix) ; MUSIC_VOL (0.30)
     HOOK(fr, shot_index, t_src) -> fr   traitement d'image optionnel (ex. cacher une carte)
+    EXTRA_DRAW(ov, t)  habillage maison du plan, dessiné sous le cadre néon (sans bruitage)
+    VOICE_NORM   False : la voix (ou le son des rushs) n'est pas renormalisée au chargement (défaut True)
 """
 import sys, os, math, runpy
 from PIL import Image
@@ -103,13 +105,14 @@ def overlay(P, t, dur, caps):
         e = dict(P["ENDCARD"]); e.pop("t1", None); ov.alpha_composite(S.endcard(t, e.pop("t0"), **e))
     for (a, b, lines) in P.get("TRANSITIONS", []):
         if a <= t < b: ov.alpha_composite(S.bubble_transition(t, a, b, lines))
+    if P.get("EXTRA_DRAW"): P["EXTRA_DRAW"](ov, t)
     ov.alpha_composite(S.FRAME)
     return ov
 
 def build_audio(P, path, dur):
     m = A.Mix(dur)
     if P.get("VOICE"):
-        vo = A.load(P["VOICE"])
+        vo = A.load(P["VOICE"], loudnorm=P.get("VOICE_NORM", True))
         m.voice_pieces(vo, P.get("VOICE_PIECES") or [(0, len(vo) / A.SR, 0.3)])
     for f, a, b, o in P.get("AUDIO_CLIPS", []): m.add(A.load(f, a, b - a), o, 0.015)
     if P.get("LOGO"): m.chime(P["LOGO"][0] + 0.1)
