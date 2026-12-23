@@ -308,6 +308,15 @@ function Auth({ onOk }: { onOk: (c: api.Connections) => void }) {
           <li><b>YouTube Shorts</b> : {t('titre, description, Short ou vidéo classique, miniature.', 'title, description, Short or regular video, thumbnail.')}</li>
         </ul>
       </div>
+      <div className="card how">
+        <h2>{t('Une vidéo, tous les réseaux', 'One upload, every platform')}</h2>
+        <p>
+          {t(
+            'crossloader est fait pour le crossposting (ou cross-post, multiposting) : tu envoies ta vidéo une fois et tu la publies partout. Publie sur plusieurs réseaux en même temps, partage un TikTok en Reel Instagram, transforme tes Reels en YouTube Shorts, ou publie la même vidéo sur TikTok, Instagram et YouTube sans la renvoyer trois fois.',
+            'crossloader is built for crossposting (also called cross-posting or multiposting): upload a video once and post it everywhere. Post to multiple platforms at the same time, share a TikTok to Instagram Reels, turn your Reels into YouTube Shorts, or publish the same video on TikTok, Instagram and YouTube without re-uploading it three times.',
+          )}
+        </p>
+      </div>
       <div className="card how faq">
         <h2>{t('Questions fréquentes', 'Frequently asked questions')}</h2>
         {FAQ.map(([qfr, afr, qen, aen]) => (
@@ -331,6 +340,8 @@ const FAQ: [string, string, string, string][] = [
    'Can I write a different caption for each network?', 'Yes. You write one main caption and hashtags, then adjust the caption, title and settings for TikTok, Instagram and YouTube before posting.'],
   ['Je peux choisir la miniature ?', 'Oui. La même photo partout ou une par réseau, et l’image de la vidéo à utiliser pour TikTok.',
    'Can I choose the cover image?', 'Yes. You can use the same cover photo everywhere or one per network, and pick the TikTok cover frame from the video.'],
+  ['Je peux partager un TikTok en Reel Instagram et en YouTube Short ?', 'Oui. Tu envoies ta vidéo une fois et crossloader la publie sur TikTok, Instagram Reels et YouTube Shorts : pas besoin de la télécharger et de la renvoyer sur chaque réseau.',
+   'Can I share a TikTok to Instagram Reels and YouTube Shorts?', 'Yes. Upload your video once and crossloader posts it to TikTok, Instagram Reels and YouTube Shorts, so you can repost the same short video on every platform without downloading and re-uploading it.'],
   ['C’est quoi le crossposting ?', 'Le crossposting (ou cross-post), c’est publier le même contenu sur plusieurs réseaux. Avec crossloader, tu publies une vidéo courte sur TikTok, Instagram Reels et YouTube Shorts en une fois, avec une légende et des réglages adaptés à chaque réseau.',
    'What is crossposting?', 'Crossposting (or cross-posting) means publishing the same content on several social networks. With crossloader you crosspost one short video to TikTok, Instagram Reels and YouTube Shorts at once, while keeping a caption and settings adapted to each platform.'],
   ['Quelque chose peut être publié sans mon accord ?', 'Non. Rien n’est publié sans ta confirmation, et tu peux déconnecter un compte à tout moment.',
