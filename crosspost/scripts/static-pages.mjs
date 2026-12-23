@@ -36,10 +36,11 @@ const logo = `<a href="/" style="text-decoration:none"><h1 class="logo"><img cla
 const legal = `<p class="legal"><a href="/terms">Terms of Service</a> · <a href="/privacy">Privacy Policy</a> · <a href="/conditions">Conditions</a> · <a href="/confidentialite">Confidentialité</a></p>`
 
 const faq = [
-  ['What is crossloader?', 'crossloader is a web app that lets creators publish the same short video to TikTok, Instagram Reels and YouTube Shorts in one step, instead of uploading it three times.'],
+  ['What is crossloader?', 'crossloader is a crossposting web app that lets creators publish the same short video to TikTok, Instagram Reels and YouTube Shorts in one step, instead of uploading it three times.'],
   ['Does crossloader use the official APIs?', 'Yes. Accounts are connected through the official TikTok, Instagram (Meta) and YouTube (Google) log-in pages, and videos are posted through their official APIs. crossloader never asks for your social media passwords.'],
   ['Can I write a different caption for each network?', 'Yes. You write one main caption and hashtags, then adjust the caption, title and settings for TikTok, Instagram and YouTube before posting.'],
   ['Can I choose the cover image?', 'Yes. You can use the same cover photo everywhere or one per network, and pick the TikTok cover frame from the video.'],
+  ['What is crossposting?', 'Crossposting (or cross-posting) means publishing the same content on several social networks. With crossloader you crosspost one short video to TikTok, Instagram Reels and YouTube Shorts at once, while keeping a caption and settings adapted to each platform.'],
   ['Is anything posted without my approval?', 'No. Nothing is ever posted without your explicit confirmation, and you can disconnect any account at any time.'],
 ]
 const home = `<div class="app login">
@@ -57,7 +58,7 @@ const home = `<div class="app login">
 <p><a class="btn primary" href="/">Sign up or log in</a></p>
 </div>
 <div class="card">
-<h2>Cross-post short videos without re-uploading</h2>
+<h2>Crossposting made simple: cross-post short videos without re-uploading</h2>
 <ul>
 <li><b>TikTok</b>: caption, privacy level, comments, duet and stitch settings, commercial content disclosure.</li>
 <li><b>Instagram Reels</b>: caption, hashtags and cover image.</li>
@@ -73,8 +74,8 @@ ${legal}
 writeFileSync(
   'dist/index.html',
   fill(home, {
-    title: 'crossloader: post to TikTok, Instagram Reels and YouTube Shorts at once',
-    description: 'Upload one short video and publish it to TikTok, Instagram Reels and YouTube Shorts in one click, with a caption, cover and settings for each network.',
+    title: 'crossloader: crossposting app for TikTok, Instagram Reels and YouTube Shorts',
+    description: 'crossloader is a crossposting app: upload one short video and cross-post it to TikTok, Instagram Reels and YouTube Shorts in one click, with a caption, cover and settings for each network.',
     path: '/',
     jsonld: [
       { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'crossloader', url: SITE + '/', applicationCategory: 'MultimediaApplication', operatingSystem: 'Web', description: 'Publish one short video to TikTok, Instagram Reels and YouTube Shorts in one click.' },

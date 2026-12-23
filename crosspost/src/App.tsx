@@ -301,7 +301,7 @@ function Auth({ onOk }: { onOk: (c: api.Connections) => void }) {
         <p className="hint">{t('Rien n’est publié sans ta confirmation. Tu peux déconnecter un compte à tout moment.', 'Nothing is ever posted without your explicit confirmation. You can disconnect any account at any time.')}</p>
       </div>
       <div className="card how">
-        <h2>{t('Publie tes vidéos courtes partout sans les renvoyer', 'Cross-post short videos without re-uploading')}</h2>
+        <h2>{t('Crossposting simple : publie tes vidéos courtes partout sans les renvoyer', 'Crossposting made simple: cross-post short videos without re-uploading')}</h2>
         <ul>
           <li><b>TikTok</b> : {t('légende, confidentialité, commentaires, duo, collage, contenu commercial.', 'caption, privacy level, comments, duet and stitch settings, commercial content disclosure.')}</li>
           <li><b>Instagram Reels</b> : {t('légende, hashtags et miniature.', 'caption, hashtags and cover image.')}</li>
@@ -323,14 +323,16 @@ function Auth({ onOk }: { onOk: (c: api.Connections) => void }) {
 }
 
 const FAQ: [string, string, string, string][] = [
-  ['C’est quoi crossloader ?', 'Une app web qui publie la même vidéo courte sur TikTok, Instagram Reels et YouTube Shorts en une seule fois, au lieu de l’envoyer trois fois.',
-   'What is crossloader?', 'crossloader is a web app that lets creators publish the same short video to TikTok, Instagram Reels and YouTube Shorts in one step, instead of uploading it three times.'],
+  ['C’est quoi crossloader ?', 'Une app web de crossposting qui publie la même vidéo courte sur TikTok, Instagram Reels et YouTube Shorts en une seule fois, au lieu de l’envoyer trois fois.',
+   'What is crossloader?', 'crossloader is a crossposting web app that lets creators publish the same short video to TikTok, Instagram Reels and YouTube Shorts in one step, instead of uploading it three times.'],
   ['crossloader utilise les API officielles ?', 'Oui. Tes comptes se connectent par les pages officielles de TikTok, Instagram (Meta) et YouTube (Google), et les vidéos passent par leurs API officielles. crossloader ne te demande jamais tes mots de passe.',
    'Does crossloader use the official APIs?', 'Yes. Accounts are connected through the official TikTok, Instagram (Meta) and YouTube (Google) log-in pages, and videos are posted through their official APIs. crossloader never asks for your social media passwords.'],
   ['Je peux écrire une légende différente par réseau ?', 'Oui. Tu écris une légende principale et tes hashtags, puis tu ajustes la légende, le titre et les réglages pour TikTok, Instagram et YouTube avant de publier.',
    'Can I write a different caption for each network?', 'Yes. You write one main caption and hashtags, then adjust the caption, title and settings for TikTok, Instagram and YouTube before posting.'],
   ['Je peux choisir la miniature ?', 'Oui. La même photo partout ou une par réseau, et l’image de la vidéo à utiliser pour TikTok.',
    'Can I choose the cover image?', 'Yes. You can use the same cover photo everywhere or one per network, and pick the TikTok cover frame from the video.'],
+  ['C’est quoi le crossposting ?', 'Le crossposting (ou cross-post), c’est publier le même contenu sur plusieurs réseaux. Avec crossloader, tu publies une vidéo courte sur TikTok, Instagram Reels et YouTube Shorts en une fois, avec une légende et des réglages adaptés à chaque réseau.',
+   'What is crossposting?', 'Crossposting (or cross-posting) means publishing the same content on several social networks. With crossloader you crosspost one short video to TikTok, Instagram Reels and YouTube Shorts at once, while keeping a caption and settings adapted to each platform.'],
   ['Quelque chose peut être publié sans mon accord ?', 'Non. Rien n’est publié sans ta confirmation, et tu peux déconnecter un compte à tout moment.',
    'Is anything posted without my approval?', 'No. Nothing is ever posted without your explicit confirmation, and you can disconnect any account at any time.'],
 ]
