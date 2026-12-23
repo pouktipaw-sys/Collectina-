@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, createHmac, randomBytes, createHash, scryptSync, timingSafeEqual } from 'node:crypto'
-import { del, head, put } from '@vercel/blob'
+import { del, head, list, put } from '@vercel/blob'
 
 export type Platform = 'instagram' | 'youtube' | 'tiktok'
 export const PLATFORMS: Platform[] = ['instagram', 'youtube', 'tiktok']
@@ -96,37 +96,57 @@ export function checkPassword(user: User, password: string): boolean {
   return a.length === b.length && timingSafeEqual(a, b)
 }
 
-async function readEncrypted<T>(path: string): Promise<T | null> {
-  // head() interroge l'API (jamais en cache) ; le paramètre ?v= force le CDN à servir la dernière version
-  // (sinon, après une écriture, on pouvait relire l'ancienne pendant ~60 s : « Non connecté » juste après la connexion).
-  const h = await head(path).catch(() => null)
-  if (!h) return null
-  const r = await fetch(`${h.url}?v=${h.uploadedAt.getTime()}-${randomBytes(4).toString('hex')}`, { cache: 'no-store' }).catch(() => null)
+/* Chaque sauvegarde crée un NOUVEAU fichier (<chemin>.v/<horodatage>.bin) et efface les anciens.
+   On lit toujours le plus récent via list() (API, jamais en cache) : impossible de relire une vieille version
+   depuis le cache du CDN, ce qui affichait « Non connecté » juste après une connexion. */
+const versions = (path: string) => `${path}.v/`
+
+async function fetchDecrypt<T>(url: string): Promise<T | null> {
+  const r = await fetch(url, { cache: 'no-store' }).catch(() => null)
   if (!r || !r.ok) return null
-  const buf = Buffer.from(await r.arrayBuffer())
   try {
-    return JSON.parse(decrypt(buf)) as T
+    return JSON.parse(decrypt(Buffer.from(await r.arrayBuffer()))) as T
   } catch {
     return null
   }
 }
 
+async function readEncrypted<T>(path: string): Promise<T | null> {
+  const { blobs } = await list({ prefix: versions(path) })
+  if (blobs.length) {
+    const last = blobs.reduce((a, b) => (a.pathname > b.pathname ? a : b))
+    return fetchDecrypt<T>(last.url)
+  }
+  // ancien format (un seul fichier réécrit) : on le lit en contournant le cache
+  const h = await head(path).catch(() => null)
+  return h ? fetchDecrypt<T>(`${h.url}?v=${h.uploadedAt.getTime()}-${randomBytes(4).toString('hex')}`) : null
+}
+
 async function writeEncrypted(path: string, data: unknown): Promise<void> {
-  await put(path, encrypt(JSON.stringify(data)), {
+  const name = `${versions(path)}${Date.now()}-${randomBytes(4).toString('hex')}.bin`
+  await put(name, encrypt(JSON.stringify(data)), {
     access: 'public',
     addRandomSuffix: false,
-    allowOverwrite: true,
     contentType: 'application/octet-stream',
-    cacheControlMaxAge: 60,
   })
+  const { blobs } = await list({ prefix: versions(path) })
+  const old = blobs.filter((b) => b.pathname < name).map((b) => b.url)
+  const legacy = await head(path).catch(() => null)
+  if (legacy) old.push(legacy.url)
+  if (old.length) await del(old).catch(() => {})
+}
+
+async function removeEncrypted(path: string): Promise<void> {
+  const { blobs } = await list({ prefix: versions(path) })
+  const urls = blobs.map((b) => b.url)
+  const legacy = await head(path).catch(() => null)
+  if (legacy) urls.push(legacy.url)
+  if (urls.length) await del(urls)
 }
 
 export const findUser = (email: string) => readEncrypted<User>(`secure/users/${emailKey(email)}.bin`)
 export const saveUser = (u: User) => writeEncrypted(`secure/users/${emailKey(u.email)}.bin`, u)
-export const deleteUser = async (email: string) => {
-  const h = await head(`secure/users/${emailKey(email)}.bin`).catch(() => null)
-  if (h) await del(h.url)
-}
+export const deleteUser = (email: string) => removeEncrypted(`secure/users/${emailKey(email)}.bin`)
 
 /* ---------- Sessions (cookie signé) ---------- */
 
