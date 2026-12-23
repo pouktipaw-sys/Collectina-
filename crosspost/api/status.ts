@@ -5,7 +5,7 @@ import { HttpError, isPlatform, json, requireAuth, safe } from './_lib.js'
 // Suivi d'une publication en cours (Instagram prépare la vidéo, TikTok la traite).
 export function GET(request: Request) {
   return safe(async () => {
-    const uid = requireAuth(request)
+    const uid = await requireAuth(request)
     const q = new URL(request.url).searchParams
     const p = q.get('platform')
     const id = q.get('id')

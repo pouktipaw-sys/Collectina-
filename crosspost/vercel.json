@@ -1,6 +1,17 @@
 {
   "functions": {
-    "api/publish.ts": { "maxDuration": 300 }
+    "api/publish.ts": {
+      "maxDuration": 300
+    }
   },
-  "rewrites": [{ "source": "/((?!api/|assets/).*)", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/api/morjex/users/:id",
+      "destination": "/api/morjex/users?id=:id"
+    },
+    {
+      "source": "/((?!api/|assets/).*)",
+      "destination": "/index.html"
+    }
+  ]
 }

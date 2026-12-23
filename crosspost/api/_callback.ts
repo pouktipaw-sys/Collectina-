@@ -1,5 +1,5 @@
 import { DRIVERS } from './_platforms.js'
-import { appUrl, sessionOf, loadStore, redirectUri, saveStore, verifyState, type Platform } from './_lib.js'
+import { appUrl, sessionAllowed, sessionOf, loadStore, redirectUri, saveStore, verifyState, type Platform } from './_lib.js'
 
 /** Retour de la page « Autoriser » : on garde la connexion (chiffrée) et on revient dans l'app. */
 export async function handleCallback(request: Request, p: Platform): Promise<Response> {
@@ -12,7 +12,7 @@ export async function handleCallback(request: Request, p: Platform): Promise<Res
     const state = verifyState(url.searchParams.get('state'))
     if (state.p !== p) throw new Error('Lien de connexion invalide.')
     const s = sessionOf(request)
-    if (!s || s.uid !== state.uid) throw new Error('Reconnecte-toi à ton compte puis recommence.')
+    if (!s || s.uid !== state.uid || !(await sessionAllowed(s))) throw new Error('Reconnecte-toi à ton compte puis recommence.')
     const code = url.searchParams.get('code')
     if (!code) throw new Error('Pas de code reçu.')
     const token = await DRIVERS[p].exchange(code, redirectUri(request, p))

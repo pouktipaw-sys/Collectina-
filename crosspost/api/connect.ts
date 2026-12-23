@@ -4,7 +4,7 @@ import { HttpError, isPlatform, json, redirectUri, requireAuth, safe, signState 
 // Renvoie le lien vers la page « Autoriser » du réseau.
 export function POST(request: Request) {
   return safe(async () => {
-    const uid = requireAuth(request)
+    const uid = await requireAuth(request)
     const { platform } = (await request.json()) as { platform?: string }
     if (!isPlatform(platform)) throw new HttpError('Réseau inconnu.')
     const state = signState({ p: platform, uid })

@@ -18,7 +18,7 @@ interface Body {
 // Publie la vidéo sur UN réseau (l'app appelle cette route une fois par réseau, en parallèle).
 export function POST(request: Request) {
   return safe(async () => {
-    const uid = requireAuth(request)
+    const uid = await requireAuth(request)
     const b = (await request.json()) as Body
     if (!isPlatform(b.platform)) throw new HttpError('Réseau inconnu.')
     if (!isOwnBlobUrl(b.videoUrl, uid)) throw new HttpError('Vidéo invalide.')

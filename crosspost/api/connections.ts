@@ -4,7 +4,7 @@ import { HttpError, PLATFORMS, sessionOf, isPlatform, json, loadStore, redirectU
 // État des connexions + ce qui manque dans les réglages Vercel.
 export function GET(request: Request) {
   return safe(async () => {
-    const uid = requireAuth(request)
+    const uid = await requireAuth(request)
     const store = await loadStore(uid)
     const out: Record<string, unknown> = {}
     for (const p of PLATFORMS) {
@@ -33,7 +33,7 @@ export function GET(request: Request) {
 // Déconnecter un réseau.
 export function DELETE(request: Request) {
   return safe(async () => {
-    const uid = requireAuth(request)
+    const uid = await requireAuth(request)
     const p = new URL(request.url).searchParams.get('platform')
     if (!isPlatform(p)) throw new HttpError('Réseau inconnu.')
     const store = await loadStore(uid)

@@ -1,5 +1,5 @@
 import { handleUpload, type HandleUploadBody } from '@vercel/blob/client'
-import { json, sessionOf } from './_lib.js'
+import { json, sessionAllowed, sessionOf } from './_lib.js'
 
 
 // Donne au navigateur un jeton d'envoi direct vers Vercel Blob (les vidéos ne passent pas par la fonction).
@@ -11,7 +11,7 @@ export async function POST(request: Request): Promise<Response> {
       request,
       onBeforeGenerateToken: async (pathname) => {
         const s = sessionOf(request)
-        if (!s) throw new Error('Connecte-toi à ton compte.')
+        if (!s || !(await sessionAllowed(s))) throw new Error('Connecte-toi à ton compte.')
         if (!pathname.startsWith(`videos/${s.uid}/`) || !/^videos\/[\w-]+\/[\w.-]+$/.test(pathname))
           throw new Error('Nom de fichier invalide.')
         return {

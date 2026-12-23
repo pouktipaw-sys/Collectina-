@@ -76,6 +76,8 @@ export interface User {
   salt: string
   hash: string
   createdAt: number
+  lastLoginAt?: number
+  suspendedAt?: number // compte suspendu depuis la console Morjex
 }
 
 const emailKey = (email: string) => createHash('sha256').update(email.trim().toLowerCase()).digest('hex')
@@ -111,7 +113,7 @@ async function fetchDecrypt<T>(url: string): Promise<T | null> {
   }
 }
 
-async function readEncrypted<T>(path: string): Promise<T | null> {
+export async function readEncrypted<T>(path: string): Promise<T | null> {
   const { blobs } = await list({ prefix: versions(path) })
   if (blobs.length) {
     const last = blobs.reduce((a, b) => (a.pathname > b.pathname ? a : b))
@@ -122,7 +124,7 @@ async function readEncrypted<T>(path: string): Promise<T | null> {
   return h ? fetchDecrypt<T>(`${h.url}?v=${h.uploadedAt.getTime()}-${randomBytes(4).toString('hex')}`) : null
 }
 
-async function writeEncrypted(path: string, data: unknown): Promise<void> {
+export async function writeEncrypted(path: string, data: unknown): Promise<void> {
   const name = `${versions(path)}${Date.now()}-${randomBytes(4).toString('hex')}.bin`
   await put(name, encrypt(JSON.stringify(data)), {
     access: 'public',
@@ -178,18 +180,55 @@ export function sessionCookie(user: User): string {
 
 export const clearCookie = () => `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`
 
-export function sessionOf(request: Request): { uid: string; email: string } | null {
+export function sessionOf(request: Request): { uid: string; email: string; iat: number } | null {
   const raw = request.headers.get('cookie') || ''
   const m = raw.match(/(?:^|;\s*)session=([^;]+)/)
   const data = unsign(m?.[1])
-  return data?.k === 'session' && typeof data.uid === 'string' ? { uid: data.uid, email: data.email } : null
+  return data?.k === 'session' && typeof data.uid === 'string'
+    ? { uid: data.uid, email: data.email, iat: Number(data.exp) - YEAR * 1000 }
+    : null
+}
+
+/* ---------- Comptes suspendus et sessions fermées (console Morjex) ----------
+   Les sessions sont des cookies signés (sans base) : pour fermer celles d'un compte, on retient
+   « sessions ouvertes avant telle date refusées ». État gardé 60 s en mémoire pour limiter les lectures. */
+
+export interface AccessState {
+  suspended: Record<string, { at: number; email: string }>
+  revokedBefore: Record<string, number>
+}
+const ACCESS_PATH = 'secure/morjex/access.bin'
+let accessCache: { at: number; state: AccessState } | null = null
+
+export async function loadAccess(fresh = false): Promise<AccessState> {
+  if (!fresh && accessCache && Date.now() - accessCache.at < 60_000) return accessCache.state
+  const state = (await readEncrypted<AccessState>(ACCESS_PATH)) ?? { suspended: {}, revokedBefore: {} }
+  accessCache = { at: Date.now(), state }
+  return state
+}
+
+export async function saveAccess(state: AccessState): Promise<void> {
+  await writeEncrypted(ACCESS_PATH, state)
+  accessCache = { at: Date.now(), state }
+}
+
+export async function sessionAllowed(s: { uid: string; iat: number }): Promise<boolean> {
+  const a = await loadAccess()
+  if (a.suspended[s.uid]) return false
+  const before = a.revokedBefore[s.uid]
+  return !before || s.iat >= before
+}
+
+/** Renvoie la session de la personne connectée, ou refuse la requête (compte suspendu ou session fermée compris). */
+export async function requireSession(request: Request): Promise<{ uid: string; email: string; iat: number }> {
+  const s = sessionOf(request)
+  if (!s || !(await sessionAllowed(s))) throw new HttpError('Connecte-toi à ton compte.', 401)
+  return s
 }
 
 /** Renvoie l'identifiant de la personne connectée, ou refuse la requête. */
-export function requireAuth(request: Request): string {
-  const s = sessionOf(request)
-  if (!s) throw new HttpError('Connecte-toi à ton compte.', 401)
-  return s.uid
+export async function requireAuth(request: Request): Promise<string> {
+  return (await requireSession(request)).uid
 }
 
 /* ---------- Stockage des connexions (chiffré dans Vercel Blob) ---------- */

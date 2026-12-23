@@ -11,6 +11,7 @@ export function POST(request: Request) {
     const user = await findUser(data.email)
     if (!user || user.id !== data.uid || user.hash.slice(0, 16) !== data.h)
       throw new HttpError('Lien déjà utilisé ou expiré : redemande un e-mail.', 401)
+    if (user.suspendedAt) throw new HttpError('Ce compte est suspendu.', 403)
     const updated = { ...user, ...hashPassword(password) }
     await saveUser(updated)
     const res = json({ email: user.email })
