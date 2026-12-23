@@ -20,9 +20,9 @@ export default function Doc({ path }: { path: string }) {
     <div className="app">
       <header className="top">
         <a href="/" style={{ textDecoration: 'none' }}>
-          <h1 className="logo">
-            <img className="logo-mark" src="/logo-192.png" alt="" />crossloader
-          </h1>
+          <div className="logo">
+            <img className="logo-mark" src="/logo-192.png" alt="" width={30} height={30} />crossloader
+          </div>
         </a>
       </header>
       <article className="card doc" dangerouslySetInnerHTML={{ __html: html }} />

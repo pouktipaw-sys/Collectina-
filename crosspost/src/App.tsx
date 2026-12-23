@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import * as api from './api'
+import landing from './landing.json'
 import {
   INFO,
   IG_MAX_TAGS,
@@ -39,6 +40,9 @@ const STATUS_LABEL: Record<NetStatus, string> = {
 }
 
 export default function App() {
+  useEffect(() => {
+    document.documentElement.lang = EN ? 'en' : 'fr'
+  }, [])
   const [authed, setAuthed] = useState<boolean | null>(null)
   const [conns, setConns] = useState<api.Connections | null>(null)
   const params = new URLSearchParams(location.search)
@@ -158,13 +162,15 @@ function history_replace() {
 
 function Logo({ big = false }: { big?: boolean }) {
   return (
-    <h1 className={big ? 'logo big' : 'logo'}>
-      <img className="logo-mark" src="/logo-192.png" alt="" />crossloader
-    </h1>
+    <div className={big ? 'logo big' : 'logo'}>
+      <img className="logo-mark" src="/logo-192.png" alt="" width={30} height={30} />crossloader
+    </div>
   )
 }
 
-const EN = typeof navigator !== 'undefined' && !navigator.language.toLowerCase().startsWith('fr')
+// /fr force le français ; ailleurs, langue du navigateur.
+const EN = !/^\/fr\/?$/.test(location.pathname) && !navigator.language.toLowerCase().startsWith('fr')
+const L = EN ? landing.en : landing.fr
 const t = (fr: string, en: string) => (EN ? en : fr)
 
 function Auth({ onOk }: { onOk: (c: api.Connections) => void }) {
@@ -213,7 +219,7 @@ function Auth({ onOk }: { onOk: (c: api.Connections) => void }) {
   return (
     <div className="app login">
       <Logo big />
-      <p className="tagline">{t('Publie ta vidéo sur TikTok, Instagram et YouTube Shorts en un seul clic.', 'Publish your video to TikTok, Instagram Reels and YouTube Shorts in one click.')}</p>
+      <h1 className="tagline">{L.tagline}</h1>
       <div className="platforms-row">
         {PLATFORMS.map((p) => (
           <span key={p} className="chip">
@@ -282,14 +288,22 @@ function Auth({ onOk }: { onOk: (c: api.Connections) => void }) {
         )}
       </form>
       <div className="card how">
-        <h2>{t('Comment ça marche', 'How it works')}</h2>
+        <h2>{L.howTitle}</h2>
         <ol>
-          <li>{t('Crée ton compte avec ton e-mail.', 'Create an account with your e-mail address.')}</li>
-          <li>{t('Connecte tes comptes avec les pages de connexion officielles de TikTok, Instagram et YouTube.', 'Connect your accounts with the official TikTok, Instagram and YouTube log-in pages.')}</li>
-          <li>{t('Envoie une vidéo, écris une légende par réseau, choisis la confidentialité et la miniature.', 'Upload one video, write a caption for each network, choose the privacy settings and a cover.')}</li>
-          <li>{t('Vérifie et confirme : crossloader publie sur chaque réseau via leurs API officielles.', 'Review and confirm: crossloader posts the video to each network through their official APIs.')}</li>
+          {L.how.map((x) => (
+            <li key={x}>{x}</li>
+          ))}
         </ol>
-        <p className="hint">{t('Rien n’est publié sans ta confirmation. Tu peux déconnecter un compte à tout moment.', 'Nothing is ever posted without your explicit confirmation. You can disconnect any account at any time.')}</p>
+        <p className="hint">{L.howNote}</p>
+      </div>
+      <div className="card faq">
+        <h2>{L.faqTitle}</h2>
+        {L.faq.map((f) => (
+          <div key={f.q}>
+            <h3>{f.q}</h3>
+            <p>{f.a}</p>
+          </div>
+        ))}
       </div>
       <Legal />
     </div>
@@ -301,7 +315,8 @@ function Legal() {
     <p className="legal">
       {EN ? (
         <>
-          <a href="/guide">Guide</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a>
+          <a href="/guide">Guide</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a> ·{' '}
+          <a href="/fr" hrefLang="fr">Version française</a>
         </>
       ) : (
         <>

@@ -1,6 +1,5 @@
 {
   "functions": {
     "api/publish.ts": { "maxDuration": 300 }
-  },
-  "rewrites": [{ "source": "/((?!api/|assets/).*)", "destination": "/index.html" }]
+  }
 }

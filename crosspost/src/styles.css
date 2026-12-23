@@ -22,7 +22,7 @@ h2 { font-size: 20px; font-weight: 700; }
 .logo-mark { width: 30px; height: 30px; border-radius: 9px; display: block; }
 .logo.big { font-size: 40px; justify-content: center; margin-top: 10vh; }
 .logo.big .logo-mark { width: 52px; height: 52px; border-radius: 15px; }
-.tagline { text-align: center; color: var(--muted); font-size: 17px; margin: 10px 0 16px; }
+.tagline { text-align: center; color: var(--muted); font-size: 17px; font-weight: 400; letter-spacing: normal; margin: 10px 0 16px; }
 .platforms-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
 .chip { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px 4px 4px; font-size: 13px; font-weight: 600; }
 .chip .badge { width: 22px; height: 22px; font-size: 11px; border-radius: 50%; }
@@ -178,3 +178,7 @@ select { width: 100%; font: inherit; border: 1px solid var(--line); border-radiu
 .card.how ol, .card ol { padding-left: 1.2em; margin: 0.4em 0 0.8em; }
 .card.how li, .card ol li { margin: 0.35em 0; }
 .btn.connected-state { background: #ddf7ea; color: var(--ok); border-color: transparent; cursor: default; font-weight: 700; }
+
+.card.how, .card.faq { margin-top: 14px; }
+.faq h3 { font-size: 15px; margin: 6px 0 2px; }
+.faq p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.5; }

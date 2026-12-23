@@ -1,0 +1,50 @@
+{
+  "en": {
+    "path": "/",
+    "title": "crossloader — post one video to TikTok, Instagram & YouTube",
+    "description": "Upload one vertical video and publish it to TikTok, Instagram Reels and YouTube Shorts at once, with a caption and cover for each network.",
+    "tagline": "Publish your video to TikTok, Instagram Reels and YouTube Shorts in one click.",
+    "howTitle": "How it works",
+    "how": [
+      "Create an account with your e-mail address.",
+      "Connect your accounts with the official TikTok, Instagram and YouTube log-in pages.",
+      "Upload one video, write a caption for each network, choose the privacy settings and a cover.",
+      "Review and confirm: crossloader posts the video to each network through their official APIs."
+    ],
+    "howNote": "Nothing is ever posted without your explicit confirmation. You can disconnect any account at any time.",
+    "faqTitle": "Frequently asked questions",
+    "faq": [
+      { "q": "How do I post the same video to TikTok, Instagram and YouTube?", "a": "Connect your three accounts, upload the video once, adjust the caption for each network, then confirm. crossloader sends it to TikTok, Instagram Reels and YouTube Shorts for you." },
+      { "q": "Can I write a different caption for each network?", "a": "Yes. Each network has its own caption, and you can use the same cover everywhere or choose one per network." },
+      { "q": "Do I have to give crossloader my social media passwords?", "a": "No. You log in on the official TikTok, Instagram and YouTube pages. crossloader only receives an access token, which is stored encrypted and which you can revoke at any time." },
+      { "q": "Which Instagram account do I need?", "a": "A Professional account (Creator or Business). Instagram requires it to publish from another app." },
+      { "q": "What happens to my video after it is posted?", "a": "It is stored only while it is being sent, then deleted once it has been published." }
+    ],
+    "cta": "Sign up or log in",
+    "other": "Version française"
+  },
+  "fr": {
+    "path": "/fr",
+    "title": "crossloader — publier sur TikTok, Instagram et YouTube",
+    "description": "Envoie une seule vidéo verticale et publie-la en même temps sur TikTok, Instagram Reels et YouTube Shorts, avec une légende et une miniature par réseau.",
+    "tagline": "Publie ta vidéo sur TikTok, Instagram Reels et YouTube Shorts en un seul clic.",
+    "howTitle": "Comment ça marche",
+    "how": [
+      "Crée ton compte avec ton e-mail.",
+      "Connecte tes comptes avec les pages de connexion officielles de TikTok, Instagram et YouTube.",
+      "Envoie une vidéo, écris une légende par réseau, choisis la confidentialité et la miniature.",
+      "Vérifie et confirme : crossloader publie sur chaque réseau via leurs API officielles."
+    ],
+    "howNote": "Rien n’est publié sans ta confirmation. Tu peux déconnecter un compte à tout moment.",
+    "faqTitle": "Questions fréquentes",
+    "faq": [
+      { "q": "Comment publier la même vidéo sur TikTok, Instagram et YouTube ?", "a": "Connecte tes trois comptes, envoie la vidéo une seule fois, adapte la légende de chaque réseau, puis confirme. crossloader l’envoie sur TikTok, Instagram Reels et YouTube Shorts à ta place." },
+      { "q": "Puis-je écrire une légende différente pour chaque réseau ?", "a": "Oui. Chaque réseau a sa propre légende, et tu peux garder la même miniature partout ou en choisir une par réseau." },
+      { "q": "Dois-je donner mes mots de passe TikTok, Instagram ou YouTube ?", "a": "Non. Tu te connectes sur les pages officielles de chaque réseau. crossloader reçoit seulement un jeton d’accès, stocké chiffré, que tu peux révoquer à tout moment." },
+      { "q": "Quel compte Instagram faut-il ?", "a": "Un compte Professionnel (Créateur ou Entreprise). Instagram l’exige pour publier depuis une autre application." },
+      { "q": "Que devient ma vidéo après la publication ?", "a": "Elle est stockée seulement le temps de l’envoi, puis supprimée une fois publiée." }
+    ],
+    "cta": "Créer un compte ou se connecter",
+    "other": "English version"
+  }
+}
