@@ -1207,11 +1207,16 @@ function TikTokSettings({
         {info.privacy_level_options.map((v) => (
           <option key={v} value={v} disabled={!allowed(v) || (v === 'SELF_ONLY' && o.commercial && o.brandedContent)}>
             {PRIVACY_LABEL[v] ?? v}
-            {!allowed(v) ? ' (après validation TikTok)' : ''}
+            {!allowed(v) ? ' · bientôt 🔜' : ''}
             {v === 'SELF_ONLY' && o.commercial && o.brandedContent ? ' (impossible pour un partenariat)' : ''}
           </option>
         ))}
       </select>
+      {info.privacy_level_options.some((v) => !allowed(v)) && (
+        <p className="soon-note">
+          <span className="soon">Bientôt</span> Publication publique : ça arrive ! En attendant, tes vidéos TikTok sont en « Moi uniquement ».
+        </p>
+      )}
       <label>Autoriser les utilisateurs à</label>
       <div className="row wrap">
         <label className={'check' + (info.comment_disabled ? ' dis' : '')}>

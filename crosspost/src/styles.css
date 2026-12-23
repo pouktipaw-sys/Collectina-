@@ -178,3 +178,5 @@ select { width: 100%; font: inherit; border: 1px solid var(--line); border-radiu
 .card.how ol, .card ol { padding-left: 1.2em; margin: 0.4em 0 0.8em; }
 .card.how li, .card ol li { margin: 0.35em 0; }
 .btn.connected-state { background: #ddf7ea; color: var(--ok); border-color: transparent; cursor: default; font-weight: 700; }
+.soon-note { margin: 6px 0 2px; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.soon { display: inline-block; padding: 3px 10px; border-radius: 999px; background: linear-gradient(90deg, #ffe7a8, #ffd0e6); color: #8a4b00; font-weight: 700; font-size: 12px; letter-spacing: .02em; }
