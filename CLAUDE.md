@@ -37,6 +37,8 @@ Rien n'est publié sans la validation de l'utilisatrice.
   rapide, look neutre (indigo). En ligne : https://crossloader.online (projet Vercel collectina-post,
   équipe bebd). Configuration des réseaux (une seule fois) : `crosspost/GUIDE.md`.
   Pour d'autres utilisateurs : il faut l'App Review Meta, la vérification Google et l'audit TikTok.
+  TikTok : app validée le 23/12 (clé de production en place sur Vercel). Audit Direct Post demandé ; tant qu'il
+  n'est pas accepté, les posts restent « Moi uniquement » (compte privé). Après l'audit : TIKTOK_AUDITED=true.
 - Session du 21/12 : « Devine la carte » (6 cartes gradées SFG, 3 indices, flou qui se lève), DA « carnet de collection »
   (papier crème, encre noire, accent orange, pas de néon : elle trouve le néon rose moche). Script `outils/montage_devine.py`,
   aperçu `montage/devine/apercu_devine.mp4`.
