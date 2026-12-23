@@ -4,14 +4,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw, ImageFilter
 from collectina import style as st
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "montage"); C = f"{R}/devine/cartes"
-VOIX = f"{R}/test_voix/voix_collectina_v2.mp3"; TEMPO = 1.1; MUSIC = f"{R}/musique_elevenlabs.mp3"; OUT = f"{R}/test_voix/test_voix_collectina_v2.mp4"
-# v2 : prise plus expressive (stabilité 0.28, style 0.45), accélérée x1.1
-W, H, FPS, OFF = 1080, 1920, 30, 0.3; DUR = 8.73 / TEMPO + OFF + 0.9
-WORDS = [(0, "Trois"), (.383, "cartes"), (.731, "de"), (.859, "ma"), (.998, "collection"), (1.753, "en"), (1.985, "dix"), (2.148, "secondes"),
-         (2.786, "*Groudon"), (3.541, "*Xerneas"), (4.563, "Et"), (5.213, "*Givrali"), (5.909, "Alors,"), (6.339, "laquelle"), (6.629, "tu"),
-         (6.745, "*préfères ?"), (7.488, "Dis-le"), (7.767, "moi"), (7.906, "en"), (8.011, "*commentaire")]
+VOIX = f"{R}/test_voix/voix_collectina_v3.mp3"; TEMPO = 1.0; MUSIC = f"{R}/musique_elevenlabs.mp3"; OUT = f"{R}/test_voix/test_voix_collectina_v3.mp4"
+# v3 : modèle eleven_v3 (plus naturel), texte parlé « collec », « comm’ »
+W, H, FPS, OFF = 1080, 1920, 30, 0.3; DUR = 7.52 / TEMPO + OFF + 0.9
+WORDS = [(0, "Trois"), (.208, "cartes"), (.507, "de"), (.613, "ma"), (.773, "collec"), (1.4, "*Groudon"), (2.76, "*Xerneas"),
+         (4.16, "et"), (4.6, "*Givrali"), (5.52, "Tu"), (5.707, "prends"), (5.973, "*laquelle ?"), (6.6, "Dis-moi"), (6.827, "en"), (6.928, "*comm'")]
 WORDS = [(a / TEMPO, w) for a, w in WORDS]
-GROUPS = [range(0, 5), range(5, 8), range(8, 9), range(9, 10), range(10, 12), range(12, 16), range(16, 20)]
+GROUPS = [range(0, 5), range(5, 6), range(6, 7), range(7, 9), range(9, 12), range(12, 15)]
 WORDS = [(a + OFF, w) for a, w in WORDS]
 caps = []
 for gi, g in enumerate(GROUPS):
@@ -31,10 +30,10 @@ def slab(name, w):
 NAMES = ["groudon", "xerneas", "givrali"]
 BIG = {n: slab(n, 640) for n in NAMES}; SMALL = {n: slab(n, 360) for n in NAMES}
 FAN = [("groudon", 235, 1000, 11), ("givrali", 845, 1000, -11), ("xerneas", 540, 950, 0)]
-SOLO = [(2.786 / TEMPO + OFF, "groudon", "GROUDON"), (3.541 / TEMPO + OFF, "xerneas", "XERNEAS"), (4.563 / TEMPO + OFF, "givrali", "GIVRALI")]
-T_FIN = 5.909 / TEMPO + OFF
+SOLO = [(1.4 / TEMPO + OFF, "groudon", "GROUDON"), (2.76 / TEMPO + OFF, "xerneas", "XERNEAS"), (4.16 / TEMPO + OFF, "givrali", "GIVRALI")]
+T_FIN = 5.52 / TEMPO + OFF
 title = st.text_img("MA COLLECTION", st.luck(120), (255, 255, 255), stroke=10, stroke_fill=st.HOT, shadow=(6, 10, (120, 20, 80, 150), 8), extrude=(st.PURPLE, 10))
-neon = st.neon_img("laquelle tu préfères ?", 76); stick = st.sticker_img("en 10 secondes")
+neon = st.neon_img("laquelle tu préfères ?", 76); stick = st.sticker_img("trois cartes")
 plates = {n: st.text_img(lab, st.luck(110), (255, 255, 255), stroke=10, stroke_fill=st.HOT, shadow=(6, 10, (120, 20, 80, 150), 8), extrude=(st.PURPLE, 10)) for _, n, lab in SOLO}
 def fan(fr, t, t0):
     for k, (n, x, y, a) in enumerate(FAN):
