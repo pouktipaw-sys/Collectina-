@@ -12,6 +12,10 @@ Tu parles à l'utilisatrice en français simple et familier. Tes messages sont c
 - **Voix** : par défaut, sa VRAIE voix nettoyée des ratés (`outils/voix_fluide.py`). Le clone ElevenLabs « POUK vraie voix »
   (voice_id `OIWMcSK6xqrrOCgsAWv9`, modèle `eleven_multilingual_v2`) ne s'utilise que si elle le demande.
   Chaque génération coûte des crédits : 1 seule prise (`generations_count: 1`), jamais de nouvel essai automatique. Annonce le coût.
+- **Jamais deux fois la même carte** (règle du 23/12) : chaque jeu ou vidéo utilise des cartes jamais montrées dans une vidéo précédente,
+  et uniquement des cartes **gradées** (slabs). Ses photos arrivent dans le chat. Déjà utilisées : Grodoudou, Groudon, Psykokwak, Goupix,
+  Xerneas, Givrali VMAX (Devine la carte, et les aperçus de jeux du 23/12) ; Forgerette, Mélofée, Métalosse, Nymphali (Golden Museum) ;
+  les cartes du déballage ASMR (dont Wailord, Manaphy, Karaclée). Tenir cette liste à jour.
 - **Aperçu d'abord** : toujours `--preview`. Le rendu HD (lent) seulement après son accord.
 - Ne commite jamais de secret, et ne partage jamais son e-mail.
 

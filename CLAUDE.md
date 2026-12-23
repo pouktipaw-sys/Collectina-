@@ -19,6 +19,10 @@ Rien n'est publié sans la validation de l'utilisatrice.
 - Pas de zooms moches, pas d'effet derrière les cartes (pas de nom géant derrière) : rester simple.
 - Sa VRAIE voix, nettoyée des ratés, avec une musique de fond douce. Jamais de clone de voix (ElevenLabs ou autre).
 - Garder l'ordre exact de la vidéo d'origine et utiliser les vrais rushs de chaque carte. Ne pas inventer de scènes.
+- **Jamais deux fois la même carte** (règle du 23/12) : chaque jeu ou vidéo utilise des cartes jamais montrées dans une vidéo précédente,
+  et uniquement des cartes **gradées** (slabs). Ses photos arrivent dans le chat. Déjà utilisées : Grodoudou, Groudon, Psykokwak, Goupix,
+  Xerneas, Givrali VMAX (Devine la carte, et les aperçus de jeux du 23/12) ; Forgerette, Mélofée, Métalosse, Nymphali (Golden Museum) ;
+  les cartes du déballage ASMR (dont Wailord, Manaphy, Karaclée). Tenir cette liste à jour.
 - Éléments maison (vidéo de référence collectina-HD-leger.mp4) : cadre néon rose, sous-titres mot par mot
   avec mots clés en rose, stickers en biais, pastille de note, bandeau nom de carte, transition spirale
   violette avec lettres qui rebondissent, carte « bulletin » de fin, « abonne-toi ».
@@ -38,6 +42,8 @@ Rien n'est publié sans la validation de l'utilisatrice.
   Vidéo 2 « Devine la carte » v4 (`outils/montage_devine_v4.py`, aperçu `montage/devine/apercu_devine_v4.mp4`) : ses photos nettes
   (`montage/devine/cartes/`), tic-tac de chrono ; à SA demande : intro voix IA « morjinho swag », noms voix IA « Collectina ».
   En attente de son avis (elle trouvait l'intro hachée : corrigé).
+- Session du 23/12 : jeux (`outils/jeux_commun.py`, `jeu_*.py`, `defis_devine.py` au style Devine la carte ; aperçus dans `montage/jeux/`).
+  Ils utilisent encore les 6 cartes de Devine la carte : à refaire avec ses nouvelles photos de slabs. Textes de voix : `montage/jeux/textes_voix_jeux.md`.
 - À faire : valider la version finale, écrire les légendes, publier sur les 3 réseaux.
 
 ## Agent monteur
