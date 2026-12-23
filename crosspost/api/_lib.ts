@@ -262,3 +262,22 @@ export async function sendMail(to: string, subject: string, html: string): Promi
     throw new HttpError('L’e-mail n’a pas pu partir. Réessaie dans un moment.', 502)
   }
 }
+
+/** Statistiques pour l'administration : nombre de comptes, et comptes ayant au moins un réseau relié. */
+export async function siteStats(): Promise<{ accounts: number; withConnection: number }> {
+  const distinct = async (prefix: string) => {
+    const names = new Set<string>()
+    let cursor: string | undefined
+    do {
+      const r = await list({ prefix, cursor, limit: 1000 })
+      for (const b of r.blobs) names.add(b.pathname.slice(prefix.length).split('.bin')[0])
+      cursor = r.hasMore ? r.cursor : undefined
+    } while (cursor)
+    return names.size
+  }
+  const [accounts, withConnection] = await Promise.all([distinct('secure/users/'), distinct('secure/connexions/')])
+  return { accounts, withConnection }
+}
+
+export const isAdmin = (email?: string | null) =>
+  Boolean(email) && (process.env.ADMIN_EMAILS ?? '').toLowerCase().split(/[,\s]+/).includes(email!.toLowerCase())

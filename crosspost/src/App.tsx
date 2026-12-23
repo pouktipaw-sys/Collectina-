@@ -469,6 +469,16 @@ function Connexions({
         )
       })}
       <div className="card">
+        {conns.stats && (
+          <div className="stats">
+            <b>{t('Statistiques crossloader', 'crossloader stats')}</b>
+            <div className="row wrap">
+              <div className="stat"><span>{conns.stats.accounts}</span>{t('comptes inscrits', 'sign-ups')}</div>
+              <div className="stat"><span>{conns.stats.withConnection}</span>{t('avec un réseau relié', 'with a connected network')}</div>
+            </div>
+            <p className="hint">{t('Visible seulement par toi. Visiteurs du site : Vercel → collectina-post → Analytics.', 'Only visible to you. Site visitors: Vercel → collectina-post → Analytics.')}</p>
+          </div>
+        )}
         <b>{t('Mon compte', 'My account')}</b>
         <p className="small muted">{conns.email}</p>
         <p className="small">

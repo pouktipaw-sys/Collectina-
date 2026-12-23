@@ -188,3 +188,6 @@ select { width: 100%; font: inherit; border: 1px solid var(--line); border-radiu
 .lang button { border: 0; background: transparent; padding: 5px 9px; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; }
 .lang button.on { background: var(--violet); color: #fff; }
 .lang-top { display: flex; justify-content: flex-end; }
+.stats { margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid #eee8f5; }
+.stat { flex: 1; min-width: 120px; background: #f3f0ff; border-radius: 14px; padding: 10px 12px; font-size: 13px; color: var(--muted); }
+.stat span { display: block; font-size: 26px; font-weight: 800; color: var(--violet); }

@@ -1,5 +1,5 @@
 import { DRIVERS } from './_platforms.js'
-import { HttpError, PLATFORMS, sessionOf, isPlatform, json, loadStore, redirectUri, requireAuth, safe, saveStore } from './_lib.js'
+import { HttpError, PLATFORMS, isAdmin, siteStats, sessionOf, isPlatform, json, loadStore, redirectUri, requireAuth, safe, saveStore } from './_lib.js'
 
 // État des connexions + ce qui manque dans les réglages Vercel.
 export function GET(request: Request) {
@@ -26,6 +26,7 @@ export function GET(request: Request) {
       },
       email: sessionOf(request)?.email ?? null,
       uid,
+      stats: isAdmin(sessionOf(request)?.email) ? await siteStats() : undefined,
     })
   })
 }
