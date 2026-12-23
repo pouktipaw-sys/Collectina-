@@ -5,6 +5,9 @@ Usage : DEVINE_S=dossier python3 montage_devine_v4.py SORTIE.mp4 [--preview]
   (NOMS_IA=noms.mp3 : option, remplace les noms par une voix IA ; seulement si l'utilisatrice le demande.
    Le 22/12 elle l'a demandé avec SA voix clonée « POUK vraie voix » : montage/devine/noms_voix_pouk.mp3,
    NOMS_BORNES=0-0.66,0.78-1.26,1.42-2.16,2.23-2.84,2.94-3.45,3.46-4.18)
+  Version du 23/12 (à sa demande) : INTRO_IA=montage/devine/intro_morjinho_swag_v2.mp3 INTRO_VITESSE=1.34
+   NOMS_IA=montage/devine/noms_collectina.mp3 NOMS_BORNES=0-0.72,0.74-1.22,1.22-2.0,2.0-2.68,2.68-3.47,3.47-4.27
+   NOM_6=montage/devine/nom_givrali_collectina.mp3 (« Guivrali » : sinon la voix dit « Jivrali »)
 """
 import math, os, subprocess, sys, wave
 import numpy as np
@@ -70,13 +73,17 @@ def build_audio(path):
     vo = np.zeros(int(T_END * SR), np.float32)
     def put(t, sig): s = int(t * SR); vo[s:s + len(sig)] += sig[:len(vo) - s]
     if os.environ.get("INTRO_IA"):                                # intro : sa voix IA (demandée : « morjinho swag »)
-        put(0.15, _ia(_load(os.environ["INTRO_IA"])))
+        x = _load(os.environ["INTRO_IA"]); sp = float(os.environ.get("INTRO_VITESSE", "1"))   # ex. 1.34 (demandé le 23/12)
+        if sp != 1:
+            x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", f"atempo={sp}",
+                                              "-f", "f32le", "-"], input=x.tobytes(), capture_output=True).stdout, np.float32).copy()
+        put(0.15, _ia(x))
     else:
         put(0.15, her(*V3.VO_INTRO))                              # intro : sa vraie voix
     if NOMS:                                                      # option voix IA (non utilisée par défaut)
         x = _load(NOMS); b = os.environ.get("NOMS_BORNES")       # « a-b,a-b,... » en s (horodatage ElevenLabs) ; sinon découpe aux silences
         parts = [x[int(float(u) * SR):int(float(v) * SR)] for u, v in (p.split("-") for p in b.split(","))] if b else split_names(x)
-        names = [_ia(nm) for nm in parts]
+        names = [_ia(_load(os.environ[f"NOM_{k + 1}"])) if os.environ.get(f"NOM_{k + 1}") else _ia(nm) for k, nm in enumerate(parts)]
     else:                                                         # noms : sa voix (prises de la v3)
         names = [her(*v) for v in V3.VO_NAMES]
     for i, nm in enumerate(names): put(INTRO + i * SEG + 3 * CLUE + 0.15, nm)
