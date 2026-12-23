@@ -3,11 +3,11 @@
 Conseils : au téléphone, dans une pièce calme, à 20 cm de la bouche. Dis chaque phrase 2 fois avec un blanc entre les deux.
 Un seul fichier par jeu suffit, les ratés ne sont pas grave : je nettoie et je recale tout sur la vidéo.
 
-## Trouve l'intrus (25 s)
-1. « Trouve l'intrus ! Une de ces cartes n'a rien à faire là. »
-2. « Laquelle est l'intrus ? » … « Givrali ! C'est la seule VMAX. »
-3. « Et là ? » … « Goupix ! La seule notée 9. »
-4. « Dernière ! » … « Groudon, le seul légendaire ! »
+## Trouve l'intrus (25 s) : tes 12 nouveaux slabs
+1. « Trouve l'intrus, spécial pros ! Une de ces cartes n'a rien à faire là. »
+2. « Laquelle est l'intrus ? » … « Méga-Amphinobi ! Les autres sont tous de la première génération. »
+3. « Et là ? » … « Mew ! C'est le seul qui n'est pas une évolution. »
+4. « Dernière, attention piège ! » … « Magicarpe ! Il est pas Dragon… et oui, Méga-Dracaufeu X, lui, il l'est ! »
 5. « T'as trouvé les trois ? Dis-moi en commentaire ! »
 
 ## Mémoire flash (20 s)
