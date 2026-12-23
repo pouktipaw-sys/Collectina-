@@ -33,7 +33,11 @@ Rien n'est publié sans la validation de l'utilisatrice.
 - Session cloud du 22/12 : vidéo 3 « déballage ASMR » VALIDÉE (v8) : `montage/collectina_asmr_deballage_HD.mp4` (1080x1920, 22 s).
   Plan : `outils/plans/asmr_deballage.py` (hook 5 cartes, coupes courtes, DA rose, son des rushs adouci, lumière tamisée,
   jamais la carte retournée). IMG_1786 renvoyé en 1080x1920 (9 morceaux 1222_23-1 à 9, recollés) : HD nette refaite le 22/12.
-  Vidéo 1 (Golden Museum s2) et vidéo 2 (Devine la carte v3) : en attente de validation.
+  Miniature ASMR VALIDÉE : `montage/miniature_asmr_deballage.jpg` (script `outils/mini_asmr.py`). Légende proposée dans le chat du 22/12.
+  Vidéo 1 (Golden Museum s2) : validée, HD pas encore rendue.
+  Vidéo 2 « Devine la carte » v4 (`outils/montage_devine_v4.py`, aperçu `montage/devine/apercu_devine_v4.mp4`) : ses photos nettes
+  (`montage/devine/cartes/`), tic-tac de chrono ; à SA demande : intro voix IA « morjinho swag », noms voix IA « Collectina ».
+  En attente de son avis (elle trouvait l'intro hachée : corrigé).
 - À faire : valider la version finale, écrire les légendes, publier sur les 3 réseaux.
 
 ## Agent monteur
