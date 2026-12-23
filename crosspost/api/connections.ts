@@ -26,7 +26,7 @@ export function GET(request: Request) {
       },
       email: sessionOf(request)?.email ?? null,
       uid,
-      stats: isAdmin(sessionOf(request)?.email) ? await siteStats() : undefined,
+      stats: isAdmin(sessionOf(request)?.email) ? await siteStats().catch(() => undefined) : undefined,
     })
   })
 }
