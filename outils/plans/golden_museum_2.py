@@ -82,19 +82,13 @@ SEQ = [
     ("sync", 1769, 42.30, 45.20, "la@43.36 Métalosse@43.60", False),
     ("bulle", 1769, 45.20, ["À VOUS", "DE VOTER !"]),
     ("mark", "vote"),
-    ("img", 1769, 47.20, 51.20),
-    ("bulle", 1769, 51.20, ["ET L'ÉLUE", "ÉTAIT…"]),
+    # plan flouté de fond de la carte bulletin retiré avec elle
+    # passage « la dernière carte a été choisie » (Nymphali) retiré (demande du 23/12)
     ("mark", "nymphali"),
-    ("sync", 1769, 59.25, 61.00, "La@59.40 dernière@59.80 carte@60.10 / a@60.30 été@60.46 choisie_!@60.62", False),
-    ("img", 1773, 1.60, 3.80),
-    ("img", 1773, 9.40, 11.00),
     ("mark", "prochaine"),
     ("sync", 1770, 10.90, 12.70, "Alors,@11.50 qu'est-ce@11.74 qu'il_y_aura@11.86 / à@11.96 la@12.12 prochaine_?@12.14", False),
     ("img", 1773, 11.80, 13.00),
-    ("bulle", 1773, 13.00, ["BÊTISIER"]),
-    ("mark", "betisier"),
-    ("sync", 1771, 0.45, 2.30, "Coucou@0.50 tout@0.80 le@0.88 monde…@0.95 / coucou@1.66 tout@1.98 le@2.04 monde…@2.06", False),
-    ("sync", 1769, 25.30, 27.80, "Alors@25.40 qui@25.66 choisit…@25.80 / alors@26.60 qui@26.90 / choisissez-vous_?@27.26", False),
+    # bêtisier retiré (demande du 23/12)
     ("mark", "fin"),
 ]
 TD = 1.5        # durée d'une transition bulle
@@ -156,20 +150,14 @@ STICKERS = [(at(1769, 14.66), at(1769, 16.62), "nouvelle carte", 560, 430, -4),
             (at(1771, 42.44), T[0][0], "l'ultime musée", 540, 450, 5),
             (M["melo"] + 0.15, M["forge"], "candidate n°1", 330, 300, -6),
             (M["forge"] + 0.15, M["meta"], "candidate n°2", 330, 300, 5),
-            (M["meta"] + 0.15, T[1][0], "candidate n°3", 330, 300, -5),
-            (at(1769, 60.62), M["prochaine"], "elle entre au musée !", 540, 330, -4),
-            (M["betisier"], DUR, "bêtisier", 300, 260, -6)]
+            (M["meta"] + 0.15, T[1][0], "candidate n°3", 330, 300, -5)]
 BADGES = [(at(1769, 31.26), M["forge"], "9", "N-MINT", 860, 1230),
           (at(1769, 37.60), M["meta"], "9.5", "MINT", 860, 1230),
-          (at(1769, 43.60), T[1][0], "9.5", "MINT", 860, 1230),
-          (at(1769, 60.62), M["prochaine"], "9", "N-MINT", 860, 1230)]
+          (at(1769, 43.60), T[1][0], "9.5", "MINT", 860, 1230)]
 PLATES = [(at(1769, 31.26), M["forge"], "Mélofée AR", "Nihil Zero (JP) · 2026"),
           (at(1769, 37.60), M["meta"], "Forgerette AR", "Clay Burst (JP) · 2023"),
-          (at(1769, 43.60), T[1][0], "Métalosse AR", "Cyber Judge (JP) · 2024"),
-          (at(1769, 60.62), M["prochaine"], "Nymphali VMAX", "l'élue de la semaine 1")]
-ENDCARD = dict(t0=M["vote"] + 0.05, t1=T[2][0] + 0.3, title="Golden Museum", subtitle="semaine 2 · qui entre au musée ?",
-               rows=[("1", "Mélofée AR", "Nihil Zero", "9"), ("2", "Forgerette AR", "Clay Burst", "9.5"), ("3", "Métalosse AR", "Cyber Judge", "9.5")],
-               cta="vote en commentaire !")
+          (at(1769, 43.60), T[1][0], "Métalosse AR", "Cyber Judge (JP) · 2024")]
+# carte « bulletin » de vote retirée (demande du 23/12)
 SUBSCRIBE = at(1770, 12.30)
 MUSIC = f"{REPO}/montage/musique_douce.mp3"
 
