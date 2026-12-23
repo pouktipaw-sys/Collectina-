@@ -26,16 +26,17 @@ import {
   type Platform,
   type Post,
 } from './model'
+import { EN, setLang, t } from './i18n'
 
 type View = 'edit' | 'history' | 'connexions'
 type Step = 1 | 2 | 3 | 4
 
 const STATUS_LABEL: Record<NetStatus, string> = {
-  brouillon: 'Brouillon',
-  validé: 'Validé',
-  envoi: 'En cours…',
-  publié: 'Publié ✅',
-  erreur: 'Erreur ❌',
+  brouillon: t('Brouillon', 'Draft'),
+  validé: t('Validé', 'Approved'),
+  envoi: t('En cours…', 'In progress…'),
+  publié: t('Publié ✅', 'Posted ✅'),
+  erreur: t('Erreur ❌', 'Error ❌'),
 }
 
 export default function App() {
@@ -77,7 +78,7 @@ export default function App() {
     setView('edit')
   }
 
-  if (authed === null) return <div className="app"><p className="muted center-text">Chargement…</p></div>
+  if (authed === null) return <div className="app"><p className="muted center-text">{t('Chargement…', 'Loading…')}</p></div>
   if (!authed) return <Auth onOk={enter} />
 
   const notConnected = conns ? PLATFORMS.filter((p) => !conns.platforms[p].connected) : []
@@ -88,14 +89,15 @@ export default function App() {
         <Logo />
         <nav>
           <button className={view === 'edit' ? 'tab on' : 'tab'} onClick={() => setView('edit')}>
-            Publier
+            {t('Publier', 'Post')}
           </button>
           <button className={view === 'history' ? 'tab on' : 'tab'} onClick={() => setView('history')}>
-            Historique
+            {t('Historique', 'History')}
           </button>
           <button className={view === 'connexions' ? 'tab on' : 'tab'} onClick={() => setView('connexions')}>
-            Comptes{notConnected.length ? ' ⚠️' : ''}
+            {t('Comptes', 'Accounts')}{notConnected.length ? ' ⚠️' : ''}
           </button>
+          <LangSwitch />
         </nav>
       </header>
 
@@ -126,9 +128,9 @@ export default function App() {
         <>
           {notConnected.length > 0 && (
             <div className="card warn">
-              Pas encore connecté : {notConnected.map((p) => INFO[p].name).join(', ')}.{' '}
+              {t('Pas encore connecté', 'Not connected yet')} : {notConnected.map((p) => INFO[p].name).join(', ')}.{' '}
               <button className="link" onClick={() => setView('connexions')}>
-                Connecter mes comptes →
+                {t('Connecter mes comptes →', 'Connect my accounts →')}
               </button>
             </div>
           )}
@@ -164,8 +166,14 @@ function Logo({ big = false }: { big?: boolean }) {
   )
 }
 
-const EN = typeof navigator !== 'undefined' && !navigator.language.toLowerCase().startsWith('fr')
-const t = (fr: string, en: string) => (EN ? en : fr)
+function LangSwitch() {
+  return (
+    <div className="lang" role="group" aria-label="Language">
+      <button type="button" className={EN ? '' : 'on'} onClick={() => EN && setLang('fr')}>FR</button>
+      <button type="button" className={EN ? 'on' : ''} onClick={() => !EN && setLang('en')}>EN</button>
+    </div>
+  )
+}
 
 function Auth({ onOk }: { onOk: (c: api.Connections) => void }) {
   const resetToken = new URLSearchParams(location.search).get('reset')
@@ -212,6 +220,7 @@ function Auth({ onOk }: { onOk: (c: api.Connections) => void }) {
           : t('Enregistrer le mot de passe', 'Save the password')
   return (
     <div className="app login">
+      <div className="lang-top"><LangSwitch /></div>
       <Logo big />
       <p className="tagline">{t('Publie ta vidéo sur TikTok, Instagram et YouTube Shorts en un seul clic.', 'Publish your video to TikTok, Instagram Reels and YouTube Shorts in one click.')}</p>
       <div className="platforms-row">
@@ -348,17 +357,17 @@ const SETUP: Record<Platform, { site: string; vars: string; note?: string }> = {
   instagram: {
     site: 'developers.facebook.com',
     vars: 'META_APP_ID, META_APP_SECRET et META_CONFIG_ID',
-    note: 'Il faut un compte Instagram Professionnel (Créateur ou Entreprise).',
+    note: t('Il faut un compte Instagram Professionnel (Créateur ou Entreprise).', 'You need an Instagram Professional account (Creator or Business).'),
   },
   youtube: {
     site: 'console.cloud.google.com',
     vars: 'GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET',
-    note: 'Phase de test : YouTube met les vidéos en privé, à passer en public dans YouTube Studio.',
+    note: t('Phase de test : YouTube met les vidéos en privé, à passer en public dans YouTube Studio.', 'Testing phase: YouTube posts videos as private; make them public in YouTube Studio.'),
   },
   tiktok: {
     site: 'developers.tiktok.com',
     vars: 'TIKTOK_CLIENT_KEY et TIKTOK_CLIENT_SECRET',
-    note: 'Phase de test : vidéos publiées en « Moi uniquement », et le compte TikTok doit être en mode privé.',
+    note: t('Phase de test : vidéos publiées en « Moi uniquement », et le compte TikTok doit être en mode privé.', 'Testing phase: videos are posted as “Only me”, and the TikTok account must be private.'),
   },
 }
 
@@ -376,7 +385,7 @@ function Connexions({
   const [busy, setBusy] = useState<Platform | null>(null)
   const [err, setErr] = useState('')
   const [link, setLink] = useState('')
-  if (!conns) return <p className="muted">Chargement…</p>
+  if (!conns) return <p className="muted">{t('Chargement…', 'Loading…')}</p>
 
   const go = async (p: Platform) => {
     setBusy(p)
@@ -389,7 +398,7 @@ function Connexions({
     }
   }
   const off = async (p: Platform) => {
-    if (!window.confirm(`Déconnecter ${INFO[p].name} ?`)) return
+    if (!window.confirm(t(`Déconnecter ${INFO[p].name} ?`, `Disconnect ${INFO[p].name}?`))) return
     setBusy(p)
     try {
       await api.disconnect(p)
@@ -403,11 +412,11 @@ function Connexions({
 
   return (
     <section className="stack">
-      {flash.ok && <div className="card ok">Compte {INFO[flash.ok as Platform]?.name ?? flash.ok} connecté 🎉</div>}
+      {flash.ok && <div className="card ok">{t(`Compte ${INFO[flash.ok as Platform]?.name ?? flash.ok} connecté 🎉`, `${INFO[flash.ok as Platform]?.name ?? flash.ok} account connected 🎉`)}</div>}
       {flash.erreur && <div className="card warn">{flash.erreur}</div>}
       {err && <div className="card warn">{err}</div>}
       {(!conns.server.blob || !conns.server.tokenSecret) && (
-        <div className="card warn">Réglage serveur manquant : {!conns.server.blob && 'stockage Blob '}{!conns.server.tokenSecret && 'TOKEN_SECRET'}</div>
+        <div className="card warn">{t('Réglage serveur manquant', 'Missing server setting')} : {!conns.server.blob && 'stockage Blob '}{!conns.server.tokenSecret && 'TOKEN_SECRET'}</div>
       )}
       {PLATFORMS.map((p) => {
         const c = conns.platforms[p]
@@ -415,29 +424,29 @@ function Connexions({
           <div className="card" key={p}>
             <div className="recap-head">
               <NetBadge p={p} /> <b>{INFO[p].name}</b>
-              <span className={`pill ${c.connected ? 'publié' : ''}`}>{c.connected ? 'Connecté' : 'Non connecté'}</span>
+              <span className={`pill ${c.connected ? 'publié' : ''}`}>{c.connected ? t('Connecté', 'Connected') : t('Non connecté', 'Not connected')}</span>
             </div>
-            {c.connected && c.name && <p className="small">Compte : {c.name}</p>}
+            {c.connected && c.name && <p className="small">{t('Compte', 'Account')} : {c.name}</p>}
             {c.missing.length > 0 ? (
               <p className="small muted">
-                {INFO[p].name} n’est pas encore disponible sur crossloader. (Administration : voir le{' '}
-                <a href="/guide">guide de configuration</a>, variables {SETUP[p].vars}.)
+                {t(`${INFO[p].name} n’est pas encore disponible sur crossloader.`, `${INFO[p].name} is not available on crossloader yet.`)} (Admin:{' '}
+                <a href="/guide">{t('guide de configuration', 'setup guide')}</a>, {SETUP[p].vars}.)
               </p>
             ) : (
               <div className="row wrap">
                 {c.connected ? (
                   <>
-                    <span className="btn small connected-state">✓ Connecté</span>
+                    <span className="btn small connected-state">✓ {t('Connecté', 'Connected')}</span>
                     <button className="btn small" disabled={busy !== null} onClick={() => go(p)}>
-                      {busy === p ? 'Ouverture…' : 'Changer de compte'}
+                      {busy === p ? t('Ouverture…', 'Opening…') : t('Changer de compte', 'Switch account')}
                     </button>
                     <button className="btn small" disabled={busy !== null} onClick={() => off(p)}>
-                      Déconnecter
+                      {t('Déconnecter', 'Disconnect')}
                     </button>
                   </>
                 ) : (
                   <button className="btn small primary" disabled={busy !== null} onClick={() => go(p)}>
-                    {busy === p ? 'Ouverture…' : 'Connecter'}
+                    {busy === p ? t('Ouverture…', 'Opening…') : t('Connecter', 'Connect')}
                   </button>
                 )}
               </div>
@@ -447,22 +456,24 @@ function Connexions({
         )
       })}
       <div className="card">
-        <b>Mon compte</b>
+        <b>{t('Mon compte', 'My account')}</b>
         <p className="small muted">{conns.email}</p>
         <p className="small">
-          Lien de connexion rapide : ouvre-le sur ton téléphone ou un autre ordi pour y retrouver ton compte sans rien
-          taper. Garde-le pour toi.
+          {t(
+            'Lien de connexion rapide : ouvre-le sur ton téléphone ou un autre ordi pour y retrouver ton compte sans rien taper. Garde-le pour toi.',
+            'Quick log-in link: open it on your phone or another computer to get into your account without typing anything. Keep it private.',
+          )}
         </p>
         {link ? (
           <CopyField value={link} />
         ) : (
           <button className="btn small" onClick={async () => setLink((await api.quickLink()).url)}>
-            Créer mon lien de connexion rapide
+            {t('Créer mon lien de connexion rapide', 'Create my quick log-in link')}
           </button>
         )}
         <ChangeEmail />
         <button className="link" onClick={onLogout}>
-          Se déconnecter
+          {t('Se déconnecter', 'Log out')}
         </button>
       </div>
     </section>
@@ -478,7 +489,7 @@ function ChangeEmail() {
   if (!open)
     return (
       <button className="link" onClick={() => setOpen(true)}>
-        Changer d’adresse e-mail
+        {t('Changer d’adresse e-mail', 'Change e-mail address')}
       </button>
     )
   return (
@@ -497,18 +508,18 @@ function ChangeEmail() {
         }
       }}
     >
-      <label>Nouvelle adresse e-mail</label>
+      <label>{t('Nouvelle adresse e-mail', 'New e-mail address')}</label>
       <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-      <label>Mot de passe actuel</label>
+      <label>{t('Mot de passe actuel', 'Current password')}</label>
       <input type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} />
-      <p className="hint">Tes réseaux connectés et ton historique sont conservés. Ton ancien lien de connexion rapide ne marchera plus.</p>
+      <p className="hint">{t('Tes réseaux connectés et ton historique sont conservés. Ton ancien lien de connexion rapide ne marchera plus.', 'Your connected accounts and history are kept. Your old quick log-in link will stop working.')}</p>
       {err && <p className="error">{err}</p>}
       <div className="row">
         <button type="button" className="btn small" onClick={() => setOpen(false)}>
-          Annuler
+          {t('Annuler', 'Cancel')}
         </button>
         <button className="btn small primary" disabled={!email || !pw || busy}>
-          {busy ? '…' : 'Changer'}
+          {busy ? '…' : t('Changer', 'Change')}
         </button>
       </div>
     </form>
@@ -528,7 +539,7 @@ function CopyField({ value }: { value: string }) {
           setTimeout(() => setOk(false), 1500)
         }}
       >
-        {ok ? 'Copié' : 'Copier'}
+        {ok ? t('Copié', 'Copied') : t('Copier', 'Copy')}
       </button>
     </div>
   )
@@ -537,7 +548,7 @@ function CopyField({ value }: { value: string }) {
 /* ---------------- Éditeur ---------------- */
 
 function Steps({ step, setStep, validated }: { step: Step; setStep: (s: Step) => void; validated: boolean }) {
-  const labels = ['Vidéo', 'Versions', 'Validation', 'Publication']
+  const labels = EN ? ['Video', 'Versions', 'Review', 'Publish'] : ['Vidéo', 'Versions', 'Validation', 'Publication']
   return (
     <ol className="steps">
       {labels.map((l, i) => {
@@ -600,27 +611,27 @@ function Editor({ post, step, setStep, update, conns, onNew }: EditorProps) {
           <VideoPicker preview={preview} post={post} onPick={pick} />
           <CoverCard post={post} update={update} uid={conns?.uid} />
           <div className="card">
-            <label>Légende principale</label>
+            <label>{t('Légende principale', 'Main caption')}</label>
             <textarea
               rows={4}
-              placeholder="Ex : Ma routine du matin en 30 secondes ☀️"
+              placeholder={t('Ex : Ma routine du matin en 30 secondes ☀️', 'E.g. My morning routine in 30 seconds ☀️')}
               value={post.caption}
               onChange={(e) => setText(e.target.value, post.hashtags)}
             />
             <label>Hashtags</label>
             <input
-              placeholder="routine matin astuce"
+              placeholder={t('routine matin astuce', 'morning routine tips')}
               value={post.hashtags}
               onChange={(e) => setText(post.caption, e.target.value)}
             />
-            <p className="hint">Sépare-les par des espaces, le # est ajouté tout seul.</p>
+            <p className="hint">{t('Sépare-les par des espaces, le # est ajouté tout seul.', 'Separate them with spaces, the # is added automatically.')}</p>
           </div>
           <button
             className="btn primary"
             disabled={!post.fileName || !post.caption.trim()}
             onClick={() => (update(autofill(post)), setStep(2))}
           >
-            Suivant : les versions →
+            {t('Suivant : les versions →', 'Next: versions →')}
           </button>
         </section>
       )}
@@ -648,10 +659,10 @@ function Editor({ post, step, setStep, update, conns, onNew }: EditorProps) {
           ))}
           <div className="row">
             <button className="btn" onClick={() => setStep(1)}>
-              ← Retour
+              {t('← Retour', '← Back')}
             </button>
             <button className="btn primary" onClick={() => setStep(3)}>
-              Passer à la validation →
+              {t('Passer à la validation →', 'Go to review →')}
             </button>
           </div>
         </section>
@@ -690,27 +701,27 @@ function CoverCard({ post, update, uid }: { post: Post; update: (p: Post) => voi
     update({ ...postRef.current, covers: { ...postRef.current.covers, [key]: url } })
   const slots: { key: 'all' | Platform; label: string }[] =
     mode === 'same'
-      ? [{ key: 'all', label: 'Instagram et YouTube' }]
+      ? [{ key: 'all', label: t('Instagram et YouTube', 'Instagram and YouTube') }]
       : [
           { key: 'instagram', label: 'Instagram' },
           { key: 'youtube', label: 'YouTube' },
         ]
   return (
     <div className="card">
-      <label>Miniature (facultatif)</label>
+      <label>{t('Miniature (facultatif)', 'Cover (optional)')}</label>
       <div className="seg">
         <button type="button" className={mode === 'same' ? 'on' : ''} onClick={() => update({ ...post, coverMode: 'same' })}>
-          La même partout
+          {t('La même partout', 'Same everywhere')}
         </button>
         <button type="button" className={mode === 'each' ? 'on' : ''} onClick={() => update({ ...post, coverMode: 'each' })}>
-          Une par réseau
+          {t('Une par réseau', 'One per network')}
         </button>
       </div>
       {slots.map((sl) => (
         <CoverSlot key={sl.key} label={sl.label} url={post.covers?.[sl.key]} uid={uid} onChange={(u) => setCover(sl.key, u)} />
       ))}
       <div className="lab">
-        <label>TikTok : image tirée de la vidéo</label>
+        <label>{t('TikTok : image tirée de la vidéo', 'TikTok: frame from the video')}</label>
       </div>
       <div className="row">
         <input
@@ -718,17 +729,19 @@ function CoverCard({ post, update, uid }: { post: Post; update: (p: Post) => voi
           min={0}
           step={0.5}
           max={post.duration ? Math.floor(post.duration) : undefined}
-          placeholder="ex : 2"
+          placeholder={t('ex : 2', 'e.g. 2')}
           value={post.tiktokCoverSec ?? ''}
           onChange={(e) =>
             update({ ...post, tiktokCoverSec: e.target.value === '' ? undefined : Math.max(0, Number(e.target.value)) })
           }
         />
-        <span className="hint">secondes</span>
+        <span className="hint">{t('secondes', 'seconds')}</span>
       </div>
       <p className="hint">
-        TikTok n’accepte pas de photo envoyée par une app : choisis le moment de la vidéo à utiliser. YouTube : la
-        miniature perso demande une chaîne validée par téléphone, et les Shorts l’affichent surtout sur ta chaîne.
+        {t(
+          'TikTok n’accepte pas de photo envoyée par une app : choisis le moment de la vidéo à utiliser. YouTube : la miniature perso demande une chaîne validée par téléphone, et les Shorts l’affichent surtout sur ta chaîne.',
+          'TikTok does not accept a cover photo sent by an app: choose the moment of the video to use. YouTube: custom thumbnails need a phone-verified channel, and Shorts mostly show them on your channel page.',
+        )}
       </p>
     </div>
   )
@@ -767,11 +780,11 @@ function CoverSlot({
         <b className="small">{label}</b>
         <div className="row">
           <button type="button" className="btn small" disabled={busy || !uid} onClick={() => input.current?.click()}>
-            {busy ? 'Envoi…' : url ? 'Changer' : 'Choisir une photo'}
+            {busy ? t('Envoi…', 'Uploading…') : url ? t('Changer', 'Change') : t('Choisir une photo', 'Choose a photo')}
           </button>
           {url && (
             <button type="button" className="link" onClick={() => onChange(undefined)}>
-              Retirer
+              {t('Retirer', 'Remove')}
             </button>
           )}
         </div>
@@ -813,10 +826,10 @@ function VideoPicker({ preview, post, onPick }: { preview: string | null; post: 
         </div>
       ) : post.fileName ? (
         <p className="muted">
-          Vidéo « {post.fileName} » : choisis-la à nouveau pour l’envoyer.
+          {t(`Vidéo « ${post.fileName} » : choisis-la à nouveau pour l’envoyer.`, `Video “${post.fileName}”: choose it again to upload it.`)}
         </p>
       ) : (
-        <p className="muted">Glisse ta vidéo ici (mp4, mov)</p>
+        <p className="muted">{t('Glisse ta vidéo ici (mp4, mov)', 'Drop your video here (mp4, mov)')}</p>
       )}
       <input
         ref={input}
@@ -826,7 +839,7 @@ function VideoPicker({ preview, post, onPick }: { preview: string | null; post: 
         onChange={(e) => e.target.files?.[0] && onPick(e.target.files[0])}
       />
       <button className="btn" onClick={() => input.current?.click()}>
-        {preview ? 'Changer de vidéo' : 'Choisir une vidéo'}
+        {preview ? t('Changer de vidéo', 'Change video') : t('Choisir une vidéo', 'Choose a video')}
       </button>
     </div>
   )
@@ -870,7 +883,7 @@ function NetCard({
           {p === 'youtube' && (
             <>
               <div className="lab">
-                <label>Titre</label>
+                <label>{t('Titre', 'Title')}</label>
                 <Counter n={n.title.length} max={YT_TITLE_MAX} />
               </div>
               <input value={n.title} onChange={(e) => onChange({ ...n, title: e.target.value, edited: true })} />
@@ -885,19 +898,19 @@ function NetCard({
                     className={'btn' + ((n.format ?? 'short') === f ? ' primary' : '')}
                     onClick={() => onChange(setYtFormat(n, f))}
                   >
-                    {f === 'short' ? 'Short' : 'Vidéo classique'}
+                    {f === 'short' ? 'Short' : t('Vidéo classique', 'Regular video')}
                   </button>
                 ))}
               </div>
               <p className="hint">
                 {(n.format ?? 'short') === 'short'
-                  ? 'Ajoute #Shorts. YouTube en fait un Short si la vidéo est verticale (ou carrée) et dure 3 min maximum.'
-                  : 'Publiée comme une vidéo YouTube normale (onglet Vidéos).'}
+                  ? t('Ajoute #Shorts. YouTube en fait un Short si la vidéo est verticale (ou carrée) et dure 3 min maximum.', 'Adds #Shorts. YouTube makes it a Short if the video is vertical (or square) and 3 minutes or less.')
+                  : t('Publiée comme une vidéo YouTube normale (onglet Vidéos).', 'Posted as a regular YouTube video (Videos tab).')}
               </p>
             </>
           )}
           <div className="lab">
-            <label>{p === 'youtube' ? 'Description' : 'Légende'}</label>
+            <label>{p === 'youtube' ? 'Description' : t('Légende', 'Caption')}</label>
             <Counter n={n.text.length} max={info.limit} />
           </div>
           <textarea rows={5} value={n.text} onChange={(e) => onChange({ ...n, text: e.target.value, edited: true })} />
@@ -908,7 +921,7 @@ function NetCard({
           )}
           {n.edited && (
             <button className="link" onClick={onReset}>
-              ↺ Reprendre la légende principale
+              {t('↺ Reprendre la légende principale', '↺ Use the main caption again')}
             </button>
           )}
           {extra}
@@ -934,25 +947,25 @@ function Validation({
   const issues = problems(post, { tiktokConnected })
   return (
     <section className="stack">
-      <h2>Récap avant validation</h2>
+      <h2>{t('Récap avant validation', 'Review before approval')}</h2>
       {PLATFORMS.filter((p) => post.nets[p].on).map((p) => (
         <div className="card recap" key={p}>
           <div className="recap-head">
             <NetBadge p={p} /> <b>{INFO[p].name}</b>
           </div>
           {p === 'youtube' && <p className="title">{post.nets[p].title}</p>}
-          {p !== 'tiktok' && coverFor(post, p) && <img className="recap-cover" src={coverFor(post, p)} alt="Miniature" />}
+          {p !== 'tiktok' && coverFor(post, p) && <img className="recap-cover" src={coverFor(post, p)} alt={t('Miniature', 'Cover')} />}
           {p === 'tiktok' && post.tiktokCoverSec != null && (
-            <p className="hint">Miniature : image de la vidéo à {post.tiktokCoverSec} s</p>
+            <p className="hint">{t(`Miniature : image de la vidéo à ${post.tiktokCoverSec} s`, `Cover: video frame at ${post.tiktokCoverSec} s`)}</p>
           )}
           {p === 'youtube' && shortsWarning(post) && <p className="hint">⚠️ {shortsWarning(post)}</p>}
           {p === 'tiktok' && post.tiktok?.privacy && (
             <p className="hint">
-              Visible par : {PRIVACY_LABEL[post.tiktok.privacy] ?? post.tiktok.privacy}
-              {post.tiktok.commercial && ` · ${post.tiktok.brandedContent ? 'Partenariat rémunéré' : 'Contenu promotionnel'}`}
+              {t('Visible par', 'Who can view')} : {PRIVACY_LABEL[post.tiktok.privacy] ?? post.tiktok.privacy}
+              {post.tiktok.commercial && ` · ${post.tiktok.brandedContent ? t('Partenariat rémunéré', 'Paid partnership') : t('Contenu promotionnel', 'Promotional content')}`}
             </p>
           )}
-          <p className="pre">{post.nets[p].text || <i className="muted">(vide)</i>}</p>
+          <p className="pre">{post.nets[p].text || <i className="muted">{t('(vide)', '(empty)')}</i>}</p>
         </div>
       ))}
       {issues.length > 0 && (
@@ -966,10 +979,10 @@ function Validation({
       )}
       <div className="row">
         <button className="btn" onClick={onBack}>
-          ← Modifier
+          {t('← Modifier', '← Edit')}
         </button>
         <button className="btn primary huge" disabled={issues.length > 0} onClick={onValidate}>
-          Je valide ✅
+          {t('Je valide ✅', 'Approve ✅')}
         </button>
       </div>
     </section>
@@ -1055,13 +1068,13 @@ function Publication({
 
   const send = async (targets: Platform[]) => {
     const names = targets.map((p) => INFO[p].name).join(', ')
-    if (!window.confirm(`Publier maintenant sur ${names} ?`)) return
+    if (!window.confirm(t(`Publier maintenant sur ${names} ?`, `Post now to ${names}?`))) return
     setBusy(true)
     setError('')
     try {
       let videoUrl = postRef.current.videoUrl
       if (!videoUrl) {
-        if (!file) throw new Error('Choisis à nouveau la vidéo ci-dessus pour l’envoyer.')
+        if (!file) throw new Error(t('Choisis à nouveau la vidéo ci-dessus pour l’envoyer.', 'Choose the video above again to upload it.'))
         setProgress(0)
         videoUrl = await api.uploadVideo(conns!.uid, file, (pct) => setProgress(Math.round(pct)))
         const next = { ...postRef.current, videoUrl }
@@ -1110,18 +1123,18 @@ function Publication({
         {post.thumb && <img className="thumb" src={post.thumb} alt="" />}
         {ready.length > 0 && !busy && (
           <button className="btn primary huge" onClick={() => send(ready)}>
-            🚀 Publier partout
+            {t('🚀 Publier partout', '🚀 Post everywhere')}
           </button>
         )}
         {on.includes('tiktok') && ready.includes('tiktok') && !busy && <TikTokDeclaration o={post.tiktok} />}
         {progress !== null && (
           <div className="progress">
             <div style={{ width: `${progress}%` }} />
-            <span>Envoi de la vidéo… {progress}%</span>
+            <span>{t('Envoi de la vidéo…', 'Uploading video…')} {progress}%</span>
           </div>
         )}
-        {busy && progress === null && <p className="muted">Publication en cours, ne ferme pas la page…</p>}
-        {allDone && <p className="yay">Tout est en ligne ! 🎉</p>}
+        {busy && progress === null && <p className="muted">{t('Publication en cours, ne ferme pas la page…', 'Posting, do not close this page…')}</p>}
+        {allDone && <p className="yay">{t('Tout est en ligne ! 🎉', 'Everything is live! 🎉')}</p>}
         {error && <p className="error">{error}</p>}
       </div>
 
@@ -1131,31 +1144,31 @@ function Publication({
           <div className="card net-status" key={p}>
             <div className="recap-head">
               <NetBadge p={p} /> <b>{INFO[p].name}</b>
-              <span className={`pill ${n.status}`}>{connected(p) || n.status === 'publié' ? STATUS_LABEL[n.status] : 'Non connecté'}</span>
+              <span className={`pill ${n.status}`}>{connected(p) || n.status === 'publié' ? STATUS_LABEL[n.status] : t('Non connecté', 'Not connected')}</span>
             </div>
             {n.message && <p className={n.status === 'erreur' ? 'error small' : 'hint'}>{n.message}</p>}
             <div className="row wrap">
               {n.url && (
                 <a className="btn small" href={n.url} target="_blank" rel="noreferrer">
-                  Voir la publication
+                  {t('Voir la publication', 'View post')}
                 </a>
               )}
               {n.status === 'erreur' && !busy && connected(p) && (
                 <button className="btn small primary" onClick={() => send([p])}>
-                  Réessayer
+                  {t('Réessayer', 'Retry')}
                 </button>
               )}
             </div>
             <details>
-              <summary>Mode manuel (secours)</summary>
+              <summary>{t('Mode manuel (secours)', 'Manual mode (fallback)')}</summary>
               <div className="row wrap">
                 <CopyButton text={p === 'youtube' ? `${n.title}\n\n${n.text}` : n.text} />
                 <a className="btn small" href={INFO[p].open} target="_blank" rel="noreferrer">
-                  Ouvrir {INFO[p].name}
+                  {t('Ouvrir', 'Open')} {INFO[p].name}
                 </a>
                 {n.status !== 'publié' && (
                   <button className="btn small" onClick={() => patch(p, { status: 'publié', message: undefined })}>
-                    Marquer publié ✔
+                    {t('Marquer publié ✔', 'Mark as posted ✔')}
                   </button>
                 )}
               </div>
@@ -1165,17 +1178,17 @@ function Publication({
       })}
 
       <button className="btn" onClick={onNew}>
-        + Nouvelle publication
+        {t('+ Nouvelle publication', '+ New post')}
       </button>
     </section>
   )
 }
 
 const PRIVACY_LABEL: Record<string, string> = {
-  PUBLIC_TO_EVERYONE: 'Tout le monde',
-  MUTUAL_FOLLOW_FRIENDS: 'Amis',
-  FOLLOWER_OF_CREATOR: 'Abonnés',
-  SELF_ONLY: 'Moi uniquement',
+  PUBLIC_TO_EVERYONE: t('Tout le monde', 'Everyone'),
+  MUTUAL_FOLLOW_FRIENDS: t('Amis', 'Friends'),
+  FOLLOWER_OF_CREATOR: t('Abonnés', 'Followers'),
+  SELF_ONLY: t('Moi uniquement', 'Only me'),
 }
 
 /** Réglages exigés par TikTok avant toute publication directe. */
@@ -1207,9 +1220,9 @@ function TikTokSettings({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [connected])
 
-  if (!connected) return <p className="hint">Connecte TikTok (onglet Comptes) pour régler la publication.</p>
+  if (!connected) return <p className="hint">{t('Connecte TikTok (onglet Comptes) pour régler la publication.', 'Connect TikTok (Accounts tab) to set up the post.')}</p>
   if (err) return <p className="error small">{err}</p>
-  if (!info) return <p className="hint">Chargement du compte TikTok…</p>
+  if (!info) return <p className="hint">{t('Chargement du compte TikTok…', 'Loading TikTok account…')}</p>
 
   const set = (patch: Partial<TikTokOptions>) => onChange({ ...o, ...patch })
   const allowed = (v: string) => info.audited || v === 'SELF_ONLY'
@@ -1220,46 +1233,46 @@ function TikTokSettings({
       <div className="tt-who">
         {info.creator_avatar_url && <img src={info.creator_avatar_url} alt="" />}
         <span>
-          Publier sur <b>{info.creator_nickname}</b>
+          {t('Publier sur', 'Post to')} <b>{info.creator_nickname}</b>
           {info.creator_username && <span className="muted"> @{info.creator_username}</span>}
         </span>
       </div>
       {tooLong && (
         <p className="error small">
-          Vidéo trop longue pour ce compte : {Math.round(duration!)} s (maximum {info.max_video_post_duration_sec} s).
+          {t(`Vidéo trop longue pour ce compte : ${Math.round(duration!)} s (maximum ${info.max_video_post_duration_sec} s).`, `Video too long for this account: ${Math.round(duration!)} s (maximum ${info.max_video_post_duration_sec} s).`)}
         </p>
       )}
-      <label>Qui peut voir cette vidéo ?</label>
+      <label>{t('Qui peut voir cette vidéo ?', 'Who can view this video?')}</label>
       <select value={o.privacy} onChange={(e) => set({ privacy: e.target.value })}>
         <option value="" disabled>
-          Choisis…
+          {t('Choisis…', 'Choose…')}
         </option>
         {info.privacy_level_options.map((v) => (
           <option key={v} value={v} disabled={!allowed(v) || (v === 'SELF_ONLY' && o.commercial && o.brandedContent)}>
             {PRIVACY_LABEL[v] ?? v}
-            {!allowed(v) ? ' · bientôt 🔜' : ''}
-            {v === 'SELF_ONLY' && o.commercial && o.brandedContent ? ' (impossible pour un partenariat)' : ''}
+            {!allowed(v) ? t(' · bientôt 🔜', ' · soon 🔜') : ''}
+            {v === 'SELF_ONLY' && o.commercial && o.brandedContent ? t(' (impossible pour un partenariat)', ' (not allowed for branded content)') : ''}
           </option>
         ))}
       </select>
       {info.privacy_level_options.some((v) => !allowed(v)) && (
         <p className="soon-note">
-          <span className="soon">Bientôt</span> Publication publique : ça arrive ! En attendant, tes vidéos TikTok sont en « Moi uniquement ».
+          <span className="soon">{t('Bientôt', 'Soon')}</span> {t('Publication publique : ça arrive ! En attendant, tes vidéos TikTok sont en « Moi uniquement ».', 'Public posting is coming soon! Until then, your TikTok videos are posted as “Only me”.')}
         </p>
       )}
-      <label>Autoriser les utilisateurs à</label>
+      <label>{t('Autoriser les utilisateurs à', 'Allow users to')}</label>
       <div className="row wrap">
         <label className={'check' + (info.comment_disabled ? ' dis' : '')}>
           <input type="checkbox" disabled={info.comment_disabled} checked={o.allowComment && !info.comment_disabled} onChange={(e) => set({ allowComment: e.target.checked })} />
-          Commenter
+          {t('Commenter', 'Comment')}
         </label>
         <label className={'check' + (info.duet_disabled ? ' dis' : '')}>
           <input type="checkbox" disabled={info.duet_disabled} checked={o.allowDuet && !info.duet_disabled} onChange={(e) => set({ allowDuet: e.target.checked })} />
-          Duo
+          {t('Duo', 'Duet')}
         </label>
         <label className={'check' + (info.stitch_disabled ? ' dis' : '')}>
           <input type="checkbox" disabled={info.stitch_disabled} checked={o.allowStitch && !info.stitch_disabled} onChange={(e) => set({ allowStitch: e.target.checked })} />
-          Collage
+          {t('Collage', 'Stitch')}
         </label>
       </div>
       <label className="check">
@@ -1268,13 +1281,13 @@ function TikTokSettings({
           checked={o.commercial}
           onChange={(e) => set({ commercial: e.target.checked, yourBrand: false, brandedContent: false })}
         />
-        Contenu commercial (pub, marque, partenariat)
+        {t('Contenu commercial (pub, marque, partenariat)', 'Disclose commercial content (ads, brand, partnership)')}
       </label>
       {o.commercial && (
         <div className="tt-sub">
           <label className="check">
             <input type="checkbox" checked={o.yourBrand} onChange={(e) => set({ yourBrand: e.target.checked })} />
-            Ta marque (tu fais la promo de ta propre activité)
+            {t('Ta marque (tu fais la promo de ta propre activité)', 'Your brand (you are promoting yourself or your own business)')}
           </label>
           <label className="check">
             <input
@@ -1284,14 +1297,16 @@ function TikTokSettings({
                 set({ brandedContent: e.target.checked, privacy: e.target.checked && o.privacy === 'SELF_ONLY' ? '' : o.privacy })
               }
             />
-            Contenu sponsorisé (partenariat avec une marque)
+            {t('Contenu sponsorisé (partenariat avec une marque)', 'Branded content (you are promoting another brand)')}
           </label>
           {(o.yourBrand || o.brandedContent) && (
             <p className="hint">
-              Ta vidéo sera étiquetée « {o.brandedContent ? 'Partenariat rémunéré' : 'Contenu promotionnel'} ».
+              {o.brandedContent
+                ? t('Ta vidéo sera étiquetée « Partenariat rémunéré ».', 'Your video will be labeled “Paid partnership”.')
+                : t('Ta vidéo sera étiquetée « Contenu promotionnel ».', 'Your video will be labeled “Promotional content”.')}
             </p>
           )}
-          {!o.yourBrand && !o.brandedContent && <p className="hint over">Choisis au moins une option.</p>}
+          {!o.yourBrand && !o.brandedContent && <p className="hint over">{t('Choisis au moins une option.', 'Choose at least one option.')}</p>}
         </div>
       )}
     </div>
@@ -1302,19 +1317,19 @@ function TikTokDeclaration({ o }: { o?: TikTokOptions }) {
   const branded = o?.commercial && o.brandedContent
   return (
     <p className="hint">
-      En publiant sur TikTok, tu acceptes la{' '}
+      {t('En publiant sur TikTok, tu acceptes la', 'By posting, you agree to TikTok’s')}{' '}
       {branded && (
         <>
           <a href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank" rel="noreferrer">
-            Politique relative au contenu de marque
+            {t('Politique relative au contenu de marque', 'Branded Content Policy')}
           </a>{' '}
-          et la{' '}
+          {t('et la', 'and')}{' '}
         </>
       )}
       <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noreferrer">
-        Confirmation d’utilisation de la musique
-      </a>{' '}
-      de TikTok.
+        {t('Confirmation d’utilisation de la musique', 'Music Usage Confirmation')}
+      </a>
+      {t(' de TikTok.', '.')}
     </p>
   )
 }
@@ -1330,7 +1345,7 @@ function CopyButton({ text }: { text: string }) {
         setTimeout(() => setOk(false), 1500)
       }}
     >
-      {ok ? 'Copié !' : 'Copier la légende'}
+      {ok ? t('Copié !', 'Copied!') : t('Copier la légende', 'Copy caption')}
     </button>
   )
 }
@@ -1351,9 +1366,9 @@ function History({
   if (!list.length)
     return (
       <div className="card center">
-        <p className="muted">Pas encore de publication.</p>
+        <p className="muted">{t('Pas encore de publication.', 'No posts yet.')}</p>
         <button className="btn primary" onClick={onNew}>
-          Créer ma première publication
+          {t('Créer ma première publication', 'Create my first post')}
         </button>
       </div>
     )
@@ -1363,8 +1378,8 @@ function History({
         <div className="card hist" key={p.id}>
           {p.thumb ? <img src={p.thumb} alt="" /> : <div className="ph">🎬</div>}
           <div className="hist-body" onClick={() => onOpen(p)}>
-            <p className="title">{p.caption.split('\n')[0] || p.fileName || 'Sans titre'}</p>
-            <p className="muted small">{new Date(p.createdAt).toLocaleString('fr-FR')}</p>
+            <p className="title">{p.caption.split('\n')[0] || p.fileName || t('Sans titre', 'Untitled')}</p>
+            <p className="muted small">{new Date(p.createdAt).toLocaleString(EN ? 'en-US' : 'fr-FR')}</p>
             <div className="row wrap">
               {PLATFORMS.filter((x) => p.nets[x].on).map((x) => (
                 <span key={x} className={`pill ${p.nets[x].status}`}>
@@ -1373,7 +1388,7 @@ function History({
               ))}
             </div>
           </div>
-          <button className="link" aria-label="Supprimer" onClick={() => window.confirm('Supprimer de l’historique ?') && onDelete(p.id)}>
+          <button className="link" aria-label={t('Supprimer', 'Delete')} onClick={() => window.confirm(t('Supprimer de l’historique ?', 'Remove from history?')) && onDelete(p.id)}>
             ✕
           </button>
         </div>

@@ -184,3 +184,7 @@ select { width: 100%; font: inherit; border: 1px solid var(--line); border-radiu
 .card.how li { margin: 4px 0; }
 .card.faq h3 { font-size: 15px; margin: 14px 0 4px; }
 .card.faq p { margin: 0; color: var(--muted); font-size: 14px; }
+.lang { display: inline-flex; border: 1px solid #e3def0; border-radius: 999px; overflow: hidden; margin-left: 6px; }
+.lang button { border: 0; background: transparent; padding: 5px 9px; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; }
+.lang button.on { background: var(--violet); color: #fff; }
+.lang-top { display: flex; justify-content: flex-end; }

@@ -1,3 +1,4 @@
+import { t as tr } from './i18n'
 export type Platform = 'tiktok' | 'instagram' | 'youtube'
 export const PLATFORMS: Platform[] = ['tiktok', 'instagram', 'youtube']
 
@@ -83,7 +84,7 @@ function join(caption: string, tags: string): string {
 }
 
 export function ytTitle(caption: string, short = true): string {
-  const first = caption.trim().split('\n')[0] || 'Ma vidéo'
+  const first = caption.trim().split('\n')[0] || tr('Ma vidéo', 'My video')
   const suffix = short ? ' #Shorts' : ''
   const max = YT_TITLE_MAX - suffix.length
   const base = first.length > max ? first.slice(0, max - 1).trimEnd() + '…' : first
@@ -125,28 +126,28 @@ export function newPost(): Post {
 export function problems(post: Post, opts: { tiktokConnected?: boolean } = {}): string[] {
   const out: string[] = []
   const on = PLATFORMS.filter((p) => post.nets[p].on)
-  if (!post.fileName && !post.videoUrl) out.push('Ajoute une vidéo.')
-  if (!on.length) out.push('Choisis au moins un réseau.')
+  if (!post.fileName && !post.videoUrl) out.push(tr('Ajoute une vidéo.', 'Add a video.'))
+  if (!on.length) out.push(tr('Choisis au moins un réseau.', 'Choose at least one network.'))
   for (const p of on) {
     const n = post.nets[p]
-    if (n.text.length > INFO[p].limit) out.push(`${INFO[p].name} : texte trop long.`)
+    if (n.text.length > INFO[p].limit) out.push(tr(`${INFO[p].name} : texte trop long.`, `${INFO[p].name}: text too long.`))
   }
   if (post.nets.instagram.on && countTags(post.nets.instagram.text) > IG_MAX_TAGS)
-    out.push(`Instagram : ${IG_MAX_TAGS} hashtags maximum.`)
+    out.push(tr(`Instagram : ${IG_MAX_TAGS} hashtags maximum.`, `Instagram: ${IG_MAX_TAGS} hashtags maximum.`))
   if (post.nets.tiktok.on && opts.tiktokConnected) {
     const o = post.tiktok ?? newTikTokOptions()
-    if (!o.privacy) out.push('TikTok : choisis qui peut voir la vidéo.')
+    if (!o.privacy) out.push(tr('TikTok : choisis qui peut voir la vidéo.', 'TikTok: choose who can view the video.'))
     if (o.commercial && !o.yourBrand && !o.brandedContent)
-      out.push('TikTok : indique si c’est ta marque ou un contenu sponsorisé.')
+      out.push(tr('TikTok : indique si c’est ta marque ou un contenu sponsorisé.', 'TikTok: say whether it is your brand or branded content.'))
     if (o.commercial && o.brandedContent && o.privacy === 'SELF_ONLY')
-      out.push('TikTok : un contenu sponsorisé ne peut pas être en « Moi uniquement ».')
+      out.push(tr('TikTok : un contenu sponsorisé ne peut pas être en « Moi uniquement ».', 'TikTok: branded content cannot be set to “Only me”.'))
     if (o.maxDuration && post.duration && post.duration > o.maxDuration)
-      out.push(`TikTok : vidéo trop longue (${Math.round(post.duration)} s, maximum ${o.maxDuration} s).`)
+      out.push(tr(`TikTok : vidéo trop longue (${Math.round(post.duration)} s, maximum ${o.maxDuration} s).`, `TikTok: video too long (${Math.round(post.duration)} s, maximum ${o.maxDuration} s).`))
   }
   if (post.nets.youtube.on) {
     const t = post.nets.youtube.title.trim()
-    if (!t) out.push('YouTube : le titre est obligatoire.')
-    if (t.length > YT_TITLE_MAX) out.push(`YouTube : titre limité à ${YT_TITLE_MAX} caractères.`)
+    if (!t) out.push(tr('YouTube : le titre est obligatoire.', 'YouTube: a title is required.'))
+    if (t.length > YT_TITLE_MAX) out.push(tr(`YouTube : titre limité à ${YT_TITLE_MAX} caractères.`, `YouTube: title limited to ${YT_TITLE_MAX} characters.`))
   }
   return out
 }
@@ -220,9 +221,9 @@ export async function makeThumb(file: File): Promise<{ thumb?: string; duration?
 export function shortsWarning(post: Post): string | null {
   if (post.nets.youtube.format === 'video') return null
   const why: string[] = []
-  if (post.width && post.height && post.width > post.height) why.push('elle est horizontale (il faut du vertical ou du carré)')
-  if (post.duration && post.duration > 180) why.push(`elle dure ${Math.round(post.duration)} s (3 min maximum)`)
-  return why.length ? `YouTube la publiera comme vidéo classique, pas en Short : ${why.join(' et ')}.` : null
+  if (post.width && post.height && post.width > post.height) why.push(tr('elle est horizontale (il faut du vertical ou du carré)', 'it is horizontal (it must be vertical or square)'))
+  if (post.duration && post.duration > 180) why.push(tr(`elle dure ${Math.round(post.duration)} s (3 min maximum)`, `it is ${Math.round(post.duration)} s long (3 min maximum)`))
+  return why.length ? tr(`YouTube la publiera comme vidéo classique, pas en Short : ${why.join(' et ')}.`, `YouTube will post it as a regular video, not a Short: ${why.join(' and ')}.`) : null
 }
 
 /** Passe la version YouTube en Short ou en vidéo classique (ajoute ou retire #Shorts du titre). */
