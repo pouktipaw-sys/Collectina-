@@ -3,14 +3,15 @@ import sys, os, subprocess, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw, ImageFilter
 from collectina import style as st
-R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "montage"); C = f"{R}/devine/cartes"
+R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "montage"); C = os.environ.get("CARTES_DIR", f"{R}/devine/cartes")   # dossier des photos de slabs
 MUSIC = f"{R}/musique_elevenlabs.mp3"; W, H, FPS, SR = 1080, 1920, 30, 44100
 PREVIEW = "--preview" in sys.argv
 # (fichier, nom affiché, note, mention, année, légendaire) : lus sur les étiquettes SFG
 INFO = {"grodoudou": ("GRODOUDOU", "9", "N.MINT", 2025, False), "groudon": ("GROUDON", "9.5", "MINT", 2026, True),
         "psykokwak": ("PSYKOKWAK", "9", "N.MINT", None, False), "goupix": ("GOUPIX", "9", "N.MINT", 2025, False),
         "xerneas": ("XERNEAS", "9.5", "MINT", 2026, True), "givrali": ("GIVRALI", "9.5", "MINT", 2021, False)}
-bg0 = Image.open(f"{C}/xerneas.jpg").convert("RGB").resize((W, H)).filter(ImageFilter.GaussianBlur(40))
+bg0 = Image.open(f"{C}/{os.environ.get('FOND', 'xerneas')}.jpg")   # fond flouté : une carte du jeu
+bg0 = bg0.convert("RGB").resize((W, H)).filter(ImageFilter.GaussianBlur(40))
 BG = Image.blend(bg0, Image.new("RGB", (W, H), (255, 150, 210)), 0.72).convert("RGBA")
 def slab(name, w, dim=0.0, glow=False):
     im = Image.open(f"{C}/{name}.jpg").convert("RGB"); im = im.resize((w, int(im.height * w / im.width)), Image.LANCZOS)
