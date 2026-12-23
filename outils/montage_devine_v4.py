@@ -7,7 +7,7 @@ Usage : DEVINE_S=dossier python3 montage_devine_v4.py SORTIE.mp4 [--preview]
    NOMS_BORNES=0-0.66,0.78-1.26,1.42-2.16,2.23-2.84,2.94-3.45,3.46-4.18)
   Version du 23/12 (à sa demande) : INTRO_IA=montage/devine/intro_morjinho_swag_v2.mp3 INTRO_VITESSE=1.34
    NOMS_IA=montage/devine/noms_collectina.mp3 NOMS_BORNES=0-0.72,0.74-1.22,1.22-2.0,2.0-2.68,2.68-3.47,3.47-4.27
-   NOM_6=montage/devine/nom_givrali_collectina.mp3 (écrit « Jivrali » pour la bonne prononciation)
+   NOM_6=montage/devine/nom_givrali_collectina.mp3 (écrit « Jjivrali » pour qu’elle dise bien « Jivrali »)
 """
 import math, os, subprocess, sys, wave
 import numpy as np
