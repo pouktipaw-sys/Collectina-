@@ -16,6 +16,16 @@ import montage_devine_v3 as V3
 from montage_devine_v2 import CARDS, INTRO, SEG, CLUE, T_END, FPS, W, H, PREVIEW, D
 from montage_devine import MUSIC
 
+# Indices « pour les pros » (demandés le 23/12), du plus dur au plus facile ; remplacent ceux de la v1 (« je suis tout rose »...)
+INDICES_PRO = {
+    "grodoudou": ["Type Normal / Fée depuis la 6G", "J'évolue avec une Pierre Lune", "N°040 du Pokédex national"],
+    "groudon": ["Talent : Sécheresse", "Capacité signature : Lame Pangéenne", "Primo-Résurgence avec l'Orbe Rouge"],
+    "psykokwak": ["Talent : Moiteur ou Ciel Gris", "J'évolue au niveau 33", "N°054, le Pokémon d'Ondine"],
+    "goupix": ["Talent caché : Sécheresse", "Ma forme d'Alola est de type Glace", "J'évolue avec une Pierre Feu"],
+    "xerneas": ["Talent : Aura Féerique", "Capacité signature : Géo-Contrôle", "Mascotte de Pokémon X"],
+    "givrali": ["Talent caché : Corps Gel", "J'évolue près d'un Rocher Glacé", "Évolution d'Évoli de type Glace"],
+}
+for _i, _c in enumerate(CARDS): CARDS[_i] = (*_c[:4], INDICES_PRO[_c[0]])   # même liste que montage_devine_v2.CARDS
 OUT = sys.argv[1] if len(sys.argv) > 1 else f"{D}/devine_v4.mp4"
 NOMS = os.environ.get("NOMS_IA")
 SR = 44100
