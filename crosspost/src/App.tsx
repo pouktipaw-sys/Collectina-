@@ -395,12 +395,19 @@ function Connexions({
               </p>
             ) : (
               <div className="row wrap">
-                <button className="btn small primary" disabled={busy !== null} onClick={() => go(p)}>
-                  {busy === p ? 'Ouverture…' : c.connected ? 'Reconnecter' : 'Connecter'}
-                </button>
-                {c.connected && (
-                  <button className="btn small" disabled={busy !== null} onClick={() => off(p)}>
-                    Déconnecter
+                {c.connected ? (
+                  <>
+                    <span className="btn small connected-state">✓ Connecté</span>
+                    <button className="btn small" disabled={busy !== null} onClick={() => go(p)}>
+                      {busy === p ? 'Ouverture…' : 'Changer de compte'}
+                    </button>
+                    <button className="btn small" disabled={busy !== null} onClick={() => off(p)}>
+                      Déconnecter
+                    </button>
+                  </>
+                ) : (
+                  <button className="btn small primary" disabled={busy !== null} onClick={() => go(p)}>
+                    {busy === p ? 'Ouverture…' : 'Connecter'}
                   </button>
                 )}
               </div>

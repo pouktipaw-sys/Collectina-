@@ -177,3 +177,4 @@ select { width: 100%; font: inherit; border: 1px solid var(--line); border-radiu
 
 .card.how ol, .card ol { padding-left: 1.2em; margin: 0.4em 0 0.8em; }
 .card.how li, .card ol li { margin: 0.35em 0; }
+.btn.connected-state { background: #ddf7ea; color: var(--ok); border-color: transparent; cursor: default; font-weight: 700; }
