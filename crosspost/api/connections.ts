@@ -37,6 +37,9 @@ export function DELETE(request: Request) {
     const p = new URL(request.url).searchParams.get('platform')
     if (!isPlatform(p)) throw new HttpError('Réseau inconnu.')
     const store = await loadStore(uid)
+    const t = store[p]
+    // on retire aussi l'accès chez le réseau ; si ça échoue, on déconnecte quand même
+    if (t && DRIVERS[p].revoke) await DRIVERS[p].revoke!(t).catch((e) => console.error('revoke', p, e))
     delete store[p]
     await saveStore(uid, store)
     return json({ ok: true })

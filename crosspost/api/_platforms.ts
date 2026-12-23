@@ -40,6 +40,8 @@ interface Driver {
   refresh(t: TokenSet): Promise<TokenSet | null>
   publish(t: TokenSet, input: PublishInput): Promise<PublishResult>
   status(t: TokenSet, id: string): Promise<PublishResult>
+  /** Retire l'autorisation chez le réseau (déconnexion), pour qu'il redemande l'accord la prochaine fois. */
+  revoke?(t: TokenSet): Promise<void>
 }
 
 const env = (k: string) => {
@@ -187,11 +189,15 @@ const youtube: Driver = {
       response_type: 'code',
       scope: 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly',
       access_type: 'offline',
-      prompt: 'consent',
+      prompt: 'select_account consent',
       include_granted_scopes: 'true',
       state,
     })
     return `https://accounts.google.com/o/oauth2/v2/auth?${q}`
+  },
+  async revoke(t) {
+    const token = t.refresh_token || t.access_token
+    await fetch(`https://oauth2.googleapis.com/revoke?${form({ token })}`, { method: 'POST' })
   },
   async exchange(code, redirect) {
     const res = await fetch('https://oauth2.googleapis.com/token', {
@@ -300,8 +306,17 @@ const tiktok: Driver = {
       response_type: 'code',
       redirect_uri: redirect,
       state,
+      // toujours afficher la page d'autorisation (et « Changer de compte »), même si une session TikTok est ouverte
+      disable_auto_auth: '1',
     })
     return `https://www.tiktok.com/v2/auth/authorize/?${q}`
+  },
+  async revoke(t) {
+    await fetch(`${TT}/oauth/revoke/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: form({ client_key: env('TIKTOK_CLIENT_KEY'), client_secret: env('TIKTOK_CLIENT_SECRET'), token: t.access_token }),
+    })
   },
   async exchange(code, redirect) {
     const res = await fetch(`${TT}/oauth/token/`, {
