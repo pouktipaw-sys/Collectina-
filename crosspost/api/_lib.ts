@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, createHmac, randomBytes, createHash, scryptSync, timingSafeEqual } from 'node:crypto'
-import { del, get, put } from '@vercel/blob'
+import { del, head, put } from '@vercel/blob'
 
 export type Platform = 'instagram' | 'youtube' | 'tiktok'
 export const PLATFORMS: Platform[] = ['instagram', 'youtube', 'tiktok']
@@ -97,9 +97,13 @@ export function checkPassword(user: User, password: string): boolean {
 }
 
 async function readEncrypted<T>(path: string): Promise<T | null> {
-  const r = await get(path, { access: 'public', useCache: false }).catch(() => null)
-  if (!r || r.statusCode !== 200) return null
-  const buf = Buffer.from(await new Response(r.stream).arrayBuffer())
+  // head() interroge l'API (jamais en cache) ; le paramètre ?v= force le CDN à servir la dernière version
+  // (sinon, après une écriture, on pouvait relire l'ancienne pendant ~60 s : « Non connecté » juste après la connexion).
+  const h = await head(path).catch(() => null)
+  if (!h) return null
+  const r = await fetch(`${h.url}?v=${h.uploadedAt.getTime()}-${randomBytes(4).toString('hex')}`, { cache: 'no-store' }).catch(() => null)
+  if (!r || !r.ok) return null
+  const buf = Buffer.from(await r.arrayBuffer())
   try {
     return JSON.parse(decrypt(buf)) as T
   } catch {
@@ -120,8 +124,8 @@ async function writeEncrypted(path: string, data: unknown): Promise<void> {
 export const findUser = (email: string) => readEncrypted<User>(`secure/users/${emailKey(email)}.bin`)
 export const saveUser = (u: User) => writeEncrypted(`secure/users/${emailKey(u.email)}.bin`, u)
 export const deleteUser = async (email: string) => {
-  const r = await get(`secure/users/${emailKey(email)}.bin`, { access: 'public', useCache: false }).catch(() => null)
-  if (r && r.statusCode === 200) await del(r.blob.url)
+  const h = await head(`secure/users/${emailKey(email)}.bin`).catch(() => null)
+  if (h) await del(h.url)
 }
 
 /* ---------- Sessions (cookie signé) ---------- */

@@ -360,8 +360,15 @@ function Connexions({
   }
   const off = async (p: Platform) => {
     if (!window.confirm(`Déconnecter ${INFO[p].name} ?`)) return
-    await api.disconnect(p)
-    await reload()
+    setBusy(p)
+    try {
+      await api.disconnect(p)
+      await reload()
+    } catch (x) {
+      setErr((x as Error).message)
+    } finally {
+      setBusy(null)
+    }
   }
 
   return (
@@ -388,11 +395,11 @@ function Connexions({
               </p>
             ) : (
               <div className="row wrap">
-                <button className="btn small primary" disabled={busy === p} onClick={() => go(p)}>
-                  {c.connected ? 'Reconnecter' : 'Connecter'}
+                <button className="btn small primary" disabled={busy !== null} onClick={() => go(p)}>
+                  {busy === p ? 'Ouverture…' : c.connected ? 'Reconnecter' : 'Connecter'}
                 </button>
                 {c.connected && (
-                  <button className="btn small" onClick={() => off(p)}>
+                  <button className="btn small" disabled={busy !== null} onClick={() => off(p)}>
                     Déconnecter
                   </button>
                 )}
