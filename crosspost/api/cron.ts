@@ -1,4 +1,5 @@
 import { timingSafeEqual } from 'node:crypto'
+import { waitUntil } from '@vercel/functions'
 import { listJobs, loadJob, removeJob, runJob, saveJob } from './_jobs.js'
 import { json, safe } from './_lib.js'
 
@@ -13,7 +14,13 @@ export function GET(request: Request) {
     if (!ok) return json({ error: 'Accès refusé.' }, 401)
     const start = Date.now()
     const due = (await listJobs()).filter((j) => j.at <= start).sort((a, b) => a.at - b.at)
-    let ran = 0
+    // On répond tout de suite (cron-job.org coupe à 30 s) et on publie en arrière-plan.
+    waitUntil(work(due, start).catch((e) => console.error('cron', e)))
+    return json({ ok: true, due: due.length })
+  })
+}
+
+async function work(due: { uid: string; id: string; at: number }[], start: number) {
     for (const ref of due) {
       if (Date.now() - start > 200_000) break // on garde de la marge : le reste partira au prochain réveil
       const job = await loadJob(ref.uid, ref.id)
@@ -27,8 +34,5 @@ export function GET(request: Request) {
       job.lockedAt = Date.now()
       await saveJob(job)
       await saveJob(await runJob(job))
-      ran++
     }
-    return json({ ok: true, due: due.length, ran })
-  })
 }
