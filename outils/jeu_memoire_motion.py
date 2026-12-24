@@ -237,7 +237,8 @@ def whoosh(v=0.18):
 def pop(v=0.18): x = np.arange(int(0.08 * SR)) / SR; return (v * np.sin(2 * np.pi * (500 + 2500 * x / 0.08) * x) * np.exp(-x * 40)).astype(np.float32)
 A = np.zeros(int((DUR + 1) * SR), np.float32)
 def put(t, s): i = int(t * SR); A[i:i + len(s)] += s[:max(0, len(A) - i)]
-for t0, seg in VOX: put(t0, seg)
+# v3 : à sa demande, SANS sa voix (le texte reste à l'écran, même rythme) ; musique remontée
+if os.environ.get("MEMO_VOIX"): [put(t0, seg) for t0, seg in VOX]
 put(0.05, whoosh()); put(EV["grid_in"], whoosh())
 for k in range(6): put(EV["grid_in"] + 0.12 * k, pop(0.1))
 for j in range(5): put(EV["memo"] + j * STEP, tick(2600 if j % 2 == 0 else 1700))
@@ -257,7 +258,7 @@ if __name__ == "__main__":
         print("DUR", round(DUR, 2), {k: round(v, 2) for k, v in EV.items()}, [round(r["rv"], 2) for r in ROUNDS]); sys.exit()
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                           "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", raw, "-stream_loop", "-1", "-i", f"{R}/musique_douce.mp3", "-filter_complex",
-                          f"[2:a]volume=0.16,afade=t=out:st={DUR - 1}:d=1[m];[1:a][m]amix=2:duration=first:normalize=0,alimiter=limit=0.95,atrim=0:{DUR}[a]",
+                          f"[2:a]volume=0.40,afade=t=out:st={DUR - 1}:d=1[m];[1:a][m]amix=2:duration=first:normalize=0,alimiter=limit=0.95,atrim=0:{DUR}[a]",
                           "-map", "0:v", "-map", "[a]", "-t", str(DUR), "-c:v", "libx264", "-crf", "24" if PREVIEW else "17",
                           "-preset", "veryfast" if PREVIEW else "slow", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out],
                          stdin=subprocess.PIPE)
