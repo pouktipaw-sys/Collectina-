@@ -77,6 +77,8 @@ def _split(a, b, thr=-40.0, minrun=0.16, keep=0.05):
     out.append((s, b))
     return [(x, y) for x, y in out if y - x > 0.05]
 
+# v3 : morceaux gardés tels quels (le resserrage coupait DANS « première carte » : voix hachée)
+NOSPLIT = {59.40}
 TD = 1.4                      # durée d'une transition bulle
 LEAD = [0.10, 0.20, 0.30]     # petit temps après la voix d'une partie avant la bulle
 VOICE_PIECES, WORDS, GROUPS, SEC, TRANSITIONS = [], [], [], [], []
@@ -88,7 +90,7 @@ t = 0.5
 for k, part in enumerate(PARTS):
     t0 = t
     for a, b, gap, groups in part:
-        for x, y in _split(a, b):
+        for x, y in ([(a, b)] if a in NOSPLIT else _split(a, b)):
             VOICE_PIECES.append((x, y, t)); t += y - x
         if gap > 0: t += GAP          # gap 0 : morceau recollé directement au suivant
         for g in groups:
