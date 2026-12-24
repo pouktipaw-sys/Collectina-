@@ -113,7 +113,7 @@ def say(k, a, b, words, gap=0.06):
     t0 = t; t += len(seg) / SR + gap; return t0
 EV = {}
 EV["title"] = t
-say("c1", 3.38, 5.80, "Salut,@3.40 toi_!@3.66 / C'est@4.00 Collectina_!@4.10 / Tu@4.90 viens@5.02 jouer@5.10 / avec@5.24 moi_?@5.40")
+# v2 : à sa demande, « Salut toi, c'est Collectina, tu viens jouer avec moi ? » enlevé
 say("c1", 16.82, 19.00, "Ça@16.84 te@17.16 dirait@17.30 / de@17.54 travailler@17.72 / ta@17.78 mémoire@17.92 / avec@18.10 des@18.20 Pokémon_?@18.34")
 EV["grid_in"] = say("c1", 32.80, 34.90, "Je@32.86 vais@33.52 te@33.68 mettre@33.84 / plusieurs@34.04 Pokémon.@34.34")
 say("c1", 35.60, 37.65, "D'abord,@35.64 on@36.00 commence@36.00 / avec@36.42 6_!@37.16")
@@ -147,7 +147,7 @@ EV["end"] = t
 say("p2", 55.08, 57.85, "Alors,@55.12 / t'as@55.54 une@55.58 bonne@55.68 mémoire@55.78 / ou@56.00 pas_?@56.16 / Dis-moi@56.78 ton@56.98 score@57.06 / en@57.22 commentaire_!@57.38")
 EV["abo"] = t - 0.9; DUR = t + 1.4
 
-st.KEY = {"Collectina !", "mémoire", "Pokémon ?", "6 !", "5 secondes", "retenir !", "carte ?", "Karaclée !", "qui ?", "Magicarpe !", "retenu !", "lequel ?",
+st.KEY = {"mémoire", "Pokémon ?", "6 !", "5 secondes", "retenir !", "carte ?", "Karaclée !", "qui ?", "Magicarpe !", "retenu !", "lequel ?",
           "Tiplouf !", "Groudon !", "deux !", "Xerneas !", "celle-ci !", "Vulpix !", "score", "commentaire !"}
 CAPS = st.build_caps(sorted(WORDS, key=lambda x: x[1]), GROUPS, DUR)
 
