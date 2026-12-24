@@ -50,7 +50,8 @@ Rien n'est publié sans la validation de l'utilisatrice.
   aperçu `montage/asmr_deballage_2_apercu.mp4` (21 s, fin assombrie) + VIDÉO 2 version longue `plans/asmr_deballage_2_long.py` → `montage/asmr_deballage_2_long_apercu.mp4` (66 s). Rushs « 1224 (2)(1)-1/-2.mp4 » filmés à l'envers (retournés), IMG_1833 (4K).
   Ronflement grave du PC coupé (passe-haut 300 Hz + débruitage). En attente de son avis.
 - Session du 24/12 (suite) : JEU DE MÉMOIRE filmé par elle (6 slabs, 5 s pour retenir, révélations), sa vraie voix, plan `outils/plans/jeu_memoire.py`,
-  aperçu `montage/jeu_memoire_apercu.mp4` (65 s). Rushs IMG_1841/1842.MOV (4K) + « 1224 (3)(1)-1/-2.mp4 ». En attente de son avis.
+  aperçu `montage/jeu_memoire_apercu.mp4` (65 s) : elle l'a trouvé « guez », demande un MOTION DESIGN plus rapide →
+  `outils/jeu_memoire_motion.py` → `montage/jeu_memoire_motion_apercu.mp4` (57 s, slabs animés découpés de sa grille 4K, sa voix ×1,08). Rushs IMG_1841/1842.MOV (4K) + « 1224 (3)(1)-1/-2.mp4 ». En attente de son avis.
 - À faire : valider la version finale, écrire les légendes, publier sur les 3 réseaux.
 
 ## Agent monteur
