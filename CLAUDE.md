@@ -47,7 +47,7 @@ Rien n'est publié sans la validation de l'utilisatrice.
 - Session du 24/12 : retour de colis SFG n°3 (Victini 9.5, Mewtwo ex 9.5, Flambino 10), plan `outils/plans/retour_sfg_3.py`,
   aperçu `montage/retour_sfg_3_apercu.mp4` (62 s, sa vraie voix). Rush « 1224 (1).mp4 » (250 Mo, non commité). En attente de son avis.
 - Session du 24/12 (suite) : déballage ASMR n°2 (Oratoria 9.5, Évoli 9.5, Brindibou 9.5, Marisson 9), plan `outils/plans/asmr_deballage_2.py`,
-  aperçu `montage/asmr_deballage_2_apercu.mp4` (21 s). Rushs « 1224 (2)(1)-1/-2.mp4 » filmés à l'envers (retournés), IMG_1833 (4K).
+  aperçu `montage/asmr_deballage_2_apercu.mp4` (21 s, fin assombrie) + VIDÉO 2 version longue `plans/asmr_deballage_2_long.py` → `montage/asmr_deballage_2_long_apercu.mp4` (66 s). Rushs « 1224 (2)(1)-1/-2.mp4 » filmés à l'envers (retournés), IMG_1833 (4K).
   Ronflement grave du PC coupé (passe-haut 300 Hz + débruitage). En attente de son avis.
 - À faire : valider la version finale, écrire les légendes, publier sur les 3 réseaux.
 

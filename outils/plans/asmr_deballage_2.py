@@ -90,7 +90,12 @@ def _vig(h, w):
         yy, xx = np.mgrid[0:h, 0:w]; r = np.sqrt(((xx - w / 2) / (w / 2)) ** 2 + ((yy - h / 2) / (h / 2)) ** 2) / math.sqrt(2)
         _VIG[(h, w)] = (1 - 0.22 * np.clip((r - 0.45) / 0.55, 0, 1) ** 1.5)[..., None].astype(np.float32)
     return _VIG[(h, w)]
+# v3 : à sa demande, la fin (gros plan 4K, beaucoup plus clair) passe plus SOMBRE : ambiance tamisée
+_d = np.clip(_x * 0.72, 0, 1) ** 1.30
+_LUT_DARK = np.stack([(np.clip(_d * k, 0, 1) * 255).astype(np.uint8) for k in (1.03, 1.0, 0.95)], 1).reshape(256, 1, 3)
+DARK = {"c"}
 def HOOK(fr, si, ts):
     h, w = fr.shape[:2]
     if SRCK[si] in FLIP: fr = fr[::-1, ::-1]
-    return (cv2.LUT(np.ascontiguousarray(fr), _LUT).astype(np.float32) * _vig(h, w)).astype(np.uint8)
+    lut = _LUT_DARK if SRCK[si] in DARK else _LUT
+    return (cv2.LUT(np.ascontiguousarray(fr), lut).astype(np.float32) * _vig(h, w)).astype(np.uint8)
