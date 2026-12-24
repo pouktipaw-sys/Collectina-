@@ -22,7 +22,8 @@ PARTS = [
                         " / pour@2.80 un@3.00 nouveau@3.12 / retour@3.28 de@3.60 colis,@3.76 / des@4.44 cartes@4.50 gradées@4.78 / de@5.18 chez@5.38 SFG_!@5.50")),
      (6.90, 8.95, 0.20, _w("Bon,@6.96 celles-là,@7.38 / j'les_ai@7.70 envoyées@7.74 / il_y_a@8.26 longtemps…@8.58")),
      (11.42, 12.75, 0.00, _w("Donc@11.46 on@11.54 va@11.64 / tout@11.66 de@11.76 suite@11.82 / voir@11.86 c'est@11.98 lesquels@12.05 / ensemble_!@12.24"))],
-    [(59.40, 62.10, 0.25, _w("Et@59.43 donc@59.93 notre@60.17 / première@60.39 carte,@60.95 / c'est…@61.53")),
+     # v5 (24/12) : à sa demande, sa phrase entière d'un seul bloc, reprise comprise (« Et donc notre… Et donc notre première carte sera… »)
+    [(57.40, 62.10, 0.25, _w("Et@57.49 donc@57.57 notre…@57.85 / Et@59.43 donc@59.93 notre@60.17 / première@60.39 carte@60.95 / sera…@61.53")),
      (69.25, 72.45, 0.25, _w("une@69.29 Victini@69.55 / notée@70.59 9,5_!@71.39")),
      (72.90, 75.45, 0.20, _w("Regardez-moi@72.93 comment@73.53 / elle@73.75 est@73.97 magnifique_!@74.13")),
      (78.45, 79.95, 0.00, _w("Mais@78.47 vraiment,@78.97 / j'aime@79.35 trop_!@79.57"))],
@@ -78,7 +79,7 @@ def _split(a, b, thr=-40.0, minrun=0.16, keep=0.05):
     return [(x, y) for x, y in out if y - x > 0.05]
 
 # v3 : morceaux gardés tels quels (le resserrage coupait DANS « première carte » : voix hachée)
-NOSPLIT = {59.40}
+NOSPLIT = {57.40}
 TD = 1.4                      # durée d'une transition bulle
 LEAD = [0.10, 0.20, 0.30]     # petit temps après la voix d'une partie avant la bulle
 VOICE_PIECES, WORDS, GROUPS, SEC, TRANSITIONS = [], [], [], [], []
