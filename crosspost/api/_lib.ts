@@ -111,7 +111,7 @@ async function fetchDecrypt<T>(url: string): Promise<T | null> {
   }
 }
 
-async function readEncrypted<T>(path: string): Promise<T | null> {
+export async function readEncrypted<T>(path: string): Promise<T | null> {
   const { blobs } = await list({ prefix: versions(path) })
   if (blobs.length) {
     const last = blobs.reduce((a, b) => (a.pathname > b.pathname ? a : b))
@@ -122,7 +122,7 @@ async function readEncrypted<T>(path: string): Promise<T | null> {
   return h ? fetchDecrypt<T>(`${h.url}?v=${h.uploadedAt.getTime()}-${randomBytes(4).toString('hex')}`) : null
 }
 
-async function writeEncrypted(path: string, data: unknown): Promise<void> {
+export async function writeEncrypted(path: string, data: unknown): Promise<void> {
   const name = `${versions(path)}${Date.now()}-${randomBytes(4).toString('hex')}.bin`
   await put(name, encrypt(JSON.stringify(data)), {
     access: 'public',
@@ -136,7 +136,7 @@ async function writeEncrypted(path: string, data: unknown): Promise<void> {
   if (old.length) await del(old).catch(() => {})
 }
 
-async function removeEncrypted(path: string): Promise<void> {
+export async function removeEncrypted(path: string): Promise<void> {
   const { blobs } = await list({ prefix: versions(path) })
   const urls = blobs.map((b) => b.url)
   const legacy = await head(path).catch(() => null)

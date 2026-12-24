@@ -1,0 +1,34 @@
+import { timingSafeEqual } from 'node:crypto'
+import { listJobs, loadJob, removeJob, runJob, saveJob } from './_jobs.js'
+import { json, safe } from './_lib.js'
+
+const DAY = 24 * 3600 * 1000
+
+// Réveil appelé toutes les 5 minutes (cron-job.org) : publie les envois programmés arrivés à l'heure.
+export function GET(request: Request) {
+  return safe(async () => {
+    const key = new URL(request.url).searchParams.get('key') ?? ''
+    const secret = process.env.CRON_SECRET ?? ''
+    const ok = secret.length >= 16 && key.length === secret.length && timingSafeEqual(Buffer.from(key), Buffer.from(secret))
+    if (!ok) return json({ error: 'Accès refusé.' }, 401)
+    const start = Date.now()
+    const due = (await listJobs()).filter((j) => j.at <= start).sort((a, b) => a.at - b.at)
+    let ran = 0
+    for (const ref of due) {
+      if (Date.now() - start > 200_000) break // on garde de la marge : le reste partira au prochain réveil
+      const job = await loadJob(ref.uid, ref.id)
+      if (!job) continue
+      if (job.state === 'done') {
+        if (Date.now() - (job.doneAt ?? job.at) > 7 * DAY) await removeJob(job.uid, job.id)
+        continue
+      }
+      if (job.state === 'running' && job.lockedAt && Date.now() - job.lockedAt < 10 * 60_000) continue
+      job.state = 'running'
+      job.lockedAt = Date.now()
+      await saveJob(job)
+      await saveJob(await runJob(job))
+      ran++
+    }
+    return json({ ok: true, due: due.length, ran })
+  })
+}

@@ -1,6 +1,16 @@
 {
   "functions": {
-    "api/publish.ts": { "maxDuration": 300 }
+    "api/publish.ts": {
+      "maxDuration": 300
+    },
+    "api/cron.ts": {
+      "maxDuration": 300
+    }
   },
-  "rewrites": [{ "source": "/", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/index.html"
+    }
+  ]
 }

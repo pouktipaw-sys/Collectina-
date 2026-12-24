@@ -191,3 +191,7 @@ select { width: 100%; font: inherit; border: 1px solid var(--line); border-radiu
 .stats { margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid #eee8f5; }
 .stat { flex: 1; min-width: 120px; background: #f3f0ff; border-radius: 14px; padding: 10px 12px; font-size: 13px; color: var(--muted); }
 .stat span { display: block; font-size: 26px; font-weight: 800; color: var(--violet); }
+.sched-btn { margin-top: 10px; }
+.sched-box, .sched-on { margin-top: 12px; padding: 12px; border-radius: 14px; background: #fff7e6; text-align: left; }
+.sched-box input { margin: 6px 0 10px; }
+.sched-on p { margin: 0 0 6px; }

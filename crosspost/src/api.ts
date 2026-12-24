@@ -100,3 +100,32 @@ export const status = (p: Platform, id: string) =>
   call<PublishResult>(`/api/status?platform=${p}&id=${encodeURIComponent(id)}`)
 export const cleanup = (videoUrl: string, urls: string[] = []) =>
   call<{ ok: boolean }>('/api/cleanup', { method: 'POST', body: JSON.stringify({ videoUrl, urls }) })
+
+export interface ScheduleItem {
+  platform: Platform
+  videoUrl: string
+  caption?: string
+  title?: string
+  description?: string
+  ytFormat?: 'short' | 'video'
+  coverUrl?: string
+  tiktokCoverMs?: number
+  tiktok?: TikTokOptions
+}
+export interface JobResult {
+  status: 'programmé' | 'envoi' | 'publié' | 'erreur'
+  message?: string
+  url?: string
+}
+export interface ScheduledJob {
+  id: string
+  postId: string
+  at: number
+  state: 'waiting' | 'running' | 'done'
+  results: Partial<Record<Platform, JobResult>>
+}
+export const scheduleCreate = (b: { at: number; postId: string; items: ScheduleItem[]; cleanup: string[] }) =>
+  call<{ id: string; at: number }>('/api/schedule', { method: 'POST', body: JSON.stringify(b) })
+export const scheduleList = () => call<{ jobs: ScheduledJob[] }>('/api/schedule')
+export const scheduleCancel = (id: string) =>
+  call<{ ok: boolean }>(`/api/schedule?id=${encodeURIComponent(id)}&keepVideo=1`, { method: 'DELETE' })

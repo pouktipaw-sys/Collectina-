@@ -3,7 +3,7 @@ export type Platform = 'tiktok' | 'instagram' | 'youtube'
 export const PLATFORMS: Platform[] = ['tiktok', 'instagram', 'youtube']
 
 
-export type NetStatus = 'brouillon' | 'validé' | 'envoi' | 'publié' | 'erreur'
+export type NetStatus = 'brouillon' | 'validé' | 'programmé' | 'envoi' | 'publié' | 'erreur'
 
 export interface NetState {
   on: boolean
@@ -55,6 +55,8 @@ export interface Post {
   hashtags: string
   validated: boolean
   nets: Record<Platform, NetState>
+  jobId?: string // envoi programmé en cours
+  scheduledAt?: number
 }
 
 export const INFO: Record<Platform, { name: string; color: string; limit: number; open: string; icon: string }> = {
@@ -272,4 +274,30 @@ export async function toCoverJpeg(file: File): Promise<Blob> {
   } finally {
     URL.revokeObjectURL(url)
   }
+}
+
+/** Reporte dans une publication le résultat d'un envoi programmé (fait par le serveur). */
+export function mergeJob(post: Post, job: { id: string; results: Partial<Record<Platform, { status: string; message?: string; url?: string }>> }): Post {
+  if (post.jobId !== job.id) return post
+  const nets = { ...post.nets }
+  for (const p of PLATFORMS) {
+    const r = job.results[p]
+    if (!r) continue
+    nets[p] = { ...nets[p], status: r.status as NetStatus, message: r.message ?? nets[p].message, url: r.url ?? nets[p].url, pendingId: undefined }
+  }
+  return { ...post, nets }
+}
+
+/** Met à jour l'historique avec les envois programmés, sans changer l'ordre. */
+export function applyJobs(jobs: Parameters<typeof mergeJob>[1][]): Post[] {
+  const list = loadHistory().map((p) => {
+    const j = p.jobId && jobs.find((x) => x.id === p.jobId)
+    return j ? mergeJob(p, j) : p
+  })
+  try {
+    localStorage.setItem(KEY, JSON.stringify(list))
+  } catch {
+    /* stockage plein : tant pis, l'affichage reste à jour */
+  }
+  return list
 }

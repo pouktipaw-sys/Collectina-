@@ -23,6 +23,8 @@ import {
   type NetStatus,
   type TikTokOptions,
   newTikTokOptions,
+  applyJobs,
+  mergeJob,
   type Platform,
   type Post,
 } from './model'
@@ -34,6 +36,7 @@ type Step = 1 | 2 | 3 | 4
 const STATUS_LABEL: Record<NetStatus, string> = {
   brouillon: t('Brouillon', 'Draft'),
   validé: t('Validé', 'Approved'),
+  programmé: t('⏰ Programmé', '⏰ Scheduled'),
   envoi: t('En cours…', 'In progress…'),
   publié: t('Publié ✅', 'Posted ✅'),
   erreur: t('Erreur ❌', 'Error ❌'),
@@ -54,6 +57,18 @@ export default function App() {
   const enter = (c: api.Connections) => {
     setHistoryUser(c.uid)
     setHistory(loadHistory())
+    // Résultats des envois programmés faits pendant ton absence.
+    api
+      .scheduleList()
+      .then(({ jobs }) => {
+        if (!jobs.length) return
+        setHistory(applyJobs(jobs))
+        setPost((cur) => {
+          const j = cur.jobId && jobs.find((x) => x.id === cur.jobId)
+          return j ? mergeJob(cur, j) : cur
+        })
+      })
+      .catch(() => undefined)
     setConns(c)
     setAuthed(true)
   }
@@ -1089,39 +1104,116 @@ function Publication({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingKey])
 
+  const itemFor = (p: Platform, videoUrl: string): api.ScheduleItem => {
+    const n = postRef.current.nets
+    return {
+      platform: p,
+      videoUrl,
+      caption: n[p].text,
+      title: p === 'youtube' ? n.youtube.title : undefined,
+      description: p === 'youtube' ? n.youtube.text : undefined,
+      ytFormat: p === 'youtube' ? (n.youtube.format ?? 'short') : undefined,
+      coverUrl: coverFor(postRef.current, p),
+      tiktokCoverMs:
+        p === 'tiktok' && postRef.current.tiktokCoverSec != null ? postRef.current.tiktokCoverSec * 1000 : undefined,
+      tiktok: p === 'tiktok' ? postRef.current.tiktok : undefined,
+    }
+  }
+
+  const ensureVideo = async () => {
+    let videoUrl = postRef.current.videoUrl
+    if (!videoUrl) {
+      if (!file) throw new Error(t('Choisis à nouveau la vidéo ci-dessus pour l’envoyer.', 'Choose the video above again to upload it.'))
+      setProgress(0)
+      videoUrl = await api.uploadVideo(conns!.uid, file, (pct) => setProgress(Math.round(pct)))
+      const next = { ...postRef.current, videoUrl }
+      postRef.current = next
+      update(next)
+      setProgress(null)
+    }
+    return videoUrl
+  }
+
+  const schedule = async (targets: Platform[], at: number) => {
+    const names = targets.map((p) => INFO[p].name).join(', ')
+    const when = fmtDate(at)
+    if (!window.confirm(t(`Programmer l’envoi sur ${names} le ${when} ?`, `Schedule the post to ${names} on ${when}?`))) return
+    setBusy(true)
+    setError('')
+    try {
+      const videoUrl = await ensureVideo()
+      const r = await api.scheduleCreate({
+        at,
+        postId: postRef.current.id,
+        items: targets.map((p) => itemFor(p, videoUrl)),
+        cleanup: [videoUrl, ...coverUrls(postRef.current)],
+      })
+      const cur = postRef.current
+      const nets = { ...cur.nets }
+      for (const p of targets) nets[p] = { ...nets[p], status: 'programmé', message: undefined, pendingId: undefined, url: undefined }
+      const next = { ...cur, nets, jobId: r.id, scheduledAt: r.at }
+      postRef.current = next
+      update(next)
+    } catch (x) {
+      setError((x as Error).message)
+    } finally {
+      setBusy(false)
+      setProgress(null)
+    }
+  }
+
+  const cancelSchedule = async () => {
+    const cur = postRef.current
+    if (!cur.jobId || !window.confirm(t('Annuler l’envoi programmé ?', 'Cancel the scheduled post?'))) return
+    setBusy(true)
+    setError('')
+    try {
+      await api.scheduleCancel(cur.jobId)
+      const nets = { ...cur.nets }
+      for (const p of PLATFORMS) if (nets[p].status === 'programmé') nets[p] = { ...nets[p], status: 'validé' }
+      const next = { ...cur, nets, jobId: undefined, scheduledAt: undefined }
+      postRef.current = next
+      update(next)
+    } catch (x) {
+      setError((x as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  // Envoi programmé : on va chercher le résultat auprès du serveur.
+  const scheduledPending = Boolean(post.jobId) && on.some((p) => ['programmé', 'envoi'].includes(post.nets[p].status))
+  useEffect(() => {
+    if (!scheduledPending) return
+    const refresh = () =>
+      api
+        .scheduleList()
+        .then(({ jobs }) => {
+          const j = jobs.find((x) => x.id === postRef.current.jobId)
+          if (j) {
+            const next = mergeJob(postRef.current, j)
+            postRef.current = next
+            update(next)
+          }
+        })
+        .catch(() => undefined)
+    const timer = setInterval(refresh, 30000)
+    return () => clearInterval(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scheduledPending, post.jobId])
+
   const send = async (targets: Platform[]) => {
     const names = targets.map((p) => INFO[p].name).join(', ')
     if (!window.confirm(t(`Publier maintenant sur ${names} ?`, `Post now to ${names}?`))) return
     setBusy(true)
     setError('')
     try {
-      let videoUrl = postRef.current.videoUrl
-      if (!videoUrl) {
-        if (!file) throw new Error(t('Choisis à nouveau la vidéo ci-dessus pour l’envoyer.', 'Choose the video above again to upload it.'))
-        setProgress(0)
-        videoUrl = await api.uploadVideo(conns!.uid, file, (pct) => setProgress(Math.round(pct)))
-        const next = { ...postRef.current, videoUrl }
-        postRef.current = next
-        update(next)
-        setProgress(null)
-      }
+      const videoUrl = await ensureVideo()
       for (const p of targets) patch(p, { status: 'envoi', message: undefined, pendingId: undefined, url: undefined })
-      const n = postRef.current.nets
       await Promise.all(
         targets.map(async (p) => {
           try {
-            const r = await api.publish({
-              platform: p,
-              videoUrl: videoUrl!,
-              caption: n[p].text,
-              title: p === 'youtube' ? n.youtube.title : undefined,
-              description: p === 'youtube' ? n.youtube.text : undefined,
-              ytFormat: p === 'youtube' ? (n.youtube.format ?? 'short') : undefined,
-              coverUrl: coverFor(postRef.current, p),
-              tiktokCoverMs:
-                p === 'tiktok' && postRef.current.tiktokCoverSec != null ? postRef.current.tiktokCoverSec * 1000 : undefined,
-              tiktok: p === 'tiktok' ? postRef.current.tiktok : undefined,
-            })
+            const r = await api.publish(itemFor(p, videoUrl))
             apply(p, r)
           } catch (x) {
             patch(p, { status: 'erreur', message: (x as Error).message })
@@ -1149,7 +1241,21 @@ function Publication({
             {t('🚀 Publier partout', '🚀 Post everywhere')}
           </button>
         )}
-        {on.includes('tiktok') && ready.includes('tiktok') && !busy && <TikTokDeclaration o={post.tiktok} />}
+        {ready.length > 0 && !busy && !post.jobId && <ScheduleBox onSchedule={(at) => schedule(ready, at)} />}
+        {post.jobId && scheduledPending && post.scheduledAt && (
+          <div className="sched-on">
+            <p>
+              ⏰ {t('Programmé pour le', 'Scheduled for')} <b>{fmtDate(post.scheduledAt)}</b>
+            </p>
+            <p className="hint">{t('crossloader publiera tout seul, même si ton ordi est éteint (à 5 minutes près).', 'crossloader will post it automatically, even if your computer is off (within about 5 minutes).')}</p>
+            {on.every((p) => post.nets[p].status !== 'envoi') && !busy && (
+              <button className="link" onClick={cancelSchedule}>
+                {t('Annuler la programmation', 'Cancel scheduling')}
+              </button>
+            )}
+          </div>
+        )}
+        {on.includes('tiktok') && (ready.includes('tiktok') || post.nets.tiktok.status === 'programmé') && !busy && <TikTokDeclaration o={post.tiktok} />}
         {progress !== null && (
           <div className="progress">
             <div style={{ width: `${progress}%` }} />
@@ -1204,6 +1310,44 @@ function Publication({
         {t('+ Nouvelle publication', '+ New post')}
       </button>
     </section>
+  )
+}
+
+const fmtDate = (ms: number) =>
+  new Date(ms).toLocaleString(EN ? 'en-US' : 'fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+
+/** Choix de la date et de l'heure d'un envoi programmé. */
+function ScheduleBox({ onSchedule }: { onSchedule: (at: number) => void }) {
+  const [open, setOpen] = useState(false)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const local = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+  const [value, setValue] = useState(() => {
+    const d = new Date(Date.now() + 3600_000)
+    d.setMinutes(Math.ceil(d.getMinutes() / 5) * 5, 0, 0)
+    return local(d)
+  })
+  const at = value ? new Date(value).getTime() : NaN
+  const valid = Number.isFinite(at) && at > Date.now() + 60_000
+  if (!open)
+    return (
+      <button className="btn sched-btn" onClick={() => setOpen(true)}>
+        ⏰ {t('Programmer l’envoi', 'Schedule post')}
+      </button>
+    )
+  return (
+    <div className="sched-box">
+      <label>{t('Publier le', 'Post on')}</label>
+      <input type="datetime-local" value={value} min={local(new Date())} onChange={(e) => setValue(e.target.value)} />
+      <div className="row">
+        <button className="btn small" onClick={() => setOpen(false)}>
+          {t('Annuler', 'Cancel')}
+        </button>
+        <button className="btn small primary" disabled={!valid} onClick={() => onSchedule(at)}>
+          {t('Programmer', 'Schedule')}
+        </button>
+      </div>
+      {!valid && value && <p className="hint over">{t('Choisis une heure dans le futur.', 'Pick a time in the future.')}</p>}
+    </div>
   )
 }
 
