@@ -45,6 +45,7 @@ const faq = [
   ['What is crossposting?', 'Crossposting (or cross-posting) means publishing the same content on several social networks. With crossloader you crosspost one short video to TikTok, Instagram Reels and YouTube Shorts at once, while keeping a caption and settings adapted to each platform.'],
   ['Is anything posted without my approval?', 'No. Nothing is ever posted without your explicit confirmation, and you can disconnect any account at any time.'],
 ]
+const homeAlternates = [['en', '/'], ['fr', '/fr'], ['x-default', '/']]
 const home = `<div class="app login">
 <h1 class="logo big"><img class="logo-mark" src="/logo-192.png" alt="crossloader logo" width="56" height="56" />crossloader</h1>
 <p class="tagline">Publish your video to TikTok, Instagram Reels and YouTube Shorts in one click.</p>
@@ -76,6 +77,7 @@ const home = `<div class="app login">
 <h2>Frequently asked questions</h2>
 ${faq.map(([q, a]) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
 </div>
+<p class="legal"><a href="/fr" hreflang="fr">Version française</a></p>
 ${legal}
 </div>`
 writeFileSync(
@@ -84,10 +86,79 @@ writeFileSync(
     title: 'crossloader: crossposting app for TikTok, Instagram Reels and YouTube Shorts',
     description: 'crossloader is a crossposting app: upload one short video and cross-post it to TikTok, Instagram Reels and YouTube Shorts in one click, with a caption, cover and settings for each network.',
     path: '/',
+    alternates: homeAlternates,
     jsonld: [
       { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'crossloader', url: SITE + '/', applicationCategory: 'MultimediaApplication', operatingSystem: 'Web', description: 'Publish one short video to TikTok, Instagram Reels and YouTube Shorts in one click.' },
       { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     ],
+  }),
+)
+
+// Accueil français (/fr) : mêmes textes que l'interface en français (src/App.tsx).
+const faqFr = [
+  [
+    "C’est quoi crossloader ?",
+    "Une app web de crossposting qui publie la même vidéo courte sur TikTok, Instagram Reels et YouTube Shorts en une seule fois, au lieu de l’envoyer trois fois."
+  ],
+  [
+    "crossloader utilise les API officielles ?",
+    "Oui. Tes comptes se connectent par les pages officielles de TikTok, Instagram (Meta) et YouTube (Google), et les vidéos passent par leurs API officielles. crossloader ne te demande jamais tes mots de passe."
+  ],
+  [
+    "Je peux écrire une légende différente par réseau ?",
+    "Oui. Tu écris une légende principale et tes hashtags, puis tu ajustes la légende, le titre et les réglages pour TikTok, Instagram et YouTube avant de publier."
+  ],
+  [
+    "Je peux choisir la miniature ?",
+    "Oui. La même photo partout ou une par réseau, et l’image de la vidéo à utiliser pour TikTok."
+  ],
+  [
+    "Je peux partager un TikTok en Reel Instagram et en YouTube Short ?",
+    "Oui. Tu envoies ta vidéo une fois et crossloader la publie sur TikTok, Instagram Reels et YouTube Shorts : pas besoin de la télécharger et de la renvoyer sur chaque réseau."
+  ],
+  [
+    "C’est quoi le crossposting ?",
+    "Le crossposting (ou cross-post), c’est publier le même contenu sur plusieurs réseaux. Avec crossloader, tu publies une vidéo courte sur TikTok, Instagram Reels et YouTube Shorts en une fois, avec une légende et des réglages adaptés à chaque réseau."
+  ],
+  [
+    "Quelque chose peut être publié sans mon accord ?",
+    "Non. Rien n’est publié sans ta confirmation, et tu peux déconnecter un compte à tout moment."
+  ]
+]
+const homeFr = `<div class="app login">
+<h1 class="logo big"><img class="logo-mark" src="/logo-192.png" alt="logo crossloader" width="56" height="56" />crossloader</h1>
+<p class="tagline">Publie ta vidéo sur TikTok, Instagram et YouTube Shorts en un seul clic.</p>
+<div class="card">
+<h2>Comment ça marche</h2>
+<ol>
+<li>Crée ton compte avec ton e-mail.</li>
+<li>Connecte tes comptes avec les pages de connexion officielles de TikTok, Instagram et YouTube.</li>
+<li>Envoie une vidéo, écris une légende par réseau, choisis la confidentialité et la miniature.</li>
+<li>Vérifie et confirme : crossloader publie sur chaque réseau via leurs API officielles.</li>
+</ol>
+<p>Rien n’est publié sans ta confirmation. Tu peux déconnecter un compte à tout moment.</p>
+<p><a class="btn primary" href="/fr">Créer un compte ou se connecter</a></p>
+</div>
+<div class="card">
+<h2>Une vidéo, tous les réseaux</h2>
+<p>crossloader est fait pour le crossposting (ou cross-post, multiposting) : tu envoies ta vidéo une fois et tu la publies partout. Publie sur plusieurs réseaux en même temps, partage un TikTok en Reel Instagram, transforme tes Reels en YouTube Shorts, ou publie la même vidéo sur TikTok, Instagram et YouTube sans la renvoyer trois fois.</p>
+</div>
+<div class="card">
+<h2>Questions fréquentes</h2>
+${faqFr.map(([q, a]) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
+</div>
+<p class="legal"><a href="/" hreflang="en">English version</a></p>
+${legal}
+</div>`
+mkdirSync('dist/fr', { recursive: true })
+writeFileSync(
+  'dist/fr/index.html',
+  fill(homeFr, {
+    title: 'crossloader : publier une vidéo sur TikTok, Instagram et YouTube',
+    description: 'Envoie une seule vidéo et publie-la en même temps sur TikTok, Instagram Reels et YouTube Shorts, avec une légende, une miniature et des réglages par réseau.',
+    path: '/fr',
+    lang: 'fr',
+    alternates: homeAlternates,
   }),
 )
 
@@ -113,6 +184,6 @@ writeFileSync('dist/404.html', fill(`<div class="app login">${logo}<div class="c
 
 writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`)
 const today = new Date().toISOString().slice(0, 10)
-const urls = ['/', '/terms', '/privacy', '/conditions', '/confidentialite']
+const urls = ['/', '/fr', '/terms', '/privacy', '/conditions', '/confidentialite']
 writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`)
 console.log('pages statiques écrites')
