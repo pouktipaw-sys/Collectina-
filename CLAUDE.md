@@ -22,7 +22,7 @@ Rien n'est publié sans la validation de l'utilisatrice.
 - **Jamais deux fois la même carte** (règle du 23/12) : chaque jeu ou vidéo utilise des cartes jamais montrées dans une vidéo précédente,
   et uniquement des cartes **gradées** (slabs). Ses photos arrivent dans le chat. Déjà utilisées : Grodoudou, Groudon, Psykokwak, Goupix,
   Xerneas, Givrali VMAX (Devine la carte, et les aperçus de jeux du 23/12) ; Forgerette, Mélofée, Métalosse, Nymphali (Golden Museum) ;
-  les cartes du déballage ASMR (dont Wailord, Manaphy, Karaclée) ; les 12 slabs de Trouve l'intrus v2 (Mewtwo EX CN, Électhor ex, Mew FR, Méga-Amphinobi, Givrali VSTAR, Nymphali ex, Méga-Gardevoir, Mew ex CN, Méga-Dracolosse, Zekrom de N, Méga-Dracaufeu X, Magicarpe chromatique) ; Victini, Mewtwo ex 30th, Flambino (retour SFG n°3 du 24/12) ; Oratoria, Évoli SVP173, Brindibou, Marisson (déballage ASMR n°2 du 24/12). Tenir cette liste à jour.
+  les cartes du déballage ASMR (dont Wailord, Manaphy, Karaclée) ; les 12 slabs de Trouve l'intrus v2 (Mewtwo EX CN, Électhor ex, Mew FR, Méga-Amphinobi, Givrali VSTAR, Nymphali ex, Méga-Gardevoir, Mew ex CN, Méga-Dracolosse, Zekrom de N, Méga-Dracaufeu X, Magicarpe chromatique) ; Victini, Mewtwo ex 30th, Flambino (retour SFG n°3 du 24/12) ; Oratoria, Évoli SVP173, Brindibou, Marisson (déballage ASMR n°2 du 24/12) ; Magicarpe Triplet Beat, Tiplouf (jeu de mémoire du 24/12, qui RE-montre Karaclée, Groudon, Xerneas, Goupix : ses rushs). Tenir cette liste à jour.
 - Éléments maison (vidéo de référence collectina-HD-leger.mp4) : cadre néon rose, sous-titres mot par mot
   avec mots clés en rose, stickers en biais, pastille de note, bandeau nom de carte, transition spirale
   violette avec lettres qui rebondissent, carte « bulletin » de fin, « abonne-toi ».
@@ -49,6 +49,8 @@ Rien n'est publié sans la validation de l'utilisatrice.
 - Session du 24/12 (suite) : déballage ASMR n°2 (Oratoria 9.5, Évoli 9.5, Brindibou 9.5, Marisson 9), plan `outils/plans/asmr_deballage_2.py`,
   aperçu `montage/asmr_deballage_2_apercu.mp4` (21 s, fin assombrie) + VIDÉO 2 version longue `plans/asmr_deballage_2_long.py` → `montage/asmr_deballage_2_long_apercu.mp4` (66 s). Rushs « 1224 (2)(1)-1/-2.mp4 » filmés à l'envers (retournés), IMG_1833 (4K).
   Ronflement grave du PC coupé (passe-haut 300 Hz + débruitage). En attente de son avis.
+- Session du 24/12 (suite) : JEU DE MÉMOIRE filmé par elle (6 slabs, 5 s pour retenir, révélations), sa vraie voix, plan `outils/plans/jeu_memoire.py`,
+  aperçu `montage/jeu_memoire_apercu.mp4` (65 s). Rushs IMG_1841/1842.MOV (4K) + « 1224 (3)(1)-1/-2.mp4 ». En attente de son avis.
 - À faire : valider la version finale, écrire les légendes, publier sur les 3 réseaux.
 
 ## Agent monteur
