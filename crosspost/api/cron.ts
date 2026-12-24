@@ -1,7 +1,7 @@
 import { timingSafeEqual } from 'node:crypto'
 import { waitUntil } from '@vercel/functions'
 import { listJobs, loadJob, removeJob, runJob, saveJob } from './_jobs.js'
-import { json, safe } from './_lib.js'
+import { json, safe, writeEncrypted } from './_lib.js'
 
 const DAY = 24 * 3600 * 1000
 
@@ -13,6 +13,7 @@ export function GET(request: Request) {
     const ok = secret.length >= 16 && key.length === secret.length && timingSafeEqual(Buffer.from(key), Buffer.from(secret))
     if (!ok) return json({ error: 'Accès refusé.' }, 401)
     const start = Date.now()
+    await writeEncrypted('secure/cron-last.bin', { at: start }).catch(() => undefined)
     const due = (await listJobs()).filter((j) => j.at <= start).sort((a, b) => a.at - b.at)
     // On répond tout de suite (cron-job.org coupe à 30 s) et on publie en arrière-plan.
     waitUntil(work(due, start).catch((e) => console.error('cron', e)))

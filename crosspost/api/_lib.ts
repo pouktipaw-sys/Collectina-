@@ -264,7 +264,7 @@ export async function sendMail(to: string, subject: string, html: string): Promi
 }
 
 /** Statistiques pour l'administration : nombre de comptes, et comptes ayant au moins un réseau relié. */
-export async function siteStats(): Promise<{ accounts: number; withConnection: number }> {
+export async function siteStats(): Promise<{ accounts: number; withConnection: number; cronLastAt: number | null }> {
   const distinct = async (prefix: string) => {
     const names = new Set<string>()
     let cursor: string | undefined
@@ -275,8 +275,12 @@ export async function siteStats(): Promise<{ accounts: number; withConnection: n
     } while (cursor)
     return names.size
   }
-  const [accounts, withConnection] = await Promise.all([distinct('secure/users/'), distinct('secure/connexions/')])
-  return { accounts, withConnection }
+  const [accounts, withConnection, last] = await Promise.all([
+    distinct('secure/users/'),
+    distinct('secure/connexions/'),
+    readEncrypted<{ at: number }>('secure/cron-last.bin').catch(() => null),
+  ])
+  return { accounts, withConnection, cronLastAt: last?.at ?? null }
 }
 
 export const isAdmin = (email?: string | null) =>

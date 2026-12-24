@@ -37,7 +37,7 @@ export interface Connections {
   server: { blob: boolean; tokenSecret: boolean; tiktokAudited: boolean }
   email: string | null
   uid: string
-  stats?: { accounts: number; withConnection: number }
+  stats?: { accounts: number; withConnection: number; cronLastAt: number | null }
 }
 export const connections = () => call<Connections>('/api/connections')
 export const disconnect = (p: Platform) => call<{ ok: boolean }>(`/api/connections?platform=${p}`, { method: 'DELETE' })

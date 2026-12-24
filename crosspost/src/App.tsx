@@ -491,6 +491,12 @@ function Connexions({
               <div className="stat"><span>{conns.stats.accounts}</span>{t('comptes inscrits', 'sign-ups')}</div>
               <div className="stat"><span>{conns.stats.withConnection}</span>{t('avec un réseau relié', 'with a connected network')}</div>
             </div>
+            <p className={conns.stats.cronLastAt && Date.now() - conns.stats.cronLastAt < 15 * 60_000 ? 'hint' : 'hint over'}>
+              ⏰ {t('Réveil des envois programmés', 'Scheduled posts wake-up')} :{' '}
+              {conns.stats.cronLastAt
+                ? `${t('dernier passage il y a', 'last run')} ${Math.max(0, Math.round((Date.now() - conns.stats.cronLastAt) / 60_000))} min${EN ? ' ago' : ''}`
+                : t('jamais appelé (vérifie cron-job.org)', 'never called (check cron-job.org)')}
+            </p>
             <p className="hint">{t('Visible seulement par toi. Visiteurs du site : Vercel → collectina-post → Analytics.', 'Only visible to you. Site visitors: Vercel → collectina-post → Analytics.')}</p>
           </div>
         )}
@@ -1327,7 +1333,7 @@ function ScheduleBox({ onSchedule }: { onSchedule: (at: number) => void }) {
     return local(d)
   })
   const at = value ? new Date(value).getTime() : NaN
-  const valid = Number.isFinite(at) && at > Date.now() + 60_000
+  const valid = Number.isFinite(at) && at > Date.now() - 60_000
   if (!open)
     return (
       <button className="btn sched-btn" onClick={() => setOpen(true)}>

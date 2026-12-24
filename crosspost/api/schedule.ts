@@ -23,7 +23,7 @@ export function POST(request: Request) {
     const uid = requireAuth(request)
     const b = (await request.json()) as { at?: number; postId?: string; items?: PublishBody[]; cleanup?: string[] }
     const at = Number(b.at)
-    if (!Number.isFinite(at) || at < Date.now() + 60_000) throw new HttpError('Choisis une heure dans le futur (au moins dans 1 minute).')
+    if (!Number.isFinite(at) || at < Date.now() - 5 * 60_000) throw new HttpError('Choisis une heure dans le futur.')
     if (at > Date.now() + 60 * DAY) throw new HttpError('Programmation possible jusqu’à 60 jours à l’avance.')
     if (!Array.isArray(b.items) || !b.items.length || b.items.length > 3) throw new HttpError('Choisis au moins un réseau.')
     const seen = new Set<string>()
