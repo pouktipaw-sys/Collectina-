@@ -90,7 +90,7 @@ t = 0.5
 for k, part in enumerate(PARTS):
     t0 = t
     for a, b, gap, groups in part:
-        for x, y in ([(a, b)] if a in NOSPLIT else _split(a, b)):
+        for x, y in [(a, b)]:   # v4 : plus AUCUNE coupe à l'intérieur d'une phrase (le resserrage hachait « c'est », « première carte »…)
             VOICE_PIECES.append((x, y, t)); t += y - x
         if gap > 0: t += GAP          # gap 0 : morceau recollé directement au suivant
         for g in groups:
