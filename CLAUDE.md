@@ -39,6 +39,8 @@ Rien n'est publié sans la validation de l'utilisatrice.
   Pour d'autres utilisateurs : il faut l'App Review Meta, la vérification Google et l'audit TikTok.
   TikTok : app validée le 23/12 (clé de production en place sur Vercel). Audit Direct Post demandé ; tant qu'il
   n'est pas accepté, les posts restent « Moi uniquement » (compte privé). Après l'audit : TIKTOK_AUDITED=true.
+  Envois programmés (24/12) : /api/schedule + /api/cron (réveil cron-job.org toutes les 5 min, clé CRON_SECRET sur Vercel).
+  Stats admin (ADMIN_EMAILS) dans l'onglet Comptes ; visiteurs : Vercel Analytics. Interface FR / EN.
 - Session du 21/12 : « Devine la carte » (6 cartes gradées SFG, 3 indices, flou qui se lève), DA « carnet de collection »
   (papier crème, encre noire, accent orange, pas de néon : elle trouve le néon rose moche). Script `outils/montage_devine.py`,
   aperçu `montage/devine/apercu_devine.mp4`.
