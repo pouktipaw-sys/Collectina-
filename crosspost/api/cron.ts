@@ -24,6 +24,7 @@ async function work(due: { uid: string; id: string; at: number }[], start: numbe
     for (const ref of due) {
       if (Date.now() - start > 200_000) break // on garde de la marge : le reste partira au prochain réveil
       const job = await loadJob(ref.uid, ref.id)
+      console.log('cron job', ref.id, job ? job.state : 'introuvable', job ? JSON.stringify(job.results) : '')
       if (!job) continue
       if (job.state === 'done') {
         if (Date.now() - (job.doneAt ?? job.at) > 7 * DAY) await removeJob(job.uid, job.id)
@@ -33,6 +34,8 @@ async function work(due: { uid: string; id: string; at: number }[], start: numbe
       job.state = 'running'
       job.lockedAt = Date.now()
       await saveJob(job)
-      await saveJob(await runJob(job))
+      const done = await runJob(job)
+      console.log('cron résultat', ref.id, done.state, JSON.stringify(done.results))
+      await saveJob(done)
     }
 }
