@@ -22,7 +22,7 @@ Rien n'est publié sans la validation de l'utilisatrice.
 - **Jamais deux fois la même carte** (règle du 23/12) : chaque jeu ou vidéo utilise des cartes jamais montrées dans une vidéo précédente,
   et uniquement des cartes **gradées** (slabs). Ses photos arrivent dans le chat. Déjà utilisées : Grodoudou, Groudon, Psykokwak, Goupix,
   Xerneas, Givrali VMAX (Devine la carte, et les aperçus de jeux du 23/12) ; Forgerette, Mélofée, Métalosse, Nymphali (Golden Museum) ;
-  les cartes du déballage ASMR (dont Wailord, Manaphy, Karaclée). Tenir cette liste à jour.
+  les cartes du déballage ASMR (dont Wailord, Manaphy, Karaclée) ; les 12 slabs de Trouve l'intrus v2 (Mewtwo EX CN, Électhor ex, Mew FR, Méga-Amphinobi, Givrali VSTAR, Nymphali ex, Méga-Gardevoir, Mew ex CN, Méga-Dracolosse, Zekrom de N, Méga-Dracaufeu X, Magicarpe chromatique) ; Victini, Mewtwo ex 30th, Flambino (retour SFG n°3 du 24/12). Tenir cette liste à jour.
 - Éléments maison (vidéo de référence collectina-HD-leger.mp4) : cadre néon rose, sous-titres mot par mot
   avec mots clés en rose, stickers en biais, pastille de note, bandeau nom de carte, transition spirale
   violette avec lettres qui rebondissent, carte « bulletin » de fin, « abonne-toi ».
@@ -44,6 +44,8 @@ Rien n'est publié sans la validation de l'utilisatrice.
   En attente de son avis (elle trouvait l'intro hachée : corrigé).
 - Session du 23/12 : jeux (`outils/jeux_commun.py`, `jeu_*.py`, `defis_devine.py` au style Devine la carte ; aperçus dans `montage/jeux/`).
   Ils utilisent encore les 6 cartes de Devine la carte : à refaire avec ses nouvelles photos de slabs. Textes de voix : `montage/jeux/textes_voix_jeux.md`.
+- Session du 24/12 : retour de colis SFG n°3 (Victini 9.5, Mewtwo ex 9.5, Flambino 10), plan `outils/plans/retour_sfg_3.py`,
+  aperçu `montage/retour_sfg_3_apercu.mp4` (62 s, sa vraie voix). Rush « 1224 (1).mp4 » (250 Mo, non commité). En attente de son avis.
 - À faire : valider la version finale, écrire les légendes, publier sur les 3 réseaux.
 
 ## Agent monteur

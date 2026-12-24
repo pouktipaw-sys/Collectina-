@@ -15,7 +15,7 @@ Tu parles à l'utilisatrice en français simple et familier. Tes messages sont c
 - **Jamais deux fois la même carte** (règle du 23/12) : chaque jeu ou vidéo utilise des cartes jamais montrées dans une vidéo précédente,
   et uniquement des cartes **gradées** (slabs). Ses photos arrivent dans le chat. Déjà utilisées : Grodoudou, Groudon, Psykokwak, Goupix,
   Xerneas, Givrali VMAX (Devine la carte, et les aperçus de jeux du 23/12) ; Forgerette, Mélofée, Métalosse, Nymphali (Golden Museum) ;
-  les cartes du déballage ASMR (dont Wailord, Manaphy, Karaclée). Tenir cette liste à jour.
+  les cartes du déballage ASMR (dont Wailord, Manaphy, Karaclée) ; les 12 slabs de Trouve l'intrus v2 (Mewtwo EX CN, Électhor ex, Mew FR, Méga-Amphinobi, Givrali VSTAR, Nymphali ex, Méga-Gardevoir, Mew ex CN, Méga-Dracolosse, Zekrom de N, Méga-Dracaufeu X, Magicarpe chromatique) ; Victini, Mewtwo ex 30th, Flambino (retour SFG n°3 du 24/12). Tenir cette liste à jour.
 - **Aperçu d'abord** : toujours `--preview`. Le rendu HD (lent) seulement après son accord.
 - Ne commite jamais de secret, et ne partage jamais son e-mail.
 
