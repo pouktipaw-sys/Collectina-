@@ -117,7 +117,7 @@ CUTIN = [0.0] + [b - 0.5 for _, b, _ in TRANSITIONS]
 VIDEO = [
     [(MAIN, 0.6, 2.6), (MAIN, 21.6, 23.4), (MAIN, 40.0, 41.6), (MAIN, 55.0, 56.6), (MAIN, 62.8, None)],                     # enveloppe, boîte, carte de dos
     [(MAIN, 68.2, 70.4), (MAIN, 72.6, 74.8), (MAIN, 76.9, 78.9), (MAIN, 104.4, None)],   # Victini
-    [(MAIN, 154.2, 156.0), (MAIN, 156.4, 158.2), (MAIN, 166.2, 168.4), (MAIN, 168.6, 170.6), (MAIN, 171.0, None)],                                                    # Mewtwo
+    [(MAIN, 154.2, 156.0), (MAIN, 156.4, 158.2), (MAIN, 162.0, 163.0), (MAIN, 163.8, 165.0), (MAIN, 166.2, 167.7), (MAIN, 168.4, 171.4), (MAIN, 172.2, None)],   # v7 : sans reflet blanc sur la carte ;                                                    # Mewtwo
     # la carte reste de dos (boîte) jusqu'à « la Flambino » : pas de spoil pendant « vous avez une seconde pour deviner »
     [(MAIN, 188.2, 190.0), (MAIN, 201.0, 201.0 + at(221.70) - (CUTIN[3] + 1.8)), (MAIN, 221.6, 223.6), (MAIN, 224.4, 226.6), (MAIN, 228.6, 229.8), (MAIN, 233.0, 235.4),
      (MAIN, 246.6, None)],                                                                                               # Flambino, puis les 3 ensemble
