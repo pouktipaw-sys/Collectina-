@@ -25,16 +25,16 @@ PARTS = [
     [(59.40, 62.10, 0.25, _w("Et@59.43 donc@59.93 notre@60.17 / première@60.39 carte,@60.95 / c'est…@61.53")),
      (69.25, 72.45, 0.25, _w("une@69.29 Victini@69.55 / notée@70.59 9,5_!@71.39")),
      (72.90, 75.45, 0.20, _w("Regardez-moi@72.93 comment@73.53 / elle@73.75 est@73.97 magnifique_!@74.13")),
-     (78.45, 79.95, 0.25, _w("Mais@78.47 vraiment,@78.97 / j'aime@79.35 trop_!@79.57")),
-     (106.82, 110.25, 0.20, _w("Là,@106.87 je@107.09 vais@107.15 vous@107.23 arrêter@107.41 / devant@107.67 votre@107.81 vidéo@108.03"
-                           " / et@108.82 que@109.03 vous@109.17 / contempliez@109.29 cette@109.77 carte.@109.95")),
-     (110.57, 111.45, 0.20, _w("Regardez-moi@110.59 ça_!@111.15")),
-     (114.82, 115.95, 0.00, _w("Wow_!@114.87 / Non,@115.29 vraiment_!@115.53"))],
+     (78.45, 79.95, 0.00, _w("Mais@78.47 vraiment,@78.97 / j'aime@79.35 trop_!@79.57"))],
     [(156.94, 157.80, 0.10, _w("C'est@156.96 la@157.30 Mewtwo@157.48")),
      (158.72, 160.85, 0.25, _w("ex,@158.74 notée@159.56 9,5_!@159.94")),
      (162.22, 163.30, 0.15, _w("Édition@162.24 30_ans,@162.66")),
      (163.68, 165.05, 0.25, _w("oh_là_là,@163.70 / elle@164.40 est@164.50 magnifique_!@164.54")),
-     (168.44, 169.40, 0.00, _w("Regardez-moi@168.46 ça_!@168.88"))],
+     (168.44, 169.40, 0.20, _w("Regardez-moi@168.46 ça_!@168.88")),
+     # v2 (24/12) : à sa demande, « je vais vous arrêter… contempliez cette carte » et « Wow ! Non vraiment ! » passent de Victini à Mewtwo
+     (106.82, 110.25, 0.20, _w("Là,@106.87 je@107.09 vais@107.15 vous@107.23 arrêter@107.41 / devant@107.67 votre@107.81 vidéo@108.03"
+                           " / et@108.82 que@109.03 vous@109.17 / contempliez@109.29 cette@109.77 carte.@109.95")),
+     (114.82, 115.95, 0.00, _w("Wow_!@114.87 / Non,@115.29 vraiment_!@115.53"))],
     [(188.06, 189.60, 0.10, _w("Et@188.08 la@188.32 dernière@188.52 aussi,@188.94")),
      (197.56, 199.15, 0.25, _w("je@197.58 me@197.90 rappelle@197.98 / grave@198.16 grâce@198.52 / à@198.68 l'étiquette.@198.78")),
      (201.44, 203.05, 0.20, _w("Vous@201.46 avez@201.72 une@202.00 seconde@202.28 / pour@202.58 deviner_!@202.68")),
@@ -113,8 +113,8 @@ def at(ts):   # temps source de la voix -> temps de sortie
 CUTIN = [0.0] + [b - 0.5 for _, b, _ in TRANSITIONS]
 VIDEO = [
     [(MAIN, 0.6, 2.6), (MAIN, 21.6, 23.4), (MAIN, 40.0, 41.6), (MAIN, 55.0, 56.6), (MAIN, 62.8, None)],                     # enveloppe, boîte, carte de dos
-    [(MAIN, 68.2, 70.4), (MAIN, 72.6, 74.8), (MAIN, 76.9, 78.9), (MAIN, 100.2, 102.2), (MAIN, 104.4, 106.4), (MAIN, 108.0, 110.0), (MAIN, 112.0, None)],   # Victini
-    [(MAIN, 154.2, 156.0), (MAIN, 156.4, 158.2), (MAIN, 166.2, None)],                                                    # Mewtwo
+    [(MAIN, 68.2, 70.4), (MAIN, 72.6, 74.8), (MAIN, 76.9, 78.9), (MAIN, 104.4, None)],   # Victini
+    [(MAIN, 154.2, 156.0), (MAIN, 156.4, 158.2), (MAIN, 166.2, 168.4), (MAIN, 168.6, 170.6), (MAIN, 171.0, None)],                                                    # Mewtwo
     # la carte reste de dos (boîte) jusqu'à « la Flambino » : pas de spoil pendant « vous avez une seconde pour deviner »
     [(MAIN, 188.2, 190.0), (MAIN, 201.0, 201.0 + at(221.70) - (CUTIN[3] + 1.8)), (MAIN, 221.6, 223.6), (MAIN, 224.4, 226.6), (MAIN, 228.6, 229.8), (MAIN, 233.0, 235.4),
      (MAIN, 246.6, None)],                                                                                               # Flambino, puis les 3 ensemble
