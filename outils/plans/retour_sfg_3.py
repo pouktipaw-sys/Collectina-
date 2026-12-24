@@ -33,9 +33,8 @@ PARTS = [
      (163.68, 165.05, 0.25, _w("oh_là_là,@163.70 / elle@164.40 est@164.50 magnifique_!@164.54")),
      (168.44, 169.40, 0.20, _w("Regardez-moi@168.46 ça_!@168.88")),
      # v2 (24/12) : à sa demande, « je vais vous arrêter… contempliez cette carte » et « Wow ! Non vraiment ! » passent de Victini à Mewtwo
-     (106.82, 110.25, 0.20, _w("Là,@106.87 je@107.09 vais@107.15 vous@107.23 arrêter@107.41 / devant@107.67 votre@107.81 vidéo@108.03"
-                           " / et@108.82 que@109.03 vous@109.17 / contempliez@109.29 cette@109.77 carte.@109.95")),
-     (114.82, 115.95, 0.00, _w("Wow_!@114.87 / Non,@115.29 vraiment_!@115.53"))],
+     # v8 : à sa demande, le passage EN ENTIER comme dans le rush (« Là, là… contempliez cette carte. Regardez-moi ça. … Wow. Non, vraiment. »), d'un bloc
+     (106.70, 115.95, 0.00, _w("Là,_là,@106.75 je@107.09 vais@107.15 vous@107.23 arrêter@107.41 / devant@107.67 votre@107.81 vidéo@108.03" " / et@108.82 que@109.03 vous@109.17 / contempliez@109.29 cette@109.77 carte.@109.95 / Regardez-moi@110.59 ça_!@111.15 / Wow_!@114.87 / Non,@115.29 vraiment_!@115.53"))],
     [(188.06, 189.60, 0.10, _w("Et@188.08 la@188.32 dernière@188.52 aussi,@188.94")),
      (197.56, 199.15, 0.25, _w("je@197.58 me@197.90 rappelle@197.98 / grave@198.16 grâce@198.52 / à@198.68 l'étiquette.@198.78")),
      (201.44, 203.05, 0.20, _w("Vous@201.46 avez@201.72 une@202.00 seconde@202.28 / pour@202.58 deviner_!@202.68")),
@@ -79,7 +78,7 @@ def _split(a, b, thr=-40.0, minrun=0.16, keep=0.05):
     return [(x, y) for x, y in out if y - x > 0.05]
 
 # v3 : morceaux gardés tels quels (le resserrage coupait DANS « première carte » : voix hachée)
-NOSPLIT = {59.40}
+NOSPLIT = {59.40, 106.70}
 TD = 1.4                      # durée d'une transition bulle
 LEAD = [0.10, 0.20, 0.30]     # petit temps après la voix d'une partie avant la bulle
 VOICE_PIECES, WORDS, GROUPS, SEC, TRANSITIONS = [], [], [], [], []
@@ -117,7 +116,7 @@ CUTIN = [0.0] + [b - 0.5 for _, b, _ in TRANSITIONS]
 VIDEO = [
     [(MAIN, 0.6, 2.6), (MAIN, 21.6, 23.4), (MAIN, 40.0, 41.6), (MAIN, 55.0, 56.6), (MAIN, 62.8, None)],                     # enveloppe, boîte, carte de dos
     [(MAIN, 68.2, 70.4), (MAIN, 72.6, 74.8), (MAIN, 76.9, 78.9), (MAIN, 104.4, None)],   # Victini
-    [(MAIN, 154.2, 156.0), (MAIN, 156.4, 158.2), (MAIN, 162.0, 163.0), (MAIN, 163.8, 165.0), (MAIN, 166.2, 167.7), (MAIN, 168.4, 171.4), (MAIN, 172.2, None)],   # v7 : sans reflet blanc sur la carte ;                                                    # Mewtwo
+    [(MAIN, 153.6, 156.0), (MAIN, 156.4, 158.2), (MAIN, 159.4, 160.6), (MAIN, 160.8, 161.5), (MAIN, 162.0, 163.0), (MAIN, 163.8, 165.0), (MAIN, 166.2, 167.7), (MAIN, 168.4, 171.4), (MAIN, 172.2, None)],   # v7 : sans reflet blanc sur la carte ;                                                    # Mewtwo
     # la carte reste de dos (boîte) jusqu'à « la Flambino » : pas de spoil pendant « vous avez une seconde pour deviner »
     [(MAIN, 188.2, 190.0), (MAIN, 201.0, 201.0 + at(221.70) - (CUTIN[3] + 1.8)), (MAIN, 221.6, 223.6), (MAIN, 224.4, 226.6), (MAIN, 228.6, 229.8), (MAIN, 233.0, 235.4),
      (MAIN, 246.6, None)],                                                                                               # Flambino, puis les 3 ensemble
