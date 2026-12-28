@@ -39,26 +39,29 @@ CY = int(800 * K)
 INTRO, MEMO, STEP, FLIP = 2.0, 4.0, 0.8, 1.0           # titre ; 5-4-3-2-1 (0,8 s chacun) ; les 6 cartes se retournent
 Q, CNT, REV, BACKT = 1.0, 1.05, 1.6, 0.35              # question ; 3-2-1 ; révélation ; retour dans la grille
 # ---- sa voix (option MEMO_VOIX) : mêmes morceaux que jeu_memoire_motion.py (bornes vérifiées sur l'énergie du son)
-VSR = 48000; TEMPO = 1.08; VSCR = "/tmp/claude-0/s/705508405350/scratchpad/memo"
+VSR = 48000; TEMPO = 1.0;   # v2 : PAS accélérée (elle trouvait sa voix modifiée)
+VSCR = "/tmp/claude-0/s/705508405350/scratchpad/memo"
 UPL = "/mnt/user-data/uploads"
 VSRC = {"c1": f"{UPL}/be2e6164-6dec-44bb-9ab1-1a7bc88b8074/IMG_1841.MOV", "c2": f"{UPL}/1491577b-a906-438a-a46d-1bc0bc8bb22a/IMG_1842.MOV",
         "p1": f"{UPL}/e5876915-c598-487f-bbb6-95b04cc8eb60/1224 (3)(1)-1.mp4", "p2": f"{UPL}/f3120407-934e-43a3-8279-7e227972dbbb/1224 (3)(1)-2.mp4",
         "rec": f"{ROOT}/jeu_memoire/voix_debut.m4a"}   # 28/12 : son nouvel enregistrement du début
-VCLEAN = f"highpass=f=100,afftdn=nr=12:nf=-50:tn=1,acompressor=threshold=-20dB:ratio=3:attack=5:release=80:makeup=2,equalizer=f=3000:t=q:w=1.2:g=2,atempo={TEMPO},loudnorm=I=-15:TP=-1.5"
+VCLEAN = f"highpass=f=100,afftdn=nr=22:nf=-45:tn=1,acompressor=threshold=-20dB:ratio=3:attack=5:release=80:makeup=2,equalizer=f=3000:t=q:w=1.2:g=2,atempo={TEMPO},loudnorm=I=-15:TP=-1.5"
 def _aud(k):
-    p = f"{VSCR}/voix_{k}_t{TEMPO}.f32"
+    p = f"{VSCR}/voix_{k}_v4.f32"
     if not os.path.exists(p):
         os.makedirs(VSCR, exist_ok=True)
-        open(p, "wb").write(subprocess.run(["ffmpeg", "-v", "error", "-i", VSRC[k], "-vn", "-ac", "1", "-ar", str(VSR), "-af", VCLEAN, "-f", "f32le", "-"],
+        ch = VCLEAN if k != "rec" else VCLEAN.replace("highpass=f=100,afftdn=nr=22:nf=-45:tn=1,",
+             "highpass=f=110,afftdn=nr=36:nf=-40:tn=1,agate=threshold=0.02:ratio=6:range=0.05:attack=5:release=200,")   # v3 : son mémo vocal était bruité (fond -38 dB → -64 dB)
+        open(p, "wb").write(subprocess.run(["ffmpeg", "-v", "error", "-i", VSRC[k], "-vn", "-ac", "1", "-ar", str(VSR), "-af", ch, "-f", "f32le", "-"],
                                            capture_output=True, check=True).stdout)
     return np.fromfile(p, np.float32)
 def vpiece(*parts, thr=-55):
     out = []
     for k, a, b in parts:
         seg = _aud(k)[int(a / TEMPO * VSR):int(b / TEMPO * VSR)]
-        e = np.sqrt(np.convolve(seg ** 2, np.ones(480) / 480, "same")); on = np.nonzero(e > 10 ** (thr / 20))[0]
-        if len(on): seg = seg[max(0, on[0] - 4800):min(len(seg), on[-1] + 7200)]
-        seg = seg.copy(); fd = int(0.012 * VSR); seg[:fd] *= np.linspace(0, 1, fd); seg[-fd:] *= np.linspace(1, 0, fd)
+        on = np.nonzero(np.sqrt(np.convolve(seg ** 2, np.ones(480) / 480, "same")) > 10 ** (thr / 20))[0] if thr is not None else []
+        if thr is not None and len(on): seg = seg[max(0, on[0] - 4800):min(len(seg), on[-1] + 7200)]
+        seg = seg.copy(); fd = int(0.03 * VSR); seg[:fd] *= np.linspace(0, 1, fd); seg[-fd:] *= np.linspace(1, 0, fd)
         out += [seg, np.zeros(int(0.06 * VSR), np.float32)]
     return np.concatenate(out[:-1])
 VO = {}
@@ -71,10 +74,11 @@ if VOIX:
                vpiece(("p2", 6.80, 7.75)), vpiece(("p2", 18.95, 19.85)), vpiece(("p2", 41.45, 42.40))]
     VO["fin"] = vpiece(("p2", 55.08, 57.85))
     # 28/12 : le DÉBUT avec son nouvel enregistrement (le reste garde sa voix des rushs)
-    VO["intro"] = vpiece(("rec", 0.0, 3.3), thr=-40)            # « Teste ta mémoire ! 6 cartes gradées, t'as 5 secondes. »
-    VO["memo"] = vpiece(("rec", 3.6, 5.6), thr=-40)             # « Retiens-les bien ! »
-    VO["toi"] = vpiece(("rec", 9.85, 10.95), thr=-40)             # « À toi de jouer ! »
-    VO["q"][0] = vpiece(("rec", 12.3, 14.0), thr=-40)           # « Celle-là, c'était qui ? »
+    # v2 : bornes exactes lues sur l'énergie du son, SANS ses rires (3,1 s ; 5,0 et 5,4 s), pas de rognage automatique
+    VO["intro"] = vpiece(("rec", 0.10, 2.70), thr=None)            # « Teste ta mémoire ! 6 cartes gradées, t'as 5 secondes. »
+    VO["memo"] = vpiece(("rec", 3.90, 4.72), thr=None)             # « Retiens-les bien ! »
+    VO["toi"] = vpiece(("rec", 9.95, 10.82), thr=None)             # « À toi de jouer ! »
+    VO["q"][0] = vpiece(("rec", 12.38, 13.45), thr=None)           # « Celle-là, c'était qui ? »
     ROUNDS[0] = ("karaclee", "Celle-là, c'était qui ?")
     FLIP = max(FLIP, 0.45 + len(VO["toi"]) / VSR + 0.25)                                                   # « Alors, t'as une bonne mémoire ou pas ? Dis-moi ton score… »
     ROUNDS[2] = ("tiplouf", "Celle-là, tout le monde l'a retenue ! C'est laquelle ?")
