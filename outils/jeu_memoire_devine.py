@@ -42,7 +42,8 @@ Q, CNT, REV, BACKT = 1.0, 1.05, 1.6, 0.35              # question ; 3-2-1 ; rév
 VSR = 48000; TEMPO = 1.08; VSCR = "/tmp/claude-0/s/705508405350/scratchpad/memo"
 UPL = "/mnt/user-data/uploads"
 VSRC = {"c1": f"{UPL}/be2e6164-6dec-44bb-9ab1-1a7bc88b8074/IMG_1841.MOV", "c2": f"{UPL}/1491577b-a906-438a-a46d-1bc0bc8bb22a/IMG_1842.MOV",
-        "p1": f"{UPL}/e5876915-c598-487f-bbb6-95b04cc8eb60/1224 (3)(1)-1.mp4", "p2": f"{UPL}/f3120407-934e-43a3-8279-7e227972dbbb/1224 (3)(1)-2.mp4"}
+        "p1": f"{UPL}/e5876915-c598-487f-bbb6-95b04cc8eb60/1224 (3)(1)-1.mp4", "p2": f"{UPL}/f3120407-934e-43a3-8279-7e227972dbbb/1224 (3)(1)-2.mp4",
+        "rec": f"{ROOT}/jeu_memoire/voix_debut.m4a"}   # 28/12 : son nouvel enregistrement du début
 VCLEAN = f"highpass=f=100,afftdn=nr=12:nf=-50:tn=1,acompressor=threshold=-20dB:ratio=3:attack=5:release=80:makeup=2,equalizer=f=3000:t=q:w=1.2:g=2,atempo={TEMPO},loudnorm=I=-15:TP=-1.5"
 def _aud(k):
     p = f"{VSCR}/voix_{k}_t{TEMPO}.f32"
@@ -51,11 +52,11 @@ def _aud(k):
         open(p, "wb").write(subprocess.run(["ffmpeg", "-v", "error", "-i", VSRC[k], "-vn", "-ac", "1", "-ar", str(VSR), "-af", VCLEAN, "-f", "f32le", "-"],
                                            capture_output=True, check=True).stdout)
     return np.fromfile(p, np.float32)
-def vpiece(*parts):
+def vpiece(*parts, thr=-55):
     out = []
     for k, a, b in parts:
         seg = _aud(k)[int(a / TEMPO * VSR):int(b / TEMPO * VSR)]
-        e = np.sqrt(np.convolve(seg ** 2, np.ones(480) / 480, "same")); on = np.nonzero(e > 10 ** (-55 / 20))[0]
+        e = np.sqrt(np.convolve(seg ** 2, np.ones(480) / 480, "same")); on = np.nonzero(e > 10 ** (thr / 20))[0]
         if len(on): seg = seg[max(0, on[0] - 4800):min(len(seg), on[-1] + 7200)]
         seg = seg.copy(); fd = int(0.012 * VSR); seg[:fd] *= np.linspace(0, 1, fd); seg[-fd:] *= np.linspace(1, 0, fd)
         out += [seg, np.zeros(int(0.06 * VSR), np.float32)]
@@ -68,7 +69,14 @@ if VOIX:
                vpiece(("p2", 0.00, 3.25)), vpiece(("p2", 10.24, 11.62), ("p2", 13.54, 15.50)), vpiece(("p2", 33.68, 36.05))]
     VO["a"] = [vpiece(("p1", 2.10, 4.10)), vpiece(("p1", 22.10, 25.40)), vpiece(("p1", 43.80, 45.95)),
                vpiece(("p2", 6.80, 7.75)), vpiece(("p2", 18.95, 19.85)), vpiece(("p2", 41.45, 42.40))]
-    VO["fin"] = vpiece(("p2", 55.08, 57.85))                                                   # « Alors, t'as une bonne mémoire ou pas ? Dis-moi ton score… »
+    VO["fin"] = vpiece(("p2", 55.08, 57.85))
+    # 28/12 : le DÉBUT avec son nouvel enregistrement (le reste garde sa voix des rushs)
+    VO["intro"] = vpiece(("rec", 0.0, 3.3), thr=-40)            # « Teste ta mémoire ! 6 cartes gradées, t'as 5 secondes. »
+    VO["memo"] = vpiece(("rec", 3.6, 5.6), thr=-40)             # « Retiens-les bien ! »
+    VO["toi"] = vpiece(("rec", 9.85, 10.95), thr=-40)             # « À toi de jouer ! »
+    VO["q"][0] = vpiece(("rec", 12.3, 14.0), thr=-40)           # « Celle-là, c'était qui ? »
+    ROUNDS[0] = ("karaclee", "Celle-là, c'était qui ?")
+    FLIP = max(FLIP, 0.45 + len(VO["toi"]) / VSR + 0.25)                                                   # « Alors, t'as une bonne mémoire ou pas ? Dis-moi ton score… »
     ROUNDS[2] = ("tiplouf", "Celle-là, tout le monde l'a retenue ! C'est laquelle ?")
     ROUNDS[4] = ("xerneas", "Il en reste plus que deux ! Derrière celle-ci…")
 def vlen(x): return len(x) / VSR
@@ -225,6 +233,7 @@ def build_sfx():
     if VOIX:   # sa voix (48 kHz) ramenée à la fréquence des bruitages
         def vput(t, x): put(t, np.interp(np.arange(0, len(x), VSR / SR), np.arange(len(x)), x).astype(np.float32) * 0.9)
         vput(0.25, VO["intro"]); vput(T_MEMO + 0.05, VO["memo"]); vput(T_OUT + 0.2, VO["fin"])
+        if "toi" in VO: vput(T_FLIP + 0.45, VO["toi"])
         for i in range(len(ROUNDS)): vput(T_R[i] + 0.05, VO["q"][i]); vput(T_R[i] + QD[i] + CNT + 0.3, VO["a"][i])
     return a
 
