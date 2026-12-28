@@ -55,7 +55,7 @@ Rien n'est publié sans la validation de l'utilisatrice.
   28/12 : voix IA Collectina demandée mais 4 crédits ElevenLabs (recharge ~13/01) ; elle veut le MÊME motion design que Devine la carte →
   `outils/jeu_memoire_devine.py` → `montage/jeu_memoire_devine_apercu.mp4` (35 s, sans voix ; polices/cartes Devine dans scratchpad/dvs). VALIDÉ (« c'est bon »). HD rendue : `montage/jeu_memoire_devine.mp4` (version SANS voix, choisie le 28/12 : elle n'aime pas sa voix).
   Test avec SA voix : `MEMO_VOIX=1` → `montage/jeu_memoire_devine_voix_apercu.mp4` (51 s, minutage calé sur ses phrases). Le DÉBUT (intro, « Retiens-les bien », « À toi de jouer », 1re question) vient de son nouvel enregistrement `montage/jeu_memoire/voix_debut.m4a` ; le reste garde sa voix des rushs : elle n'aime pas.
-  HD sans voix : « horrible », mais « le début de mon audio était passable » → `MEMO_VOIX=debut` : SEULEMENT son nouvel enregistrement du début, le reste sans voix → `montage/jeu_memoire_devine_debutvoix_apercu.mp4` (37 s). En attente de son avis.
+  HD sans voix : « horrible », mais « le début de mon audio était passable » → `MEMO_VOIX=debut` : SEULEMENT son nouvel enregistrement du début, le reste sans voix → `montage/jeu_memoire_devine_debutvoix_apercu.mp4` (37 s) ; puis « Retiens-les bien » enlevé à sa demande (36,6 s). VALIDÉ (« c'est bien ») → HD `montage/jeu_memoire_devine_debutvoix.mp4`.
 - À faire : valider la version finale, écrire les légendes, publier sur les 3 réseaux.
 
 ## Agent monteur

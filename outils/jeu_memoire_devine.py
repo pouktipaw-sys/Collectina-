@@ -85,7 +85,7 @@ if VOIX:
     ROUNDS[2] = ("tiplouf", "Celle-là, tout le monde l'a retenue ! C'est laquelle ?")
     ROUNDS[4] = ("xerneas", "Il en reste plus que deux ! Derrière celle-ci…")
     if DEBUT:   # le reste sans voix : textes d'origine, pas de voix des rushs
-        Z = np.zeros(0, np.float32); VO["q"][1:] = [Z] * 5; VO["a"] = [Z] * 6; VO["fin"] = Z
+        Z = np.zeros(0, np.float32); VO["q"][1:] = [Z] * 5; VO["a"] = [Z] * 6; VO["fin"] = Z; VO["memo"] = Z   # 28/12 : elle a demandé d'enlever « Retiens-les bien »
         ROUNDS[2] = ("tiplouf", "Et toi, tu sauras me dire c'est laquelle ?"); ROUNDS[4] = ("xerneas", "Plus que deux ! Et celle-ci ?")
 def vlen(x): return len(x) / VSR
 MV = vlen(VO["memo"]) + 0.15 if VOIX else 0.0                     # le 5-4-3-2-1 démarre après sa phrase
