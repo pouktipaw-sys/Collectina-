@@ -29,6 +29,7 @@ Variables d'un plan (seule SHOTS est obligatoire) :
     CROPS        {index_plan: (cx, cy, zoom)}  recadrage fixe fait dans la source pleine définition (net)
     HOOK(fr, shot_index, t_src) -> fr   traitement d'image optionnel (ex. cacher une carte)
     EXTRA_DRAW(ov, t)  habillage maison du plan, dessiné sous le cadre néon (sans bruitage)
+    SPEED        ralenti des images (ex. 0.65) ; chaque plan (rush, a, b) dure b - a À L'ÉCRAN et montre (b - a) × SPEED s du rush
     SFX_VOL      volume des bruitages maison (défaut 1 ; 0.3 = très léger, pour l'ASMR)
     VOICE_NORM   False : la voix (ou le son des rushs) n'est pas renormalisée au chargement (défaut True)
 """
@@ -144,7 +145,7 @@ def render(plan_path, out, preview=True, stills=None):
     for si, ((src, a, b), st) in enumerate(zip(P["SHOTS"], starts)):
         nfr = int(round((st + b - a) * FPS)) - int(round(st * FPS))
         need = (not stills) or any(st - 0.1 <= s < st + (b - a) + 0.1 for s in stills)
-        frs = R.frames(src, a, b - a + 0.1, FPS, crop=(P.get("CROPS") or {}).get(si)) if need else None
+        frs = R.frames(src, a, b - a + 0.1, FPS, crop=(P.get("CROPS") or {}).get(si), speed=P.get("SPEED", 1.0)) if need else None
         for k in range(nfr):
             t = fi / FPS; fi += 1
             if stills and not any(abs(t - s) < 0.5 / FPS for s in stills): continue
