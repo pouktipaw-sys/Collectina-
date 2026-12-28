@@ -15,13 +15,13 @@ SRC = {"r1": f"{M}/5b678e2b-6fac-48f2-89ce-b7b7f2dd79e9/1228-1.mp4", "r2": f"{M}
 SRC = {k: os.environ.get(f"ASMR3_{k.upper()}", v) for k, v in SRC.items()}
 SCR = os.environ.get("ASMR3_SCRATCH", "/tmp/claude-0/s/705508405350/scratchpad/asmr3"); os.makedirs(SCR, exist_ok=True)
 SR = 48000
-CLEAN = "volume=26dB,highpass=f=120,afftdn=nr=24:nf=-50:tn=1,agate=threshold=0.004:ratio=1.8:range=0.3:attack=10:release=300," \
+CLEAN = "volume=26dB,highpass=f=150,afftdn=nr=40:nf=-45:tn=1,afftdn=nr=20:nf=-50,agate=threshold=0.008:ratio=3:range=0.12:attack=8:release=250,"   # v4 : réduction de bruit forte \
         "acompressor=threshold=-30dB:ratio=3:attack=3:release=150:makeup=1,alimiter=limit=0.35,lowpass=f=13000"
 OFF, _t = {}, 0.0
 for k in SRC:
     d = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", SRC[k]], capture_output=True, text=True).stdout)
     OFF[k] = _t; _t += math.ceil(d) + 1
-VOICE = f"{SCR}/asmr3_tout.wav"
+VOICE = f"{SCR}/asmr3_tout_v4.wav"
 if not os.path.exists(VOICE):
     import wave
     buf = np.zeros(int(_t * SR), np.float32)
@@ -33,7 +33,9 @@ if not os.path.exists(VOICE):
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(buf, -1, 1) * 32767).astype(np.int16).tobytes())
 VOICE_NORM = False
 # v2 (28/12) : à sa demande, PAS de musique : rendu « full ASMR », oiseaux + brise (synthétisés, outils/oiseaux.py) et mouvements lents
-MUSIC = f"{REPO}/montage/asmr_deballage_3/oiseaux.wav"; MUSIC_VOL = 0.30
+# v4 : les oiseaux synthétisés étaient « dégueulasses » → vrai chœur d'oiseaux à l'aube (Tomas Senkyrik, Rusava, Tchéquie, 03/05/2020,
+# domaine public, archive.org/details/aporee_49854_56860), grave coupé et léger débruitage
+MUSIC = f"{REPO}/montage/asmr_deballage_3/oiseaux_rusava.wav"; MUSIC_VOL = 0.75
 SFX_VOL = 0.04
 SPEED = 1.0               # v3 : vitesse NORMALE (le ralenti était « dégueulasse » visuellement)
 
