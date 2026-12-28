@@ -22,7 +22,7 @@ Rien n'est publié sans la validation de l'utilisatrice.
 - **Jamais deux fois la même carte** (règle du 23/12) : chaque jeu ou vidéo utilise des cartes jamais montrées dans une vidéo précédente,
   et uniquement des cartes **gradées** (slabs). Ses photos arrivent dans le chat. Déjà utilisées : Grodoudou, Groudon, Psykokwak, Goupix,
   Xerneas, Givrali VMAX (Devine la carte, et les aperçus de jeux du 23/12) ; Forgerette, Mélofée, Métalosse, Nymphali (Golden Museum) ;
-  les cartes du déballage ASMR (dont Wailord, Manaphy, Karaclée) ; les 12 slabs de Trouve l'intrus v2 (Mewtwo EX CN, Électhor ex, Mew FR, Méga-Amphinobi, Givrali VSTAR, Nymphali ex, Méga-Gardevoir, Mew ex CN, Méga-Dracolosse, Zekrom de N, Méga-Dracaufeu X, Magicarpe chromatique) ; Victini, Mewtwo ex 30th, Flambino (retour SFG n°3 du 24/12) ; Oratoria, Évoli SVP173, Brindibou, Marisson (déballage ASMR n°2 du 24/12) ; Magicarpe Triplet Beat, Tiplouf (jeu de mémoire du 24/12, qui RE-montre Karaclée, Groudon, Xerneas, Goupix : ses rushs). Tenir cette liste à jour.
+  les cartes du déballage ASMR (dont Wailord, Manaphy, Karaclée) ; les 12 slabs de Trouve l'intrus v2 (Mewtwo EX CN, Électhor ex, Mew FR, Méga-Amphinobi, Givrali VSTAR, Nymphali ex, Méga-Gardevoir, Mew ex CN, Méga-Dracolosse, Zekrom de N, Méga-Dracaufeu X, Magicarpe chromatique) ; Victini, Mewtwo ex 30th, Flambino (retour SFG n°3 du 24/12) ; Oratoria, Évoli SVP173, Brindibou, Marisson (déballage ASMR n°2 du 24/12) ; Magicarpe Triplet Beat, Tiplouf (jeu de mémoire du 24/12, qui RE-montre Karaclée, Groudon, Xerneas, Goupix : ses rushs) ; Lakmécygne, Dragmara, Magirêve (déballage ASMR n°3 du 28/12). Tenir cette liste à jour.
 - Éléments maison (vidéo de référence collectina-HD-leger.mp4) : cadre néon rose, sous-titres mot par mot
   avec mots clés en rose, stickers en biais, pastille de note, bandeau nom de carte, transition spirale
   violette avec lettres qui rebondissent, carte « bulletin » de fin, « abonne-toi ».
@@ -56,6 +56,8 @@ Rien n'est publié sans la validation de l'utilisatrice.
   `outils/jeu_memoire_devine.py` → `montage/jeu_memoire_devine_apercu.mp4` (35 s, sans voix ; polices/cartes Devine dans scratchpad/dvs). VALIDÉ (« c'est bon »). HD rendue : `montage/jeu_memoire_devine.mp4` (version SANS voix, choisie le 28/12 : elle n'aime pas sa voix).
   Test avec SA voix : `MEMO_VOIX=1` → `montage/jeu_memoire_devine_voix_apercu.mp4` (51 s, minutage calé sur ses phrases). Le DÉBUT (intro, « Retiens-les bien », « À toi de jouer », 1re question) vient de son nouvel enregistrement `montage/jeu_memoire/voix_debut.m4a` ; le reste garde sa voix des rushs : elle n'aime pas.
   HD sans voix : « horrible », mais « le début de mon audio était passable » → `MEMO_VOIX=debut` : SEULEMENT son nouvel enregistrement du début, le reste sans voix → `montage/jeu_memoire_devine_debutvoix_apercu.mp4` (37 s) ; puis « Retiens-les bien » enlevé à sa demande (36,6 s) ; puis « Celle-là, c'était qui ? » enlevé aussi (36,4 s) → HD `montage/jeu_memoire_devine_debutvoix.mp4`.
+- Session du 28/12 : déballage ASMR n°3, colis SFG (Lakmécygne 9.5, Dragmara 9, Magirêve 9.5), rushs « 1228-1 à 9.mp4 » (presque muets :
+  petits bruits remontés + musique douce), plan `outils/plans/asmr_deballage_3.py` → `montage/asmr_deballage_3_apercu.mp4` (18,6 s). En attente de son avis.
 - À faire : valider la version finale, écrire les légendes, publier sur les 3 réseaux.
 
 ## Agent monteur
