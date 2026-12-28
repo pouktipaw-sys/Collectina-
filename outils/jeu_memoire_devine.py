@@ -10,7 +10,8 @@ os.environ.setdefault("DEVINE_S", "/tmp/claude-0/s/705508405350/scratchpad/dvs")
 PREV = "--preview" in sys.argv
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "montage")
 VOIX = bool(os.environ.get("MEMO_VOIX"))   # 28/12 : version test AVEC sa vraie voix (son des rushs, nettoyé, ×1,08)
-OUT = f"{ROOT}/jeu_memoire_devine{'_voix' if VOIX else ''}{'_apercu' if PREV else ''}.mp4"
+DEBUT = os.environ.get("MEMO_VOIX") == "debut"   # 28/12 : SEULEMENT son nouvel enregistrement du début, le reste sans voix
+OUT = f"{ROOT}/jeu_memoire_devine{'_debutvoix' if DEBUT else '_voix' if VOIX else ''}{'_apercu' if PREV else ''}.mp4"
 STILLS = [float(x) for x in sys.argv[sys.argv.index("--still") + 1].split(",")] if "--still" in sys.argv else None
 sys.argv = [sys.argv[0], OUT] + (["--preview"] if PREV else [])
 from PIL import Image, ImageDraw
@@ -83,6 +84,9 @@ if VOIX:
     FLIP = max(FLIP, 0.45 + len(VO["toi"]) / VSR + 0.25)                                                   # « Alors, t'as une bonne mémoire ou pas ? Dis-moi ton score… »
     ROUNDS[2] = ("tiplouf", "Celle-là, tout le monde l'a retenue ! C'est laquelle ?")
     ROUNDS[4] = ("xerneas", "Il en reste plus que deux ! Derrière celle-ci…")
+    if DEBUT:   # le reste sans voix : textes d'origine, pas de voix des rushs
+        Z = np.zeros(0, np.float32); VO["q"][1:] = [Z] * 5; VO["a"] = [Z] * 6; VO["fin"] = Z
+        ROUNDS[2] = ("tiplouf", "Et toi, tu sauras me dire c'est laquelle ?"); ROUNDS[4] = ("xerneas", "Plus que deux ! Et celle-ci ?")
 def vlen(x): return len(x) / VSR
 MV = vlen(VO["memo"]) + 0.15 if VOIX else 0.0                     # le 5-4-3-2-1 démarre après sa phrase
 if VOIX: INTRO = vlen(VO["intro"]) + 0.5
@@ -235,7 +239,8 @@ def build_sfx():
         put(t0 + Q + CNT, whoosh()); put(t0 + Q + CNT + 0.3, ding()); put(t0 + Q + CNT + REV, whoosh())
     put(T_OUT - DRIP, whoosh()); put(T_OUT + 1.3, popsnd(0.35))
     if VOIX:   # sa voix (48 kHz) ramenée à la fréquence des bruitages
-        def vput(t, x): put(t, np.interp(np.arange(0, len(x), VSR / SR), np.arange(len(x)), x).astype(np.float32) * 0.9)
+        def vput(t, x):
+            if len(x): put(t, np.interp(np.arange(0, len(x), VSR / SR), np.arange(len(x)), x).astype(np.float32) * 0.9)
         vput(0.25, VO["intro"]); vput(T_MEMO + 0.05, VO["memo"]); vput(T_OUT + 0.2, VO["fin"])
         if "toi" in VO: vput(T_FLIP + 0.45, VO["toi"])
         for i in range(len(ROUNDS)): vput(T_R[i] + 0.05, VO["q"][i]); vput(T_R[i] + QD[i] + CNT + 0.3, VO["a"][i])
@@ -245,11 +250,11 @@ if __name__ == "__main__":
     if STILLS:
         for s in STILLS: frame(s).convert("RGB").resize((int(360), int(640))).save(f"/tmp/claude-0/s/705508405350/scratchpad/memo/d_still_{s:.2f}.png")
         print("T_END", round(T_END, 2), "T_GAME", T_GAME, "T_R", [round(x, 2) for x in T_R]); sys.exit()
-    raw = f"/tmp/claude-0/s/705508405350/scratchpad/memo_devine{'_voix' if VOIX else ''}.f32"; build_sfx().tofile(raw)
+    raw = f"/tmp/claude-0/s/705508405350/scratchpad/memo_devine{'_debutvoix' if DEBUT else '_voix' if VOIX else ''}.f32"; build_sfx().tofile(raw)
     enc = ["-c:v", "libx264", "-preset", "veryfast" if PREV else "slow", "-crf", "26" if PREV else "17", "-pix_fmt", "yuv420p"]
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                           "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", raw, "-stream_loop", "-1", "-i", MUSIC, "-filter_complex",
-                          f"[2:a]volume={0.16 if VOIX else 0.35},afade=t=out:st={T_END - 1}:d=1[m];[1:a][m]amix=2:duration=first:normalize=0,atrim=0:{T_END}[a]",
+                          f"[2:a]volume={0.22 if DEBUT else 0.16 if VOIX else 0.35},afade=t=out:st={T_END - 1}:d=1[m];[1:a][m]amix=2:duration=first:normalize=0,atrim=0:{T_END}[a]",
                           "-map", "0:v", "-map", "[a]", "-t", str(T_END), *enc, "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUT], stdin=subprocess.PIPE)
     for f_ in range(int(T_END * FPS)): p.stdin.write(frame(f_ / FPS).convert("RGB").tobytes())
     p.stdin.close(); p.wait(); print(OUT, round(T_END, 2))
