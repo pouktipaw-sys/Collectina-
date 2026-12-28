@@ -58,7 +58,8 @@ Rien n'est publié sans la validation de l'utilisatrice.
   HD sans voix : « horrible », mais « le début de mon audio était passable » → `MEMO_VOIX=debut` : SEULEMENT son nouvel enregistrement du début, le reste sans voix → `montage/jeu_memoire_devine_debutvoix_apercu.mp4` (37 s) ; puis « Retiens-les bien » enlevé à sa demande (36,6 s) ; puis « Celle-là, c'était qui ? » enlevé aussi (36,4 s) → HD `montage/jeu_memoire_devine_debutvoix.mp4`.
 - Session du 28/12 : déballage ASMR n°3, colis SFG (Lakmécygne 9.5, Dragmara 9, Magirêve 9.5), rushs « 1228-1 à 9.mp4 » (presque muets :
   petits bruits remontés), plan `outils/plans/asmr_deballage_3.py` → `montage/asmr_deballage_3_apercu.mp4`.
-  v2 à sa demande : SANS musique, « full ASMR » : oiseaux + brise synthétisés (`outils/oiseaux.py`), ralenti 0,65 (`SPEED` du moteur), plans longs, pas de flash (32 s). En attente de son avis.
+  v2 à sa demande : SANS musique, « full ASMR » : oiseaux + brise synthétisés (`outils/oiseaux.py`), ralenti 0,65 (`SPEED` du moteur), plans longs, pas de flash (32 s) : ralenti « dégueulasse ».
+  v3 : vitesse normale, « mouvements longs » = 7 longs plans sans cuts rapides (40 s), oiseaux sans musique. En attente de son avis.
 - À faire : valider la version finale, écrire les légendes, publier sur les 3 réseaux.
 
 ## Agent monteur

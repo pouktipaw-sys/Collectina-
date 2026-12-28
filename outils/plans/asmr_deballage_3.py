@@ -35,21 +35,19 @@ VOICE_NORM = False
 # v2 (28/12) : à sa demande, PAS de musique : rendu « full ASMR », oiseaux + brise (synthétisés, outils/oiseaux.py) et mouvements lents
 MUSIC = f"{REPO}/montage/asmr_deballage_3/oiseaux.wav"; MUSIC_VOL = 0.30
 SFX_VOL = 0.04
-SPEED = 0.65              # ralenti : chaque plan montre (b - a) × 0,65 s du rush
+SPEED = 1.0               # v3 : vitesse NORMALE (le ralenti était « dégueulasse » visuellement)
 
-# ---------------------------------------------------------------- déroulé en temps du RUSH : (rush, début, fin, centre_x, centre_y[, zoom][, carte])
-HOOK_SEQ = [("r2", 18.80, 19.40, .50, .64), ("r4", 1.80, 2.40, .50, .64), ("r9", 20.00, 20.90, .50, .56, 1.38)]
-SEQ = HOOK_SEQ + [
-    ("r1", 1.40, 2.40, .55, .64), ("r1", 6.20, 7.20, .55, .64), ("r1", 18.40, 19.40, .50, .64),              # l'enveloppe SFG
-    ("r1", 25.00, 26.00, .50, .64), ("r1", 29.00, 30.20, .55, .64),                                         # la boîte s'ouvre
-    ("r2", 16.60, 18.40, .50, .64, (1, "Lakmécygne", "White Flare (JP) · 2025", "9.5", "MINT")),
-    ("r2", 20.40, 21.60, .50, .64),                                                                      # Lakmécygne qui brille
-    ("r2", 37.00, 38.80, .50, .64, (2, "Dragmara", "Nihil Zero (JP) · 2026", "9", "N-MINT")),
-    ("r3", 9.00, 10.20, .50, .64),                                                                       # Dragmara qui brille
-    ("r4", 0.80, 2.60, .50, .64, (3, "Magirêve", "Triplet Beat (JP) · 2023", "9.5", "MINT")),
-    ("r4", 5.00, 6.20, .50, .64),                                                                        # Magirêve qui brille
-    ("r6", 28.00, 29.40, .50, .64),                                                                      # le plastique (ASMR)
-    ("r9", 19.40, 22.20, .50, .56, 1.38),                                                                # les 3 ensemble
+# ---------------------------------------------------------------- v3 : « mouvements longs » = PAS de cuts rapides : 7 longs plans, en temps du rush
+# (rush, début, fin, centre_x, centre_y[, zoom][, carte]) ; jamais la carte de dos (1228-1 après 31 s, 1228-2 0-11 et 26-35 s évités)
+HOOK_SEQ = []
+SEQ = [
+    ("r1", 15.00, 19.40, .55, .64),                                                                      # l'enveloppe SFG
+    ("r1", 25.00, 30.60, .50, .64),                                                                      # la boîte s'ouvre
+    ("r2", 13.00, 20.20, .50, .64, (1, "Lakmécygne", "White Flare (JP) · 2025", "9.5", "MINT")),
+    ("r2", 36.40, 42.00, .50, .64, (2, "Dragmara", "Nihil Zero (JP) · 2026", "9", "N-MINT")),
+    ("r4", 0.00, 6.20, .50, .64, (3, "Magirêve", "Triplet Beat (JP) · 2023", "9.5", "MINT")),
+    ("r6", 28.00, 32.20, .50, .64),                                                                      # le plastique (ASMR)
+    ("r9", 18.40, 24.40, .50, .56, 1.38),                                                                # les 3 ensemble
 ]
 TAIL = 0.8
 ZOOM = {k: 1.32 for k in SRC}
@@ -66,12 +64,12 @@ for it in SEQ:
     VOICE_PIECES.append((OFF[k] + a, OFF[k] + a + d, t))     # petits bruits du rush (vitesse normale, très bas)
     if isinstance(it[-1], tuple):
         n, nom, serie, note, mention = it[-1]
-        BADGES.append((t + 0.4, t + d, note, mention, 860, 360))
-        PLATES.append((t + 0.3, t + d, nom, serie))
-        STICKERS.append((t + 0.25, t + d, f"carte {n}/3", 300, 330, -6))
+        BADGES.append((t + 1.2, t + d, note, mention, 860, 360))
+        PLATES.append((t + 1.0, t + d, nom, serie))
+        STICKERS.append((t + 0.9, t + d, f"carte {n}/3", 300, 330, -6))
     t += d
-END = t - (22.20 - 19.40) / SPEED
-T_HOOK = sum((b - a) / SPEED for _, a, b, *_ in HOOK_SEQ)
+END = t - (24.40 - 18.40) / SPEED
+T_HOOK = 3.0                                          # titre néon sur le début du 1er plan
 DUR = t + TAIL
 NEON = [(0.05, T_HOOK, ["unboxing", "ASMR"], 360, 120)]
 STICKERS = [(0.4, T_HOOK, "3 cartes gradées", 560, 1500, -4)] + STICKERS + [(END + 0.3, DUR, "ta préférée ?", 560, 330, -4)]
