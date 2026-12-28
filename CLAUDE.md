@@ -53,7 +53,8 @@ Rien n'est publié sans la validation de l'utilisatrice.
   aperçu `montage/jeu_memoire_apercu.mp4` (65 s) : elle l'a trouvé « guez », demande un MOTION DESIGN plus rapide →
   `outils/jeu_memoire_motion.py` → `montage/jeu_memoire_motion_apercu.mp4` (55 s, slabs animés découpés de sa grille 4K). v2 sans « Salut toi… », v3 SANS SA VOIX (texte à l'écran + musique ; MEMO_VOIX=1 pour la remettre). Rushs IMG_1841/1842.MOV (4K) + « 1224 (3)(1)-1/-2.mp4 ».
   28/12 : voix IA Collectina demandée mais 4 crédits ElevenLabs (recharge ~13/01) ; elle veut le MÊME motion design que Devine la carte →
-  `outils/jeu_memoire_devine.py` → `montage/jeu_memoire_devine_apercu.mp4` (35 s, sans voix ; polices/cartes Devine dans scratchpad/dvs). En attente de son avis.
+  `outils/jeu_memoire_devine.py` → `montage/jeu_memoire_devine_apercu.mp4` (35 s, sans voix ; polices/cartes Devine dans scratchpad/dvs). VALIDÉ (« c'est bon »).
+  Test avec SA voix : `MEMO_VOIX=1` → `montage/jeu_memoire_devine_voix_apercu.mp4` (54 s, minutage calé sur ses phrases). En attente de son avis.
 - À faire : valider la version finale, écrire les légendes, publier sur les 3 réseaux.
 
 ## Agent monteur

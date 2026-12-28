@@ -9,7 +9,8 @@ import numpy as np
 os.environ.setdefault("DEVINE_S", "/tmp/claude-0/s/705508405350/scratchpad/dvs")   # polices (fonts/) + cartes de Devine (devine/*.png)
 PREV = "--preview" in sys.argv
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "montage")
-OUT = f"{ROOT}/jeu_memoire_devine{'_apercu' if PREV else ''}.mp4"
+VOIX = bool(os.environ.get("MEMO_VOIX"))   # 28/12 : version test AVEC sa vraie voix (son des rushs, nettoyé, ×1,08)
+OUT = f"{ROOT}/jeu_memoire_devine{'_voix' if VOIX else ''}{'_apercu' if PREV else ''}.mp4"
 STILLS = [float(x) for x in sys.argv[sys.argv.index("--still") + 1].split(",")] if "--still" in sys.argv else None
 sys.argv = [sys.argv[0], OUT] + (["--preview"] if PREV else [])
 from PIL import Image, ImageDraw
@@ -37,9 +38,50 @@ CY = int(800 * K)
 # ------------------------------------------------------------------ minutage (rapide)
 INTRO, MEMO, STEP, FLIP = 2.0, 4.0, 0.8, 1.0           # titre ; 5-4-3-2-1 (0,8 s chacun) ; les 6 cartes se retournent
 Q, CNT, REV, BACKT = 1.0, 1.05, 1.6, 0.35              # question ; 3-2-1 ; révélation ; retour dans la grille
-SEG = Q + CNT + REV + BACKT
+# ---- sa voix (option MEMO_VOIX) : mêmes morceaux que jeu_memoire_motion.py (bornes vérifiées sur l'énergie du son)
+VSR = 48000; TEMPO = 1.08; VSCR = "/tmp/claude-0/s/705508405350/scratchpad/memo"
+UPL = "/mnt/user-data/uploads"
+VSRC = {"c1": f"{UPL}/be2e6164-6dec-44bb-9ab1-1a7bc88b8074/IMG_1841.MOV", "c2": f"{UPL}/1491577b-a906-438a-a46d-1bc0bc8bb22a/IMG_1842.MOV",
+        "p1": f"{UPL}/e5876915-c598-487f-bbb6-95b04cc8eb60/1224 (3)(1)-1.mp4", "p2": f"{UPL}/f3120407-934e-43a3-8279-7e227972dbbb/1224 (3)(1)-2.mp4"}
+VCLEAN = f"highpass=f=100,afftdn=nr=12:nf=-50:tn=1,acompressor=threshold=-20dB:ratio=3:attack=5:release=80:makeup=2,equalizer=f=3000:t=q:w=1.2:g=2,atempo={TEMPO},loudnorm=I=-15:TP=-1.5"
+def _aud(k):
+    p = f"{VSCR}/voix_{k}_t{TEMPO}.f32"
+    if not os.path.exists(p):
+        os.makedirs(VSCR, exist_ok=True)
+        open(p, "wb").write(subprocess.run(["ffmpeg", "-v", "error", "-i", VSRC[k], "-vn", "-ac", "1", "-ar", str(VSR), "-af", VCLEAN, "-f", "f32le", "-"],
+                                           capture_output=True, check=True).stdout)
+    return np.fromfile(p, np.float32)
+def vpiece(*parts):
+    out = []
+    for k, a, b in parts:
+        seg = _aud(k)[int(a / TEMPO * VSR):int(b / TEMPO * VSR)]
+        e = np.sqrt(np.convolve(seg ** 2, np.ones(480) / 480, "same")); on = np.nonzero(e > 10 ** (-55 / 20))[0]
+        if len(on): seg = seg[max(0, on[0] - 4800):min(len(seg), on[-1] + 7200)]
+        seg = seg.copy(); fd = int(0.012 * VSR); seg[:fd] *= np.linspace(0, 1, fd); seg[-fd:] *= np.linspace(1, 0, fd)
+        out += [seg, np.zeros(int(0.06 * VSR), np.float32)]
+    return np.concatenate(out[:-1])
+VO = {}
+if VOIX:
+    VO["intro"] = vpiece(("c1", 16.82, 19.00), ("c1", 32.80, 34.90), ("c1", 35.60, 37.65))   # « Ça te dirait… / Je vais te mettre… / D'abord, on commence avec 6 »
+    VO["memo"] = vpiece(("c2", 7.70, 10.40))                                                   # « Je te laisse 5 secondes pour les retenir »
+    VO["q"] = [vpiece(("c2", 40.84, 43.05)), vpiece(("p1", 11.70, 14.05)), vpiece(("p1", 29.05, 30.42), ("p1", 32.94, 34.40)),
+               vpiece(("p2", 0.00, 3.25)), vpiece(("p2", 10.24, 11.62), ("p2", 13.54, 15.50)), vpiece(("p2", 33.68, 36.05))]
+    VO["a"] = [vpiece(("p1", 2.10, 4.10)), vpiece(("p1", 22.10, 25.40)), vpiece(("p1", 43.80, 45.95)),
+               vpiece(("p2", 6.80, 7.75)), vpiece(("p2", 18.95, 19.85)), vpiece(("p2", 41.45, 42.40))]
+    VO["fin"] = vpiece(("p2", 55.08, 57.85))                                                   # « Alors, t'as une bonne mémoire ou pas ? Dis-moi ton score… »
+    ROUNDS[2] = ("tiplouf", "Celle-là, tout le monde l'a retenue ! C'est laquelle ?")
+    ROUNDS[4] = ("xerneas", "Il en reste plus que deux ! Derrière celle-ci…")
+def vlen(x): return len(x) / VSR
+MV = vlen(VO["memo"]) + 0.15 if VOIX else 0.0                     # le 5-4-3-2-1 démarre après sa phrase
+if VOIX: INTRO = vlen(VO["intro"]) + 0.5
+MEMO = MV + 5 * STEP
+QD = [max(Q, vlen(VO["q"][i]) + 0.15) if VOIX else Q for i in range(len(ROUNDS))]
+RD = [max(REV, vlen(VO["a"][i]) + 0.75) if VOIX else REV for i in range(len(ROUNDS))]
 T_MEMO = INTRO; T_FLIP = INTRO + MEMO; T_GAME = T_FLIP + FLIP
-OUTRO = 3.6; T_OUT = T_GAME + len(ROUNDS) * SEG; T_END = T_OUT + OUTRO
+T_R = [T_GAME]
+for i in range(len(ROUNDS)): T_R.append(T_R[-1] + QD[i] + CNT + RD[i] + BACKT)
+OUTRO = max(3.6, vlen(VO["fin"]) + 1.6) if VOIX else 3.6; T_OUT = T_R[-1]; T_END = T_OUT + OUTRO
+SEG = None
 DRIP = 0.45
 SCOL = [COLORS[(i + 1) % len(COLORS)] for i in range(len(ROUNDS))]                   # une couleur par manche (comme une par carte)
 MEMO_COL = COLORS[0]
@@ -90,7 +132,7 @@ def memo_scene(t, tl):
     head(fr)
     grid(fr, t, {}, enter=tl / 0.4)
     tag(fr, "RETIENS-LES !", W / 2, int(330 * K), 70, (tl - 0.1) / 0.35, 3)
-    j = min(4, int(tl / STEP)); big_num(fr, str(5 - j), tl, j * STEP)
+    if tl >= MV: j = min(4, int((tl - MV) / STEP)); big_num(fr, str(5 - j), tl, MV + j * STEP)
     return fr
 
 def flip_scene(t, tl):
@@ -101,7 +143,7 @@ def flip_scene(t, tl):
     return fr
 
 def round_scene(i, tl, t):
-    n, question = ROUNDS[i]; col = SCOL[i]
+    n, question = ROUNDS[i]; col = SCOL[i]; Q, REV = QD[i], RD[i]
     fr = Image.new("RGBA", (W, H), col + (255,)); ribbons(fr, col, t)
     draw_doodles(fr, LAYOUTS[(i + 1) % len(LAYOUTS)] if tl >= Q + CNT else QLAYOUT, t, (tl - (Q + CNT if tl >= Q + CNT else 0.05)) / 1.0)
     head(fr, f"{i + 1}/{len(ROUNDS)}")
@@ -153,11 +195,11 @@ def scene(t):
     if t < T_MEMO: return intro_scene(t)
     if t < T_FLIP: return memo_scene(t, t - T_MEMO)
     if t < T_GAME: return flip_scene(t, t - T_FLIP)
-    if t < T_OUT: i = int((t - T_GAME) // SEG); return round_scene(i, t - T_GAME - i * SEG, t)
+    if t < T_OUT: i = max(j for j in range(len(ROUNDS)) if T_R[j] <= t); return round_scene(i, t - T_R[i], t)
     return outro_scene(t, t - T_OUT)
 
 # coulée de couleur : vers la mémorisation, entre les manches, vers la fin
-BOUNDS = [(T_MEMO, MEMO_COL)] + [(T_GAME + i * SEG, SCOL[i]) for i in range(len(ROUNDS))] + [(T_OUT, INTRO_COL)]
+BOUNDS = [(T_MEMO, MEMO_COL)] + [(T_R[i], SCOL[i]) for i in range(len(ROUNDS))] + [(T_OUT, INTRO_COL)]
 def frame(t):
     fr = scene(t)
     for j, (b, col) in enumerate(BOUNDS):
@@ -170,27 +212,31 @@ def build_sfx():
     def put(t, s): i = int(t * SR); a[i:i + len(s)] += s[:max(0, len(a) - i)]
     put(0.1, whoosh()); put(1.6 * 0 + 0.3, popsnd(0.3))
     put(T_MEMO - DRIP, whoosh())
-    for j in range(5): put(T_MEMO + j * STEP, tick(1800 if j % 2 == 0 else 1300, v=0.45))
+    for j in range(5): put(T_MEMO + MV + j * STEP, tick(1800 if j % 2 == 0 else 1300, v=0.45))
     for k in range(6): put(T_FLIP + 0.07 * k, popsnd(0.12))
     put(T_FLIP + 0.45, popsnd(0.35))
     for i in range(len(ROUNDS)):
-        t0 = T_GAME + i * SEG
+        t0 = T_R[i]; Q, REV = QD[i], RD[i]
         if i: put(t0 - DRIP, whoosh())
         put(t0 + 0.05, popsnd(0.3))
         for k in range(3): put(t0 + Q + k * CNT / 3, tick(1800, v=0.45))
         put(t0 + Q + CNT, whoosh()); put(t0 + Q + CNT + 0.3, ding()); put(t0 + Q + CNT + REV, whoosh())
     put(T_OUT - DRIP, whoosh()); put(T_OUT + 1.3, popsnd(0.35))
+    if VOIX:   # sa voix (48 kHz) ramenée à la fréquence des bruitages
+        def vput(t, x): put(t, np.interp(np.arange(0, len(x), VSR / SR), np.arange(len(x)), x).astype(np.float32) * 0.9)
+        vput(0.25, VO["intro"]); vput(T_MEMO + 0.05, VO["memo"]); vput(T_OUT + 0.2, VO["fin"])
+        for i in range(len(ROUNDS)): vput(T_R[i] + 0.05, VO["q"][i]); vput(T_R[i] + QD[i] + CNT + 0.3, VO["a"][i])
     return a
 
 if __name__ == "__main__":
     if STILLS:
         for s in STILLS: frame(s).convert("RGB").resize((int(360), int(640))).save(f"/tmp/claude-0/s/705508405350/scratchpad/memo/d_still_{s:.2f}.png")
-        print("T_END", round(T_END, 2), "T_GAME", T_GAME, "SEG", SEG); sys.exit()
-    raw = "/tmp/claude-0/s/705508405350/scratchpad/memo_devine.f32"; build_sfx().tofile(raw)
+        print("T_END", round(T_END, 2), "T_GAME", T_GAME, "T_R", [round(x, 2) for x in T_R]); sys.exit()
+    raw = f"/tmp/claude-0/s/705508405350/scratchpad/memo_devine{'_voix' if VOIX else ''}.f32"; build_sfx().tofile(raw)
     enc = ["-c:v", "libx264", "-preset", "veryfast" if PREV else "slow", "-crf", "26" if PREV else "17", "-pix_fmt", "yuv420p"]
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                           "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", raw, "-stream_loop", "-1", "-i", MUSIC, "-filter_complex",
-                          f"[2:a]volume=0.35,afade=t=out:st={T_END - 1}:d=1[m];[1:a][m]amix=2:duration=first:normalize=0,atrim=0:{T_END}[a]",
+                          f"[2:a]volume={0.16 if VOIX else 0.35},afade=t=out:st={T_END - 1}:d=1[m];[1:a][m]amix=2:duration=first:normalize=0,atrim=0:{T_END}[a]",
                           "-map", "0:v", "-map", "[a]", "-t", str(T_END), *enc, "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUT], stdin=subprocess.PIPE)
     for f_ in range(int(T_END * FPS)): p.stdin.write(frame(f_ / FPS).convert("RGB").tobytes())
     p.stdin.close(); p.wait(); print(OUT, round(T_END, 2))
