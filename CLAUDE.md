@@ -63,7 +63,7 @@ Rien n'est publié sans la validation de l'utilisatrice.
   v4 : oiseaux synthétisés « dégueulasses » → VRAI chœur d'oiseaux (domaine public, archive.org aporee_49854_56860) `montage/asmr_deballage_3/oiseaux_rusava.wav` + réduction de bruit forte sur les bruits des rushs.
   v5 : « bruits de nature » : rivière + oiseaux (domaine public, archive.org aporee_65630_75798) mélangée au chœur → `montage/asmr_deballage_3/nature.wav`. En attente de son avis.
 - Session du 30/12 : TEST D'INTUITION, vocaux 53-59 nettoyés (`montage/test_intuition/voix_*.wav`), rushs IMG_1877-1884,
-  plan `outils/plans/test_intuition.py` → `montage/test_intuition_apercu.mp4` (51 s, 4 manches). En attente de son avis.
+  plan `outils/plans/test_intuition.py` → `montage/test_intuition_apercu.mp4`. v2 à sa demande : MI-montage Collectina (rushs) MI-motion design des jeux (intro, questions, 3-2-1, fin au style Devine ; slabs découpés dans `montage/test_intuition/slabs/`), 60 s. En attente de son avis.
 - À faire : valider la version finale, écrire les légendes, publier sur les 3 réseaux.
 
 ## Agent monteur
