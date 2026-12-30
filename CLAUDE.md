@@ -22,7 +22,7 @@ Rien n'est publié sans la validation de l'utilisatrice.
 - **Jamais deux fois la même carte** (règle du 23/12) : chaque jeu ou vidéo utilise des cartes jamais montrées dans une vidéo précédente,
   et uniquement des cartes **gradées** (slabs). Ses photos arrivent dans le chat. Déjà utilisées : Grodoudou, Groudon, Psykokwak, Goupix,
   Xerneas, Givrali VMAX (Devine la carte, et les aperçus de jeux du 23/12) ; Forgerette, Mélofée, Métalosse, Nymphali (Golden Museum) ;
-  les cartes du déballage ASMR (dont Wailord, Manaphy, Karaclée) ; les 12 slabs de Trouve l'intrus v2 (Mewtwo EX CN, Électhor ex, Mew FR, Méga-Amphinobi, Givrali VSTAR, Nymphali ex, Méga-Gardevoir, Mew ex CN, Méga-Dracolosse, Zekrom de N, Méga-Dracaufeu X, Magicarpe chromatique) ; Victini, Mewtwo ex 30th, Flambino (retour SFG n°3 du 24/12) ; Oratoria, Évoli SVP173, Brindibou, Marisson (déballage ASMR n°2 du 24/12) ; Magicarpe Triplet Beat, Tiplouf (jeu de mémoire du 24/12, qui RE-montre Karaclée, Groudon, Xerneas, Goupix : ses rushs) ; Lakmécygne, Dragmara, Magirêve (déballage ASMR n°3 du 28/12). Tenir cette liste à jour.
+  les cartes du déballage ASMR (dont Wailord, Manaphy, Karaclée) ; les 12 slabs de Trouve l'intrus v2 (Mewtwo EX CN, Électhor ex, Mew FR, Méga-Amphinobi, Givrali VSTAR, Nymphali ex, Méga-Gardevoir, Mew ex CN, Méga-Dracolosse, Zekrom de N, Méga-Dracaufeu X, Magicarpe chromatique) ; Victini, Mewtwo ex 30th, Flambino (retour SFG n°3 du 24/12) ; Oratoria, Évoli SVP173, Brindibou, Marisson (déballage ASMR n°2 du 24/12) ; Magicarpe Triplet Beat, Tiplouf (jeu de mémoire du 24/12, qui RE-montre Karaclée, Groudon, Xerneas, Goupix : ses rushs) ; Lakmécygne, Dragmara, Magirêve (déballage ASMR n°3 du 28/12) ; Pyroli obscur 1997, Créfollet, Clamiral (test d'intuition du 30/12, qui RE-montre Dragmara, Méga-Gardevoir, Zekrom de N, Flambino avec son accord). Tenir cette liste à jour.
 - Éléments maison (vidéo de référence collectina-HD-leger.mp4) : cadre néon rose, sous-titres mot par mot
   avec mots clés en rose, stickers en biais, pastille de note, bandeau nom de carte, transition spirale
   violette avec lettres qui rebondissent, carte « bulletin » de fin, « abonne-toi ».
@@ -62,6 +62,8 @@ Rien n'est publié sans la validation de l'utilisatrice.
   v3 : vitesse normale, « mouvements longs » = 7 longs plans sans cuts rapides (40 s), oiseaux sans musique.
   v4 : oiseaux synthétisés « dégueulasses » → VRAI chœur d'oiseaux (domaine public, archive.org aporee_49854_56860) `montage/asmr_deballage_3/oiseaux_rusava.wav` + réduction de bruit forte sur les bruits des rushs.
   v5 : « bruits de nature » : rivière + oiseaux (domaine public, archive.org aporee_65630_75798) mélangée au chœur → `montage/asmr_deballage_3/nature.wav`. En attente de son avis.
+- Session du 30/12 : TEST D'INTUITION, vocaux 53-59 nettoyés (`montage/test_intuition/voix_*.wav`), rushs IMG_1877-1884,
+  plan `outils/plans/test_intuition.py` → `montage/test_intuition_apercu.mp4` (51 s, 4 manches). En attente de son avis.
 - À faire : valider la version finale, écrire les légendes, publier sur les 3 réseaux.
 
 ## Agent monteur
