@@ -3,6 +3,7 @@
 # v2 (30/12, à sa demande) : MI-montage Collectina (vrais rushs, cadre néon, pastilles, bandeaux, flash) MI-motion design des jeux
 # (style « Devine la carte » : fond uni + rubans + dessins, cartes mystère « ??? », étiquettes Anton, coulée de couleur) :
 # intro, question, 3-2-1 et fin en motion design ; slabs de dos et révélations en vrais rushs.
+# v3 : SES questions (1997, Mesprit = Créfollet, une ex = Méga-Gardevoir ex, notée 10), dans l'ordre des rushs.
 # Cartes : Pyroli obscur 9 (1997), Créfollet 9.5, Clamiral 9.5 (nouvelles) ; RE-montrées avec son accord : Dragmara, Méga-Gardevoir, Zekrom de N, Flambino 10.
 import os, sys, math
 HERE = os.path.dirname(os.path.abspath(__file__)); OUTILS = os.path.dirname(HERE); REPO = os.path.dirname(OUTILS)
@@ -27,8 +28,8 @@ SLAB = {n: shadowed(V.prep(Image.open(f"{V_}/slabs/{n}.jpg").convert("RGB"))) fo
 # ------------------------------------------------------------------ déroulé : ("M", scène, durée) = motion design ; ("R", rush, a, b, rôle) = vrai rush
 ROUNDS = [  # (question à l'écran, vocal, nb de slabs, couleur)
     ("Laquelle date de 1997 ?", "voix_date_1997.wav", 2, COLORS[1]),
-    ("Laquelle te ressemble ?", "voix_te_ressemble.wav", 3, COLORS[5]),
-    ("Laquelle est la plus forte ?", None, 3, COLORS[2]),
+    ("Laquelle est Mesprit ?", None, 3, COLORS[5]),
+    ("Laquelle est une ex ?", "voix_une_ex.wav", 3, COLORS[2]),
     ("Laquelle est notée 10 ?", "voix_notee_10.wav", 3, COLORS[0])]
 REV = lambda note, mention, nom, serie: ("rev", note, mention, nom, serie)
 SEQ = [("M", "intro", 3.0), ("R", "77", 2.0, 4.4, None)]
