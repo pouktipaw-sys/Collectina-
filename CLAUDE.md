@@ -17,7 +17,8 @@ Rien n'est publié sans la validation de l'utilisatrice.
 - Rose et cute, montage très dynamique et pro.
 - S'inspirer sans jamais copier un modèle.
 - Pas de zooms moches, pas d'effet derrière les cartes (pas de nom géant derrière) : rester simple.
-- Sa VRAIE voix, nettoyée des ratés, avec une musique de fond douce. Jamais de clone de voix (ElevenLabs ou autre).
+- Sa VRAIE voix, nettoyée des ratés, avec une musique de fond douce.
+- **Ses vocaux (règle du 31/12)** : quand elle répète une phrase (bug, reprise), prendre TOUJOURS la DERNIÈRE prise ; couper net sans jamais couper un mot ; garder seulement le pertinent ; s'il manque des réactions sur les cartes, les reprendre d'un ancien vocal de la même vidéo. Jamais de clone de voix (ElevenLabs ou autre).
 - Garder l'ordre exact de la vidéo d'origine et utiliser les vrais rushs de chaque carte. Ne pas inventer de scènes.
 - **Jamais deux fois la même carte** (règle du 23/12) : chaque jeu ou vidéo utilise des cartes jamais montrées dans une vidéo précédente,
   et uniquement des cartes **gradées** (slabs). Ses photos arrivent dans le chat. Déjà utilisées : Grodoudou, Groudon, Psykokwak, Goupix,

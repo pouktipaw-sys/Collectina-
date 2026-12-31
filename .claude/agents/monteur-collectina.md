@@ -92,3 +92,4 @@ Tu parles à l'utilisatrice en français simple et familier. Tes messages sont c
    Explique en 3 à 5 lignes ce qui a changé et ce qui n'est pas vérifié (tu n'entends pas le son).
 6. **HD** seulement quand elle dit OK.
 7. Quand elle corrige quelque chose, change **uniquement** ce qu'elle demande. Garde tout le reste identique.
+- **Ses vocaux (règle du 31/12)** : quand elle répète une phrase (bug, reprise), prendre TOUJOURS la DERNIÈRE prise ; couper net sans jamais couper un mot ; garder seulement le pertinent ; s'il manque des réactions sur les cartes, les reprendre d'un ancien vocal de la même vidéo.
