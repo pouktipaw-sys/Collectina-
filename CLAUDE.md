@@ -64,6 +64,9 @@ Rien n'est publié sans la validation de l'utilisatrice.
   v5 : « bruits de nature » : rivière + oiseaux (domaine public, archive.org aporee_65630_75798) mélangée au chœur → `montage/asmr_deballage_3/nature.wav`. En attente de son avis.
 - Session du 30/12 : TEST D'INTUITION, vocaux 53-59 nettoyés (`montage/test_intuition/voix_*.wav`), rushs IMG_1877-1884,
   plan `outils/plans/test_intuition.py` → `montage/test_intuition_apercu.mp4`. v2 à sa demande : MI-montage Collectina (rushs) MI-motion design des jeux (intro, questions, 3-2-1, fin au style Devine ; slabs découpés dans `montage/test_intuition/slabs/`), 60 s. En attente de son avis.
+- Session du 31/12 : OPENING DYNAMIQUE de 3 boosters japonais MEGA (rushs IMG_1889-1891, son des rushs coupé : une autre voix la guide),
+  plan `outils/plans/opening_mega.py` → `montage/opening_mega_apercu.mp4` (43 s, hook holo, cuts rapides, musique). En attente de son avis.
+  Test d'intuition v3 : SES questions (1997, Mesprit, une ex, notée 10) ; vocal « Laquelle est Mesprit ? » pas encore reçu.
 - À faire : valider la version finale, écrire les légendes, publier sur les 3 réseaux.
 
 ## Agent monteur
