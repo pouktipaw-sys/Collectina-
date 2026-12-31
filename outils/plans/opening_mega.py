@@ -1,5 +1,6 @@
 # Plan « Opening dynamique » (31/12) : 3 boosters japonais « Aura Seeker » (MEGA M7) ouverts sur le tapis. Rushs IMG_1889 à 1891.
 # Le son des rushs n'est PAS utilisé (une autre voix la guide derrière).
+# v3 (31/12) : SANS ses ratés (faux départs, « là, là », « j'espère que… », « un holo » dit deux fois, « si vous, vous »).
 # v2 : SA voix off (vocal 62, enregistré en regardant l'aperçu, texte montage/opening_mega/a_dire.md), nettoyée et recalée plan par plan ;
 # sous-titres mot par mot ; musique CC0 « Sweet You » (Loyalty Freak Music) en attendant son choix (montage/musiques/).
 # Ordre des rushs gardé ; seul le hook (le holo du booster 2) est montré en premier.
@@ -12,27 +13,27 @@ MUSIC = os.environ.get("OPENING_MUSIC", f"{REPO}/montage/musiques/c_sweet_you.mp
 VOICE = f"{OM}/voix_v62.wav"
 
 # (rush, début, fin, rôle, [(début_voix, fin_voix, décalage dans le plan), ...])  — morceaux du vocal 62 (bornes sur l'énergie du son)
-SEQ = [("90", 87.2, 88.9, "hook", [(0.40, 4.30, 0.15)]),                                   # J'ai ouvert 3 boosters Aura Seeker
-       ("89", 1.5, 7.0, "intro", [(4.25, 7.65, 0.25)]),                                     # c'est la nouvelle extension japonaise
+SEQ = [("90", 87.2, 88.9, "hook", [(2.40, 4.18, 0.15)]),                                   # J'ai ouvert 3 boosters Aura Seeker
+       ("89", 1.5, 7.0, "intro", [(5.65, 7.70, 0.25)]),                                     # c'est la nouvelle extension japonaise
        ("90", 0.5, 5.4, None, [(15.30, 19.45, 0.15)]),                                      # et franchement moi je vise le Méga-Lucario
        ("90", 20.5, 23.5, "b1", [(25.40, 25.85, 0.3)]),                                     # Allez
        ("90", 26.5, 28.0, None, []),
        ("90", 38.6, 39.5, "c", [(26.20, 26.90, 0.2)]),                                      # bof
        ("90", 41.2, 42.0, "c", [(31.50, 34.00, 0.3)]),                                      # celle-là elle est mignonne mais elle est pas ouf
        ("90", 43.6, 44.5, "c", []), ("90", 45.6, 46.5, "c", []),
-       ("90", 48.0, 48.9, "c", [(35.30, 38.95, 0.0)]),                                      # bon ça commence doucement mais j'espère que…
+       ("90", 48.0, 48.9, "c", [(35.30, 37.30, 0.0)]),                                      # bon ça commence doucement mais j'espère que…
        ("90", 50.2, 51.0, "c", []), ("90", 51.8, 52.8, "c", []),
-       ("90", 58.5, 61.5, "b2", [(39.80, 41.10, 0.6)]),                                     # là, là, le deuxième, je le sens mieux
+       ("90", 58.5, 61.5, "b2", [(41.30, 43.00, 0.6)]),                                     # là, là, le deuxième, je le sens mieux
        ("90", 68.0, 69.2, None, [(44.05, 44.35, 0.3)]),                                     # allez
        ("90", 74.8, 76.0, "c", []), ("90", 78.5, 79.6, "c", [(45.40, 46.75, 0.0)]),        # non, non
-       ("90", 83.0, 84.0, "c", []), ("90", 85.0, 86.0, "c", [(47.05, 51.50, 0.45)]),       # Ah ! Un holo, pas mal.
+       ("90", 83.0, 84.0, "c", []), ("90", 85.0, 86.0, "c", [(47.05, 47.40, 0.45), (50.60, 51.45, 0.0)]),       # Ah ! Un holo, pas mal.
        ("90", 86.6, 89.8, "holo", [(52.65, 54.35, 1.75)]),                                  # c'est pas Lucario mais je prends
        ("90", 91.4, 95.0, "b3", [(57.10, 59.45, 0.6)]),                                     # une dernière, allez Lucario s'il te plaît
        ("91", 0.6, 2.0, None, []),
        ("91", 4.2, 5.2, "c", [(60.60, 64.35, 0.0)]),                                        # allez Lucario, allez, allez, allez
        ("91", 6.2, 7.2, "c", []), ("91", 8.2, 9.2, "c", []), ("91", 9.8, 10.8, "c", []), ("91", 11.2, 12.2, "c", []),
        ("91", 13.4, 16.6, "bof", [(64.40, 67.70, 0.2)]),                                    # non, rien, moi je suis dégoûtée
-       ("91", 16.8, 20.9, "fin", [(70.20, 75.30, 0.1)])]                                    # bon, dites-moi… en commentaire…
+       ("91", 16.8, 20.9, "fin", [(70.20, 72.90, 0.1)])]                                    # bon, dites-moi… en commentaire…
 SHOTS, CROPS, STICKERS, FLASHES, NEON, VOICE_PIECES, DRIFT = [], {}, [], [], [], [], []
 t = 0.0
 for k, (r, a, b, role, vp) in enumerate(SEQ):
