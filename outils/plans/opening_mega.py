@@ -16,19 +16,19 @@ VX = {d["cle"]: d for d in json.load(open(f"{OM}/voix_v4.json"))}
 # parties : (rôle, [(rush, début, fin)], [morceaux de voix], attente avant la 1re phrase, fin max du dernier plan)
 # v6 (31/12) : « tu cut trop » → UN plan d'environ 2 s par carte (on la voit vraiment, comme une vraie ouverture), une réaction par carte
 # (CARTES_VOIX : clé de voix par carte, à remplir avec son prochain vocal) ; ratés enlevés (« mais… mais », longs silences, « Bon, »).
-CARTES_VOIX = json.loads(os.environ.get("CARTES_VOIX", "{}")) or {   # v7 : elle parle sur CHAQUE carte (réactions prises dans ses vocaux 62-64)
-    "1-1": ["allez62b"], "1-2": ["mignonne"], "1-3": ["pasouf"], "1-4": ["doucement"], "1-5": ["espoir"],
-    "2-1": ["bof"], "2-2": ["nonnon62"], "2-3": ["nonnon"], "2-4": ["ah63"],
-    "3-1": ["allezallez"], "3-2": ["non64"], "3-3": ["rien64"], "3-4": ["non63"], "3-5": ["degoutee"]}
+CARTES_VOIX = json.loads(os.environ.get("CARTES_VOIX", "{}")) or {   # v8 : UNE carte = UNE réaction, calée pile sur l'arrivée de la carte
+    "1-1": ["allez62b"], "1-2": ["mignonne"], "1-3": ["bof"], "1-4": ["doucement"], "1-5": ["espoir"],
+    "2-1": ["pasouf"], "2-2": ["nonnon62"], "2-3": ["non63"], "2-4": ["rien64"],
+    "3-1": ["allezallez"], "3-2": ["non64"], "3-3": ["non63"], "3-4": ["bof"], "3-5": ["degoutee"]}
 def C(n, r, a, b, maxend=None): return ("c", [(r, a, b)], CARTES_VOIX.get(n, []), 0.15, maxend or b)
 PARTS = [("intro", [("90", 0.5, 5.4)], ["intro", "lucario"], 0.2, 12.0),
          ("b1", [("90", 21.0, 23.2), ("90", 26.6, 27.6)], ["b1"], 0.3, 28.0),
-         C("1-1", "90", 38.0, 40.0), C("1-2", "90", 41.4, 43.4), C("1-3", "90", 44.6, 46.6), C("1-4", "90", 47.6, 49.6), C("1-5", "90", 49.9, 51.7, 52.2),
+         C("1-1", "90", 38.0, 40.0), C("1-2", "90", 41.4, 43.4), C("1-3", "90", 45.0, 47.0), C("1-4", "90", 48.0, 49.8), C("1-5", "90", 50.4, 52.2),
          ("b2", [("90", 59.0, 61.2), ("90", 68.0, 69.2)], ["b2b"], 0.4, 69.6),
-         C("2-1", "90", 75.0, 77.0), C("2-2", "90", 78.0, 80.0), C("2-3", "90", 82.4, 84.2), C("2-4", "90", 84.8, 86.4),
-         ("holo", [("90", 86.8, 89.8)], ["holo2"], 0.1, 89.8),
+         C("2-1", "90", 75.0, 77.0), C("2-2", "90", 78.0, 80.0), C("2-3", "90", 82.4, 84.2), C("2-4", "90", 84.9, 86.5),
+         ("holo", [("90", 86.9, 89.0)], ["holocourt"], 0.1, 89.0),
          ("b3", [("90", 90.2, 95.0), ("91", 0.6, 2.0)], ["b3", "stp"], 0.2, 3.0),
-         C("3-1", "91", 4.4, 6.6), C("3-2", "91", 7.6, 9.4), C("3-3", "91", 9.6, 11.0), C("3-4", "91", 11.0, 12.7), C("3-5", "91", 12.8, 14.1),   # v7 : la dernière carte se voit en entier
+         C("3-1", "91", 4.4, 6.6), C("3-2", "91", 7.6, 9.4), C("3-3", "91", 9.6, 11.0), C("3-4", "91", 11.3, 12.8), C("3-5", "91", 13.0, 14.2),   # v7 : la dernière carte se voit en entier
          ("fin", [("89", 3.5, 8.0)], ["com2"], 0.2, 14.0)]   # v7 : la vidéo continue (rush du début, ses mains et les boosters) au lieu d'une image figée
 GAP = {}                        # « La deuxième, » + « je la sens mieux celle-là. » : une seule phrase
 SHOTS, CROPS, STICKERS, FLASHES, NEON, VOICE_PIECES, EXTRA_CAPS = [], {}, [], [], [], [], []
@@ -38,7 +38,8 @@ CARTE_T = []
 for role, shots, voix, lead, maxend in PARTS:
     if role == "c" and shots: CARTE_T.append(t)
     t0 = t; d = sum(b - a for _, a, b in shots)
-    vc = max(t0 + lead, cur)
+    vc = t0 + lead if role in ("c", "holo") and shots else max(t0 + lead, cur)
+    if role in ("c", "holo") and shots: assert sum(VX[k]["dur"] for k in voix) <= d - 0.1, (role, voix, d)
     plan = []
     for k in voix:
         x = VX[k]; vc = max(vc, cur + GAP.get(k, 0.15)) if plan else vc
