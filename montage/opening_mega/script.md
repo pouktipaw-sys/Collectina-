@@ -1,11 +1,11 @@
 # Script voix off — Opening 3 boosters « Hadou Seeker » (v3 HYPE, 31/12)
-Extension : **ハドウシーカー « Hadou Seeker »** (MEGA, M7, Japon), sortie le 27/11/2026 : Méga-Lucario ex, Méga-Carchacrok Z, Méga-Absol Z,
+Extension : **ハドウシーカー « Hadou Seeker » = « Chercheur d'Aura »** (traduction : pas encore de nom officiel en France ; « Aura Seeker » chez les fans anglais) (MEGA, M7, Japon), sortie le 27/11/2026 : Méga-Lucario ex, Méga-Carchacrok Z, Méga-Absol Z,
 une illustration spéciale de Tetsuo Hara. La plus recherchée : Méga-Lucario Z ex MUR (114/078), plus de 40 000 yens chez Yuyu-tei.
 Sources : pokemon-card.com/ex/m7/ ; yuyu-tei.jp/sell/poc/s/m07
 Vidéo : `montage/opening_mega_apercu.mp4` (43 s). Ton : ÉNERGIE à fond, comme si t'étais en live. Une réplique = une prise.
 
 ## HOOK (0-2 s) — sur le holo
-« 3 boosters Hadou Seeker, la toute dernière extension japonaise… et regarde ce qui sort ! »
+« 3 boosters Chercheur d'Aura, la toute dernière extension japonaise… et regarde ce qui sort ! »
 
 ## INTRO (2-6 s) — les 3 boosters sur le tapis
 « La carte à chasser : Méga-Lucario Z ex… elle vaut une FORTUNE. On va la chercher. Let's go ! »
