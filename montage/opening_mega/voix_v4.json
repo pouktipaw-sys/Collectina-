@@ -151,5 +151,56 @@
   "pos": 38.47,
   "dur": 0.44,
   "texte": "Allez."
+ },
+ {
+  "cle": "holo2",
+  "source": "v64",
+  "morceaux": [
+   [
+    1.85,
+    4.12
+   ],
+   [
+    5.4,
+    6.65
+   ]
+  ],
+  "pos": 39.51,
+  "dur": 3.64,
+  "texte": "Ah, un holo, pas mal. Bon, c'est pas le Lucario, mais je prends quand même."
+ },
+ {
+  "cle": "rien2",
+  "source": "v64",
+  "morceaux": [
+   [
+    15.34,
+    16.68
+   ],
+   [
+    16.86,
+    17.62
+   ],
+   [
+    18.1,
+    18.46
+   ]
+  ],
+  "pos": 43.45,
+  "dur": 2.7,
+  "texte": "Allez, allez, non, rien."
+ },
+ {
+  "cle": "com2",
+  "source": "v62",
+  "morceaux": [
+   [
+    71.38,
+    72.9
+   ]
+  ],
+  "pos": 46.45,
+  "dur": 1.52,
+  "texte": "Dites-moi ce que vous en pensez en commentaire."
  }
 ]

@@ -14,20 +14,27 @@ VOICE = f"{OM}/voix_v4.wav"
 VX = {d["cle"]: d for d in json.load(open(f"{OM}/voix_v4.json"))}
 
 # parties : (rôle, [(rush, début, fin)], [morceaux de voix], attente avant la 1re phrase, fin max du dernier plan)
+# v6 (31/12) : « tu cut trop » → UN plan d'environ 2 s par carte (on la voit vraiment, comme une vraie ouverture), une réaction par carte
+# (CARTES_VOIX : clé de voix par carte, à remplir avec son prochain vocal) ; ratés enlevés (« mais… mais », longs silences, « Bon, »).
+CARTES_VOIX = json.loads(os.environ.get("CARTES_VOIX", "{}")) or {"1-2": ["mignonne"], "1-4": ["doucement"], "1-5": ["espoir"], "2-2": ["nonnon"]}   # en attendant ses réactions carte par carte
+def C(n, r, a, b, maxend=None): return ("c", [(r, a, b)], CARTES_VOIX.get(n, []), 0.15, maxend or b)
 PARTS = [("intro", [("90", 0.5, 5.4)], ["intro", "lucario"], 0.2, 12.0),
          ("b1", [("90", 21.0, 23.2), ("90", 26.6, 27.6)], ["b1"], 0.3, 28.0),
-         ("c", [("90", 38.6, 39.5), ("90", 41.2, 42.6), ("90", 45.6, 46.5), ("90", 48.0, 48.9), ("90", 50.2, 51.0)], ["bof", "mignonne", "doucement", "espoir"], 0.2, 51.6),
-         ("b2", [("90", 59.0, 61.2), ("90", 68.0, 69.2)], ["b2a", "b2b", "allez62"], 0.4, 69.6),
-         ("c", [("90", 74.8, 76.0), ("90", 78.5, 79.6), ("90", 83.0, 84.0), ("90", 85.0, 86.0)], ["nonnon"], 0.5, 86.3),
-         ("holo", [("90", 86.6, 89.8)], ["holo"], 0.1, 89.8),
+         C("1-1", "90", 38.0, 40.0), C("1-2", "90", 41.4, 43.4), C("1-3", "90", 44.6, 46.6), C("1-4", "90", 47.6, 49.6), C("1-5", "90", 49.9, 51.7, 52.2),
+         ("b2", [("90", 59.0, 61.2), ("90", 68.0, 69.2)], ["b2b"], 0.4, 69.6),
+         C("2-1", "90", 75.0, 77.0), C("2-2", "90", 78.0, 80.0), C("2-3", "90", 82.4, 84.2), C("2-4", "90", 84.8, 86.4),
+         ("holo", [("90", 86.8, 89.8)], ["holo2"], 0.1, 89.8),
          ("b3", [("90", 90.2, 95.0), ("91", 0.6, 2.0)], ["b3", "stp"], 0.2, 3.0),
-         ("c", [("91", 4.2, 5.2), ("91", 8.2, 9.2), ("91", 9.8, 10.8), ("91", 11.2, 12.6)], ["rien", "degoutee"], 0.1, 13.2),
-         ("fin", [], ["com"], 0.2, 0)]
-GAP = {"b2b": 0.05, "allez62": 0.6}                        # « La deuxième, » + « je la sens mieux celle-là. » : une seule phrase
+         C("3-1", "91", 4.4, 6.6), C("3-2", "91", 7.6, 9.4), C("3-3", "91", 9.6, 11.0), C("3-4", "91", 11.2, 12.6, 13.2),
+         ("c", [], ["rien2", "degoutee"], 0.0, 0),
+         ("fin", [], ["com2"], 0.2, 0)]
+GAP = {}                        # « La deuxième, » + « je la sens mieux celle-là. » : une seule phrase
 SHOTS, CROPS, STICKERS, FLASHES, NEON, VOICE_PIECES, EXTRA_CAPS = [], {}, [], [], [], [], []
 KEY = {"Aura", "Seeker,", "Méga-Lucario,", "Lucario,", "holo,", "dégoûtée.", "commentaire.", "deuxième,", "dernier"}
 t = 0.0; cur = 0.0
+CARTE_T = []
 for role, shots, voix, lead, maxend in PARTS:
+    if role == "c" and shots: CARTE_T.append(t)
     t0 = t; d = sum(b - a for _, a, b in shots)
     vc = max(t0 + lead, cur)
     plan = []
