@@ -1,0 +1,155 @@
+[
+ {
+  "cle": "intro",
+  "source": "v63",
+  "debut": 5.21,
+  "fin": 9.95,
+  "pos": 0.0,
+  "dur": 4.74,
+  "texte": "Coucou tout le monde, c'est Collectina, aujourd'hui j'ai ouvert trois boosters Aura Seeker, c'est la nouvelle extension japonaise,"
+ },
+ {
+  "cle": "lucario",
+  "source": "v63",
+  "debut": 19.41,
+  "fin": 22.03,
+  "pos": 5.04,
+  "dur": 2.62,
+  "texte": "Donc moi je vous dis la vérité, moi je vise le Méga-Lucario,"
+ },
+ {
+  "cle": "b1",
+  "source": "v63",
+  "debut": 30.31,
+  "fin": 31.78,
+  "pos": 7.96,
+  "dur": 1.47,
+  "texte": "Bon allez, premier booster."
+ },
+ {
+  "cle": "mignonne",
+  "source": "v63",
+  "debut": 36.43,
+  "fin": 38.0,
+  "pos": 9.73,
+  "dur": 1.57,
+  "texte": "Ouais ça va, elle est mignonne celle-là."
+ },
+ {
+  "cle": "doucement",
+  "source": "v63",
+  "debut": 41.81,
+  "fin": 43.4,
+  "pos": 11.6,
+  "dur": 1.59,
+  "texte": "Ça commence très très doucement."
+ },
+ {
+  "cle": "espoir",
+  "source": "v63",
+  "debut": 46.7,
+  "fin": 47.84,
+  "pos": 13.49,
+  "dur": 1.14,
+  "texte": "Je garde l'espoir."
+ },
+ {
+  "cle": "b2a",
+  "source": "v63",
+  "debut": 50.21,
+  "fin": 51.07,
+  "pos": 14.93,
+  "dur": 0.86,
+  "texte": "La deuxième,"
+ },
+ {
+  "cle": "b2b",
+  "source": "v63",
+  "debut": 51.77,
+  "fin": 52.72,
+  "pos": 16.09,
+  "dur": 0.95,
+  "texte": "je la sens mieux celle-là."
+ },
+ {
+  "cle": "nonnon",
+  "source": "v63",
+  "debut": 55.55,
+  "fin": 58.4,
+  "pos": 17.34,
+  "dur": 2.85,
+  "texte": "Non, non…"
+ },
+ {
+  "cle": "holo",
+  "source": "v64",
+  "debut": 1.85,
+  "fin": 6.65,
+  "pos": 20.49,
+  "dur": 4.8,
+  "texte": "Ah, un holo, pas mal. Bon, c'est pas le Lucario, mais je prends quand même."
+ },
+ {
+  "cle": "b3",
+  "source": "v64",
+  "debut": 8.06,
+  "fin": 9.5,
+  "pos": 25.59,
+  "dur": 1.44,
+  "texte": "Allez, dernier booster."
+ },
+ {
+  "cle": "stp",
+  "source": "v64",
+  "debut": 12.22,
+  "fin": 14.04,
+  "pos": 27.33,
+  "dur": 1.82,
+  "texte": "Lucario, s'il te plaît."
+ },
+ {
+  "cle": "rien",
+  "source": "v64",
+  "debut": 15.34,
+  "fin": 18.46,
+  "pos": 29.45,
+  "dur": 3.12,
+  "texte": "Allez, allez, non, rien."
+ },
+ {
+  "cle": "degoutee",
+  "source": "v64",
+  "debut": 20.53,
+  "fin": 21.36,
+  "pos": 32.87,
+  "dur": 0.83,
+  "texte": "Bon bah je suis dégoûtée."
+ },
+ {
+  "cle": "com",
+  "source": "v62",
+  "debut": 70.13,
+  "fin": 72.9,
+  "pos": 34.0,
+  "dur": 2.77,
+  "texte": "Bon, dites-moi ce que vous en pensez en commentaire."
+ },
+ {
+  "cle": "bof",
+  "source": "v62",
+  "debut": 26.15,
+  "fin": 26.95,
+  "pos": 37.37,
+  "dur": 0.8,
+  "texte": "Bof."
+ },
+ {
+  "cle": "allez62",
+  "source": "v62",
+  "debut": 43.98,
+  "fin": 44.42,
+  "pos": 38.47,
+  "dur": 0.44,
+  "texte": "Allez."
+ }
+]
