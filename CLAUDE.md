@@ -65,7 +65,7 @@ Rien n'est publié sans la validation de l'utilisatrice.
 - Session du 30/12 : TEST D'INTUITION, vocaux 53-59 nettoyés (`montage/test_intuition/voix_*.wav`), rushs IMG_1877-1884,
   plan `outils/plans/test_intuition.py` → `montage/test_intuition_apercu.mp4`. v2 à sa demande : MI-montage Collectina (rushs) MI-motion design des jeux (intro, questions, 3-2-1, fin au style Devine ; slabs découpés dans `montage/test_intuition/slabs/`), 60 s. En attente de son avis.
 - Session du 31/12 : OPENING DYNAMIQUE de 3 boosters japonais MEGA (rushs IMG_1889-1891, son des rushs coupé : une autre voix la guide),
-  plan `outils/plans/opening_mega.py` → `montage/opening_mega_apercu.mp4` (43 s, hook holo, cuts rapides, musique). En attente de son avis.
+  plan `outils/plans/opening_mega.py` → `montage/opening_mega_apercu.mp4`. Extension « Aura Seeker » (ハドウシーカー, M7). Musique ElevenLabs « dégueu » → 4 musiques CC0 proposées (`montage/musiques/`, pas encore choisie : « Sweet You » en attendant). Texte à dire `montage/opening_mega/a_dire.md` ; v2 avec SA voix (vocal 62 nettoyé, sous-titres mot par mot), 54 s. En attente de son avis.
   Test d'intuition v3 : SES questions (1997, Mesprit, une ex, notée 10) ; vocal « Laquelle est Mesprit ? » pas encore reçu.
 - À faire : valider la version finale, écrire les légendes, publier sur les 3 réseaux.
 
