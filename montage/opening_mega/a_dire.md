@@ -1,18 +1,19 @@
-# Ce que je dis — Opening Aura Seeker
+# Ce que je dis — Opening Aura Seeker (v4, vidéo de 37 s)
 
-Lance `opening_mega_apercu.mp4` à côté. Au chrono, dis la phrase. Parle comme d'habitude, change les mots si ça sort mieux autrement.
+Lance `opening_mega_apercu.mp4` à côté et parle EN CONTINU, comme si tu commentais en direct : pas de pause entre les phrases.
+Tu enchaînes dès que la phrase d'avant est finie. Change les mots si ça sort mieux autrement.
 
 | Chrono | À l'écran | Ce que tu dis |
 |---|---|---|
-| **0:00** | Le holo | **J'ai ouvert 3 boosters Aura Seeker, et franchement… je m'y attendais pas.** |
-| **0:02** | Les 3 boosters | **C'est la nouvelle extension japonaise. Moi, je vise le Méga-Lucario.** |
-| **0:06** | Booster 1 | **Allez, premier.** |
-| **0:11** | Les cartes | **Hmm… bof… ah, elle est mignonne celle-là.** |
-| **0:14** | Fin du booster 1 | **Bon, ça commence doucement.** |
-| **0:16** | Booster 2 | **Deuxième. Je le sens mieux, celui-là.** |
-| **0:21** | Les cartes | **Non… non…** |
-| **0:25** | Le holo | **Ah ! Un holo ! Bon, c'est pas le Lucario, mais je prends.** |
-| **0:27** | Booster 3 | **Dernier. Allez Lucario, s'il te plaît.** |
-| **0:32** | Les cartes | **Allez… allez…** |
-| **0:37** | Ta tête déçue | **… Non. Rien. Je suis dégoûtée.** |
-| **0:39** | Ton coucou | **Et toi, t'aurais gardé laquelle ? Dis-moi en commentaire.** |
+| **0:00** | Les 3 boosters | **J'ai trois boosters Aura Seeker, la nouvelle extension japonaise, et moi je cherche le Méga-Lucario.** |
+| **0:05** | Booster 1 | **Allez, on commence par le premier.** |
+| **0:08** | Le paquet de dos | **Je retourne…** |
+| **0:09** | Les cartes | **Hmm… pas mal… celle-là elle est mignonne… bon, ça commence doucement.** |
+| **0:14** | Booster 2 | **Deuxième booster, je le sens mieux, celui-là.** |
+| **0:17** | Le paquet de dos | **Allez…** |
+| **0:18** | Les cartes | **Non… non… attends…** |
+| **0:23** | LE HOLO | **Ah ! Un holo ! C'est pas Lucario, mais je prends.** |
+| **0:26** | Booster 3 | **Dernier booster. Lucario, s'il te plaît.** |
+| **0:29** | Le paquet de dos | **Allez…** |
+| **0:30** | Les cartes | **Allez, allez… non. Rien. Je suis dégoûtée.** |
+| **0:33** | Dernière carte | **Et vous, vous l'avez eu, le Lucario ? Dites-moi en commentaire.** |
